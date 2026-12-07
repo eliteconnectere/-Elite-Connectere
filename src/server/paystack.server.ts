@@ -113,7 +113,7 @@ export async function verifyAndActivate(reference: string, expectUserId?: string
     const { error: workerOffError } = await db.from("workspace_worker_settings")
       .update({ enabled: false, live_status: "disabled", live_message: "Background Worker add-on is not active.", updated_at: now.toISOString() })
       .eq("user_id", pay.user_id);
-    if (workerOffError) throw workerOffError;
+    if (workerOffError) console.error("Could not disable Background Worker after checkout without the add-on.", workerOffError);
   }
   return { ok: true as const, plan: pay.plan, already: false };
 }
