@@ -77,7 +77,7 @@ export const reconcilePendingPayments = createServerFn({ method: "POST" })
     const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
     const { data: rows, error } = await db
       .from("payments")
-      .select("reference, plan, status, activated_at, created_at")
+      .select("reference, plan, status, payment_type, activated_at, created_at")
       .eq("user_id", context.userId)
       .in("status", ["pending", "success"])
       .gte("created_at", since)
@@ -85,11 +85,11 @@ export const reconcilePendingPayments = createServerFn({ method: "POST" })
       .limit(10);
     if (error) throw error;
 
-    const activated: Array<{ reference: string; plan: string }> = [];
+    const activated: Array<{ reference: string; plan: string; purchaseType: "subscription" | "worker_addon" }> = [];
     for (const row of rows ?? []) {
       if (row.status === "success") {
         if (row.activated_at && new Date(row.activated_at).getTime() >= Date.now() - 24 * 60 * 60 * 1000) {
-          activated.push({ reference: row.reference, plan: row.plan });
+          activated.push({ reference: row.reference, plan: row.plan, purchaseType: row.payment_type === "worker_addon" ? "worker_addon" : "subscription" });
           break;
         }
         continue;
@@ -97,7 +97,7 @@ export const reconcilePendingPayments = createServerFn({ method: "POST" })
       const result = await (await import("@/server/paystack.server"))
         .verifyAndActivate(row.reference, context.userId);
       if (result.ok) {
-        activated.push({ reference: row.reference, plan: result.plan });
+        activated.push({ reference: row.reference, plan: result.plan, purchaseType: result.purchaseType === "worker_addon" ? "worker_addon" : "subscription" });
         break;
       }
     }
