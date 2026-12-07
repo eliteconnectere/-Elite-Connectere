@@ -158,7 +158,7 @@ class Worker {
       if (error) throw error;
       const owner = await loadOwnerContext(this.db, userId);
       if (owner.ent.backgroundWorker !== true) {
-        gate = { allowed: false, reason: "Background Worker is not included in the current plan.", owner, checkedAt: Date.now() };
+        gate = { allowed: false, reason: "Background Worker add-on is not active for this account.", owner, checkedAt: Date.now() };
       } else if (setting?.enabled !== true) {
         gate = { allowed: false, reason: "Background Worker is turned off.", owner, checkedAt: Date.now() };
       } else {
