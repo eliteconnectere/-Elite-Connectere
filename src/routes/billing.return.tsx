@@ -40,8 +40,9 @@ function BillingReturn() {
       try {
         const r = await verify({ data: { reference } });
         if (r.ok) {
-          if (!r.already) {
-            // Balloons + confetti only for a verified Plan 3 activation.
+          if (r.purchaseType === "worker_addon") {
+            sessionStorage.setItem("ec_worker_added", "1");
+          } else if (!r.already) {
             if (r.plan === "promaxx" || r.plan === "premium" || r.plan === "plan3") {
               sessionStorage.setItem("ec_celebrate", "1");
             } else {
