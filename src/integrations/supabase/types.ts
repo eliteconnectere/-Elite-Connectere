@@ -729,6 +729,7 @@ export type Database = {
       payments: {
         Row: {
           activated_at: string | null
+          background_worker: boolean
           amount_kobo: number
           created_at: string
           id: string
@@ -740,6 +741,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           activated_at?: string | null
+          background_worker?: boolean
           amount_kobo: number
           created_at?: string
           id?: string
@@ -750,6 +752,7 @@ export type Database = {
         }
         Update: {
           activated_at?: string | null
+          background_worker?: boolean
           amount_kobo?: number
           created_at?: string
           id?: string
@@ -1062,6 +1065,7 @@ export type Database = {
       }
       user_billing: {
         Row: {
+          background_worker_enabled: boolean
           created_at: string
           plan: string
           plan_started_at: string | null
@@ -1072,6 +1076,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          background_worker_enabled?: boolean
           created_at?: string
           plan?: string
           plan_started_at?: string | null
@@ -1081,6 +1086,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          background_worker_enabled?: boolean
           created_at?: string
           plan?: string
           plan_started_at?: string | null
