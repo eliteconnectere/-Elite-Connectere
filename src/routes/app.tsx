@@ -3411,7 +3411,7 @@ function removeCategory(kind: "duplicate" | "risky") {
   }, [signedIn, uid, menuView, panel, refreshWorkerStatus]);
 
   useEffect(() => {
-    if (!signedIn || !uid) return;
+    if (!signedIn || !uid || workerStatus?.enabled !== true) return;
     if (workerEventsOwnerRef.current !== uid) {
       workerEventsOwnerRef.current = uid;
       workerEventsInitialisedRef.current = false;
@@ -7295,7 +7295,7 @@ function removeCategory(kind: "duplicate" | "risky") {
           onClose={() => setPremiumReason(null)}
           busy={checkoutBusy}
           error={checkoutError}
-          onSubscribe={(plan) => void subscribe(plan)}
+          onSubscribe={(plan, includeWorker) => void subscribe(plan, includeWorker)}
         />
       )}
       {entitlements?.planEndsAt && entitlements.plan !== "free" && (
