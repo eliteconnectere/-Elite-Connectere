@@ -831,6 +831,11 @@ function Workspace() {
     setPremiumReason(reason);
   }, [companyAdminAccess]);
   useEffect(() => {
+    if (sessionStorage.getItem("ec_worker_added") === "1") {
+      sessionStorage.removeItem("ec_worker_added");
+      toast.success("Background Worker add-on is now active.");
+      void refreshEntitlements();
+    }
     if (sessionStorage.getItem("ec_celebrate") === "1") {
       sessionStorage.removeItem("ec_celebrate");
       setCelebrate(true);
@@ -964,8 +969,12 @@ function Workspace() {
       };
       await refreshEntitlements();
       if (!active) return;
-      toast.success(`${planNames[payment.plan] ?? "Your plan"} subscription is now active for 30 days.`);
-      setCelebrate(true);
+      if (payment.purchaseType === "worker_addon") {
+        toast.success("Background Worker add-on is now active.");
+      } else {
+        toast.success(`${planNames[payment.plan] ?? "Your plan"} subscription is now active for 30 days.`);
+        setCelebrate(true);
+      }
     }).catch((error) => {
       console.error("[Billing] Automatic payment recovery failed.", error);
       // A temporary network/provider failure must not lock the workspace.
