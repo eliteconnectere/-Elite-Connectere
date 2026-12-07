@@ -178,6 +178,7 @@ export function upgradeOptions(current: string, only?: Array<PlanId | string>): 
   if (!only || only.length === 0) return byPlan;
 
   const raw = only.map(String);
+  if (raw.length === 1 && raw[0] === "promaxx") return ["promaxx"];
   if (raw.some((p) => p === "plan3" || p === "premium" || p === "promaxx")) {
     const top: PlanId[] = ["premium", "promaxx"];
     return byPlan.filter((p) => top.includes(p)).length
