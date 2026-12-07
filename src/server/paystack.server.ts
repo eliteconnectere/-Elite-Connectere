@@ -17,9 +17,9 @@ async function admin() {
   return supabaseAdmin;
 }
 
-/** Price is decided on the server from the account's own promo timestamp. */
-export function priceKobo(plan: PlanId, promoStartedAt: string, includeWorker = false): number {
-  const promoActive = new Date(promoStartedAt).getTime() + PROMO_DAYS * 86_400_000 > Date.now();
+/** Price uses the same registered_at anchor as entitlementsFor() so the UI and Paystack cannot disagree about promo expiry. */
+export function priceKobo(plan: PlanId, registeredAt: string, includeWorker = false): number {
+  const promoActive = new Date(registeredAt).getTime() + PROMO_DAYS * 86_400_000 > Date.now();
   const p = PLANS[plan];
   return ((promoActive ? p.promo : p.normal) + (includeWorker ? WORKER_ADDON_FEES[plan] : 0)) * 100;
 }
