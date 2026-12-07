@@ -13,27 +13,29 @@ export const PRICES: Record<
     title: "Starter",
     normal: 1700,
     promo: 1400,
-    perks: "10 Gmail profiles · 15,000 sends · Background Worker",
+    perks: "10 Gmail profiles · 15,000 sends",
   },
   standard: {
     title: "Standard",
     normal: 3400,
     promo: 2800,
-    perks: "20 Gmail profiles · 45,000 sends · Background Worker",
+    perks: "20 Gmail profiles · 45,000 sends",
   },
   premium: {
     title: "Premium",
     normal: 5100,
     promo: 4200,
-    perks: "35 Gmail profiles · 100,000 sends · Background Worker",
+    perks: "35 Gmail profiles · 100,000 sends",
   },
   promaxx: {
     title: "Elite Connectere ProMaxx",
     normal: 7000,
     promo: 6000,
-    perks: "50 Gmail profiles · 180,000 sends · Background Worker · Night Mode · Studios · Sounds",
+    perks: "50 Gmail profiles · 180,000 sends · Night Mode · Studios · Sounds",
   },
 };
+
+export const WORKER_ADDON_FEES: Record<PlanId, number> = { starter: 500, standard: 1000, premium: 1500, promaxx: 2000 };
 
 const naira = (n: number) =>
   `\u20a6${n.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -84,6 +86,7 @@ export function PriceCard({
   perks,
   busy,
   onSubscribe,
+  workerFee,
 }: {
   perks?: string;
   busy?: boolean;
@@ -92,8 +95,11 @@ export function PriceCard({
   promo: number;
   promoActive: boolean;
   endsAt: string;
-  onSubscribe: () => void;
+  onSubscribe: (includeWorker: boolean) => void;
+  workerFee: number;
 }) {
+  const [includeWorker, setIncludeWorker] = useState(false);
+  const basePrice = promoActive ? promo : normal;
   return (
     <div className="rounded-2xl border border-line p-3">
       <p className="label-caps">{title}</p>
@@ -121,8 +127,16 @@ export function PriceCard({
           </span>
         </p>
       )}
+      <label className="mt-2 flex cursor-pointer items-start gap-2 rounded-xl border border-line bg-soft/50 px-2.5 py-2">
+        <input type="checkbox" checked={includeWorker} onChange={(event) => setIncludeWorker(event.target.checked)} className="mt-0.5 size-4 accent-current" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11.5px] font-semibold text-ink">Include Background Worker</span>
+          <span className="block text-[10px] text-ink-soft">Optional · {naira(workerFee)}/month. Keep campaigns running when you close the app.</span>
+        </span>
+      </label>
+      {includeWorker && <p className="mt-1 text-right text-[11px] font-semibold text-ink">Total: {naira(basePrice + workerFee)}/month</p>}
       <button
-        onClick={onSubscribe}
+        onClick={() => onSubscribe(includeWorker)}
         disabled={busy}
         className="mt-2 w-full rounded-full bg-brand py-2 text-[12.5px] font-semibold text-white disabled:opacity-60"
       >
@@ -197,7 +211,7 @@ export function PremiumUnlock({
   reason: string;
   entitlements: Entitlements;
   onClose: () => void;
-  onSubscribe: (plan: PlanId) => void;
+  onSubscribe: (plan: PlanId, includeWorker: boolean) => void;
   busy?: PlanId | null | undefined;
   error?: string | null | undefined;
 }) {
@@ -237,7 +251,8 @@ export function PremiumUnlock({
               promoActive={entitlements.promoActive}
               endsAt={entitlements.promoEndsAt}
               busy={busy === id}
-              onSubscribe={() => onSubscribe(id)}
+              workerFee={WORKER_ADDON_FEES[id]}
+              onSubscribe={(includeWorker) => onSubscribe(id, includeWorker)}
             />
           ))}
         </div>
