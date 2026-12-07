@@ -6,7 +6,7 @@ export const Route = createFileRoute("/api/public/paystack-webhook")({
       POST: async ({ request }) => {
         const raw = await request.text();
         const { verifySignature, verifyAndActivate } = await import("@/server/paystack.server");
-        if (!(await verifySignature(raw, request.headers.get("x-paystack-signature")))) {
+        if (!(await verifySignature(raw, (request.headers.get("paystack-signature") ?? request.headers.get("x-paystack-signature"))))) {
           return new Response("Invalid signature", { status: 401 });
         }
         let event: { event?: string; data?: { reference?: string } };
