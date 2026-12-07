@@ -6,19 +6,28 @@ type PlanId = "starter" | "standard" | "premium" | "promaxx";
 
 export const startCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { plan: PlanId; includeWorker?: boolean }) => {
+  .inputValidator((input: { plan: PlanId; includeWorker?: boolean; purchaseType?: "subscription" | "worker_addon" }) => {
     if (!["starter", "standard", "premium", "promaxx"].includes(input?.plan)) {
       throw new Error("Unknown plan.");
     }
     if (input?.includeWorker !== undefined && typeof input.includeWorker !== "boolean") throw new Error("Invalid Background Worker selection.");
-    return { plan: input.plan, includeWorker: input.includeWorker === true };
+    const purchaseType = input?.purchaseType ?? "subscription";
+    if (purchaseType !== "subscription" && purchaseType !== "worker_addon") throw new Error("Invalid purchase type.");
+    return { plan: input.plan, includeWorker: input.includeWorker === true, purchaseType };
   })
   .handler(async ({ data, context }) => {
     const { ensureBilling } = await import("@/server/billing.server");
-    const { initialize, priceKobo } = await import("@/server/paystack.server");
+    const { initialize, priceKobo, workerAddonPriceKobo } = await import("@/server/paystack.server");
     const email = (context.claims as { email?: string } | undefined)?.email;
     if (!email) throw new Error("Your account needs an email address to pay.");
     const billing = await ensureBilling(context.userId);
+    if (data.purchaseType === "worker_addon") {
+      const { entitlementsFor } = await import("@/server/billing.server");
+      const entitlement = await entitlementsFor(billing, email);
+      if (entitlement.plan === "free" || entitlement.plan === "company") throw new Error("An active paid subscription is required to purchase this add-on.");
+      if (entitlement.backgroundWorker) throw new Error("Background Worker is already included in your account.");
+      if (data.plan !== entitlement.plan) throw new Error("Your subscription changed. Refresh the page and try again.");
+    }
 
     const request = getRequest();
     const url = new URL(request!.url);
@@ -29,8 +38,11 @@ export const startCheckout = createServerFn({ method: "POST" })
       userId: context.userId,
       email,
       plan: data.plan,
-      amountKobo: priceKobo(data.plan, billing.registered_at, data.includeWorker),
-      backgroundWorker: data.includeWorker,
+      amountKobo: data.purchaseType === "worker_addon"
+        ? workerAddonPriceKobo(data.plan)
+        : priceKobo(data.plan, billing.registered_at, data.includeWorker),
+      backgroundWorker: data.purchaseType === "worker_addon" || data.includeWorker,
+      purchaseType: data.purchaseType,
       callbackUrl,
     });
   });
