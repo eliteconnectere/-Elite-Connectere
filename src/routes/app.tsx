@@ -894,11 +894,11 @@ function Workspace() {
       setCelebrate(true);
     }
   }, []);
-  async function subscribe(plan: PlanId) {
+  async function subscribe(plan: PlanId, includeWorker: boolean) {
     setCheckoutBusy(plan);
     setCheckoutError(null);
     try {
-      const { authorizationUrl } = await startCheckout({ data: { plan } });
+      const { authorizationUrl } = await startCheckout({ data: { plan, includeWorker } });
       if (window.self !== window.top) window.open(authorizationUrl, "_blank");
       else window.location.href = authorizationUrl;
     } catch (e) {
@@ -3376,6 +3376,7 @@ function removeCategory(kind: "duplicate" | "risky") {
   }, [uid]);
 
   const refreshWorkerEvents = useCallback(async () => {
+    if (workerStatus?.enabled !== true) return;
     try {
       const result = await getBackgroundWorkerEvents({ data: { limit: 50 } });
       const rows = result.events as Array<{ id: string; campaign_id: string | null; event_type: string; message: string; metadata: Record<string, unknown>; created_at: string }>;
@@ -3424,7 +3425,7 @@ function removeCategory(kind: "duplicate" | "risky") {
       .subscribe();
     const timer = window.setInterval(() => { void refreshWorkerEvents(); }, 15_000);
     return () => { window.clearInterval(timer); void supabase.removeChannel(channel); };
-  }, [signedIn, uid, refreshWorkerEvents]);
+  }, [signedIn, uid, workerStatus?.enabled, refreshWorkerEvents]);
 
   async function changeCampaignDelay(seconds: number, campaignIdOverride?: string) {
     const next = Math.max(3, Math.min(8, Math.floor(seconds)));
