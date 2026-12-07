@@ -109,6 +109,12 @@ export async function verifyAndActivate(reference: string, expectUserId?: string
     .update({ plan: pay.plan, plan_started_at: now.toISOString(), subscribed_until: until, background_worker_enabled: pay.background_worker === true })
     .eq("user_id", pay.user_id);
   if (error) throw error;
+  if (pay.background_worker !== true) {
+    const { error: workerOffError } = await db.from("workspace_worker_settings")
+      .update({ enabled: false, live_status: "disabled", live_message: "Background Worker add-on is not active.", updated_at: now.toISOString() })
+      .eq("user_id", pay.user_id);
+    if (workerOffError) throw workerOffError;
+  }
   return { ok: true as const, plan: pay.plan, already: false };
 }
 
