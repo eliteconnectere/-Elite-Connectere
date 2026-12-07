@@ -163,7 +163,7 @@ import {
   vibrate,
 } from "@/lib/sounds";
 import { Countdown, PremiumUnlock, EliteUnlocked, type PlanId } from "@/features/premium/Premium";
-import { startCheckout } from "@/lib/paystack.functions";
+import { reconcilePendingPayments, startCheckout } from "@/lib/paystack.functions";
 import { GOOGLE_REVIEW_MODE } from "@/lib/reviewMode";
 import { scanCampaignContent, safetyBlockMessage } from "@/lib/contentSafety";
 import { ReviewCRM } from "@/features/workspace/ReviewCRM";
@@ -939,6 +939,38 @@ function Workspace() {
       return false;
     }
   }, []);
+
+  // Every authenticated workspace entry/refresh checks recent checkout attempts.
+  // This is independent of the Paystack return URL and complements the webhook.
+  const paymentRecoveryStartedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!signedIn || !uid || paymentRecoveryStartedRef.current === uid) return;
+    paymentRecoveryStartedRef.current = uid;
+    let active = true;
+    void reconcilePendingPayments({ data: {} }).then(async ({ activated }) => {
+      if (!active || !activated?.length) return;
+      const payment = activated[0];
+      const seenKey = `ec-payment-celebrated:${uid}:${payment.reference}`;
+      let alreadyCelebrated = false;
+      try {
+        alreadyCelebrated = localStorage.getItem(seenKey) === "1";
+        if (!alreadyCelebrated) localStorage.setItem(seenKey, "1");
+      } catch { /* still show the confirmation in this active session */ }
+      if (alreadyCelebrated) return;
+      const planNames: Record<string, string> = {
+        starter: "Starter", standard: "Standard", premium: "Premium",
+        promaxx: "Elite Connectere ProMaxx", plan1: "Starter", plan2: "Standard", plan3: "Premium",
+      };
+      await refreshEntitlements();
+      if (!active) return;
+      toast.success(`${planNames[payment.plan] ?? "Your plan"} subscription is now active for 30 days.`);
+      setCelebrate(true);
+    }).catch((error) => {
+      console.error("[Billing] Automatic payment recovery failed.", error);
+      // A temporary network/provider failure must not lock the workspace.
+    });
+    return () => { active = false; };
+  }, [signedIn, uid, refreshEntitlements]);
 
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings((s) => {
