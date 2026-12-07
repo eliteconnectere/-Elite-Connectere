@@ -18,6 +18,10 @@ async function admin() {
 }
 
 /** Price uses the same registered_at anchor as entitlementsFor() so the UI and Paystack cannot disagree about promo expiry. */
+export function workerAddonPriceKobo(plan: PlanId): number {
+  return WORKER_ADDON_FEES[plan] * 100;
+}
+
 export function priceKobo(plan: PlanId, registeredAt: string, includeWorker = false): number {
   const promoActive = new Date(registeredAt).getTime() + PROMO_DAYS * 86_400_000 > Date.now();
   const p = PLANS[plan];
@@ -30,6 +34,7 @@ export async function initialize(opts: {
   plan: PlanId;
   amountKobo: number;
   backgroundWorker: boolean;
+  purchaseType?: "subscription" | "worker_addon";
   callbackUrl: string;
 }) {
   const reference = `ec_${opts.userId.slice(0, 8)}_${crypto.randomUUID().replace(/-/g, "")}`;
@@ -40,6 +45,7 @@ export async function initialize(opts: {
     plan: opts.plan,
     amount_kobo: opts.amountKobo,
     background_worker: opts.backgroundWorker,
+    payment_type: opts.purchaseType ?? "subscription",
   });
   if (error) throw error;
 
@@ -52,7 +58,7 @@ export async function initialize(opts: {
       currency: "NGN",
       reference,
       callback_url: opts.callbackUrl,
-      metadata: { user_id: opts.userId, plan: opts.plan, background_worker: opts.backgroundWorker },
+      metadata: { user_id: opts.userId, plan: opts.plan, background_worker: opts.backgroundWorker, purchase_type: opts.purchaseType ?? "subscription" },
     }),
   });
   const body = (await res.json().catch(() => null)) as {
@@ -76,7 +82,7 @@ export async function verifyAndActivate(reference: string, expectUserId?: string
   const { data: pay } = await db.from("payments").select("*").eq("reference", reference).maybeSingle();
   if (!pay) return { ok: false as const, reason: "unknown_reference" };
   if (expectUserId && pay.user_id !== expectUserId) return { ok: false as const, reason: "forbidden" };
-  if (pay.status === "success") return { ok: true as const, plan: pay.plan, already: true };
+  if (pay.status === "success") return { ok: true as const, plan: pay.plan, already: true, purchaseType: pay.payment_type ?? "subscription" };
 
   const res = await fetch(`${API}/transaction/verify/${encodeURIComponent(reference)}`, {
     headers: { Authorization: `Bearer ${secret()}` },
@@ -103,6 +109,21 @@ export async function verifyAndActivate(reference: string, expectUserId?: string
     .select("reference");
   if (!claimed || claimed.length === 0) return { ok: true as const, plan: pay.plan, already: true };
 
+  const purchaseType = pay.payment_type === "worker_addon" ? "worker_addon" : "subscription";
+  if (purchaseType === "worker_addon") {
+    const { data: billing, error: billingReadError } = await db.from("user_billing")
+      .select("plan, subscribed_until").eq("user_id", pay.user_id).maybeSingle();
+    if (billingReadError) throw billingReadError;
+    if (!billing?.subscribed_until || new Date(billing.subscribed_until).getTime() <= now.getTime()) {
+      throw new Error("The existing subscription is no longer active. Contact support to reconcile this add-on payment.");
+    }
+    const { error } = await db.from("user_billing")
+      .update({ background_worker_enabled: true })
+      .eq("user_id", pay.user_id);
+    if (error) throw error;
+    return { ok: true as const, plan: billing.plan, already: false, purchaseType };
+  }
+
   const until = new Date(now.getTime() + PLAN_DAYS * 86_400_000).toISOString();
   const { error } = await db
     .from("user_billing")
@@ -115,7 +136,7 @@ export async function verifyAndActivate(reference: string, expectUserId?: string
       .eq("user_id", pay.user_id);
     if (workerOffError) console.error("Could not disable Background Worker after checkout without the add-on.", workerOffError);
   }
-  return { ok: true as const, plan: pay.plan, already: false };
+  return { ok: true as const, plan: pay.plan, already: false, purchaseType: "subscription" as const };
 }
 
 export async function verifySignature(raw: string, signature: string | null): Promise<boolean> {
