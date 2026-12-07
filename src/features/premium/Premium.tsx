@@ -163,32 +163,12 @@ function mapPlanId(p: string): PlanId | null {
 
 export function upgradeOptions(current: string, only?: Array<PlanId | string>): PlanId[] {
   const all = Object.keys(PRICES) as PlanId[];
-  const cur = mapPlanId(current) ?? (current as PlanId);
-  // Company owners and invited Company Admins already inherit ProMaxx.
-  if (current === "company") return [];
-  const byPlan =
-    cur === "starter"
-      ? (["standard", "premium", "promaxx"] as PlanId[])
-      : cur === "standard"
-        ? (["premium", "promaxx"] as PlanId[])
-        : cur === "premium"
-          ? (["promaxx"] as PlanId[])
-          : all;
-
-  if (!only || only.length === 0) return byPlan;
-
-  const raw = only.map(String);
-  if (raw.length === 1 && raw[0] === "promaxx") return ["promaxx"];
-  if (raw.some((p) => p === "plan3" || p === "premium" || p === "promaxx")) {
-    const top: PlanId[] = ["premium", "promaxx"];
-    return byPlan.filter((p) => top.includes(p)).length
-      ? byPlan.filter((p) => top.includes(p))
-      : top;
-  }
-
-  const mapped = raw.map(mapPlanId).filter((p): p is PlanId => p != null);
-  const filtered = byPlan.filter((p) => mapped.includes(p));
-  return filtered.length ? filtered : byPlan;
+  const cur = mapPlanId(current);
+  // Always let customers change to any other plan, including correcting a mistaken selection.
+  const available = all.filter((plan) => plan !== cur);
+  if (!only || only.length === 0) return available;
+  const requested = new Set(only.map((value) => mapPlanId(String(value))).filter((value): value is PlanId => value != null));
+  return available.filter((plan) => requested.has(plan));
 }
 
 function cleanReason(reason: string): string {
@@ -212,7 +192,7 @@ export function PremiumUnlock({
   reason: string;
   entitlements: Entitlements;
   onClose: () => void;
-  onSubscribe: (plan: PlanId, includeWorker: boolean) => void;
+  onSubscribe: (plan: PlanId, includeWorker: boolean, purchaseType?: "subscription" | "worker_addon") => void;
   busy?: PlanId | null | undefined;
   error?: string | null | undefined;
 }) {
@@ -225,7 +205,7 @@ export function PremiumUnlock({
             <Lock className="size-4 text-brand" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[16px] font-bold text-ink">Unlock Elite Connectere ProMaxx</p>
+            <p className="text-[16px] font-bold text-ink">Manage subscription & add-ons</p>
             <p className="text-[11.5px] leading-snug text-ink-soft">{cleanReason(reason)}</p>
           </div>
           <button onClick={onClose} aria-label="Close">
@@ -241,8 +221,30 @@ export function PremiumUnlock({
           ))}
         </ul>
 
+        {entitlements.plan !== "free" && entitlements.plan !== "company" && !entitlements.backgroundWorker && (
+          <section className="mt-3 rounded-2xl border border-brand/30 bg-brand-soft/40 p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-bold text-ink">Background Worker add-on</p>
+                <p className="mt-0.5 text-[10.5px] leading-snug text-ink-soft">Keep campaigns running when you close the app. Purchase it separately without paying for your current subscription again.</p>
+                <p className="mt-1 text-[12px] font-extrabold text-ink">{naira(WORKER_ADDON_FEES[entitlements.plan])}/month</p>
+              </div>
+              <button
+                type="button"
+                disabled={busy === entitlements.plan}
+                onClick={() => onSubscribe(entitlements.plan as PlanId, true, "worker_addon")}
+                className="shrink-0 rounded-full bg-brand px-3 py-2 text-[11px] font-bold text-white disabled:opacity-60"
+              >
+                {busy === entitlements.plan ? "Opening…" : "Add Worker"}
+              </button>
+            </div>
+          </section>
+        )}
+        {entitlements.backgroundWorker && (
+          <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-800">Background Worker add-on is active on this account.</p>
+        )}
         <div className="mt-3 space-y-2">
-          {options.map((id) => (
+          {options.length > 0 ? options.map((id) => (
             <PriceCard
               key={id}
               title={PRICES[id].title}
@@ -255,7 +257,9 @@ export function PremiumUnlock({
               workerFee={WORKER_ADDON_FEES[id]}
               onSubscribe={(includeWorker) => onSubscribe(id, includeWorker)}
             />
-          ))}
+          )) : (
+            <p className="rounded-xl border border-line bg-soft px-3 py-3 text-center text-[11px] text-ink-soft">You're already on the highest available plan. You can still add Background Worker above when eligible.</p>
+          )}
         </div>
 
         {error && <p className="mt-2 text-center text-[11px] font-semibold text-brand">{error}</p>}
