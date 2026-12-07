@@ -101,7 +101,7 @@ class Worker {
       const safeMetadata = Object.fromEntries(Object.entries(_metadata).filter(([key, value]) =>
         allowedKeys.has(key) && (typeof value === "string" || typeof value === "number" || typeof value === "boolean" || value === null)
       ));
-      if (eventType !== "worker_heartbeat" && eventType !== "worker_restarted") {
+      if (eventType !== "worker_heartbeat") {
         const { error: eventError } = await this.db.from("workspace_worker_events").insert({
           user_id: userId,
           campaign_id: campaignId,
