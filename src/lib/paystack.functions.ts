@@ -6,11 +6,12 @@ type PlanId = "starter" | "standard" | "premium" | "promaxx";
 
 export const startCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { plan: PlanId }) => {
+  .inputValidator((input: { plan: PlanId; includeWorker?: boolean }) => {
     if (!["starter", "standard", "premium", "promaxx"].includes(input?.plan)) {
       throw new Error("Unknown plan.");
     }
-    return { plan: input.plan };
+    if (input?.includeWorker !== undefined && typeof input.includeWorker !== "boolean") throw new Error("Invalid Background Worker selection.");
+    return { plan: input.plan, includeWorker: input.includeWorker === true };
   })
   .handler(async ({ data, context }) => {
     const { ensureBilling } = await import("@/server/billing.server");
@@ -28,7 +29,8 @@ export const startCheckout = createServerFn({ method: "POST" })
       userId: context.userId,
       email,
       plan: data.plan,
-      amountKobo: priceKobo(data.plan, billing.promo_started_at),
+      amountKobo: priceKobo(data.plan, billing.promo_started_at, data.includeWorker),
+      backgroundWorker: data.includeWorker,
       callbackUrl,
     });
   });
