@@ -87,6 +87,7 @@ export function PriceCard({
   busy,
   onSubscribe,
   workerFee,
+  workerIncludedByDefault = false,
 }: {
   perks?: string;
   busy?: boolean;
@@ -97,8 +98,9 @@ export function PriceCard({
   endsAt: string;
   onSubscribe: (includeWorker: boolean) => void;
   workerFee: number;
+  workerIncludedByDefault?: boolean;
 }) {
-  const [includeWorker, setIncludeWorker] = useState(false);
+  const [includeWorker, setIncludeWorker] = useState(workerIncludedByDefault);
   const basePrice = promoActive ? promo : normal;
   return (
     <div className="rounded-2xl border border-line p-3">
@@ -255,6 +257,7 @@ export function PremiumUnlock({
               endsAt={entitlements.promoEndsAt}
               busy={busy === id}
               workerFee={WORKER_ADDON_FEES[id]}
+              workerIncludedByDefault={entitlements.backgroundWorker}
               onSubscribe={(includeWorker) => onSubscribe(id, includeWorker)}
             />
           )) : (
