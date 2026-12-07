@@ -29,7 +29,7 @@ export const startCheckout = createServerFn({ method: "POST" })
       userId: context.userId,
       email,
       plan: data.plan,
-      amountKobo: priceKobo(data.plan, billing.promo_started_at, data.includeWorker),
+      amountKobo: priceKobo(data.plan, billing.registered_at, data.includeWorker),
       backgroundWorker: data.includeWorker,
       callbackUrl,
     });
