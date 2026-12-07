@@ -72,7 +72,7 @@ export async function initialize(opts: {
  * Safe to call repeatedly (callback page + webhook).
  */
 export async function verifyAndActivate(reference: string, expectUserId?: string) {
-  const db = await admin();
+  const db = (await admin()) as any;
   const { data: pay } = await db.from("payments").select("*").eq("reference", reference).maybeSingle();
   if (!pay) return { ok: false as const, reason: "unknown_reference" };
   if (expectUserId && pay.user_id !== expectUserId) return { ok: false as const, reason: "forbidden" };
