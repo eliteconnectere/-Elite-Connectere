@@ -846,11 +846,11 @@ function Workspace() {
       setCelebrate(true);
     }
   }, []);
-  async function subscribe(plan: PlanId, includeWorker: boolean) {
+  async function subscribe(plan: PlanId, includeWorker: boolean, purchaseType: "subscription" | "worker_addon" = "subscription") {
     setCheckoutBusy(plan);
     setCheckoutError(null);
     try {
-      const { authorizationUrl } = await startCheckout({ data: { plan, includeWorker } });
+      const { authorizationUrl } = await startCheckout({ data: { plan, includeWorker, purchaseType } });
       if (window.self !== window.top) window.open(authorizationUrl, "_blank");
       else window.location.href = authorizationUrl;
     } catch (e) {
@@ -5942,6 +5942,9 @@ function removeCategory(kind: "duplicate" | "risky") {
                             <section className="rounded-2xl border border-line bg-soft/40 p-4">
                               <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">Current plan</p>
                               <p className="mt-2 text-xl font-extrabold text-ink">{labels[plan] ?? plan}</p>
+                              {plan !== "free" && plan !== "company" && (
+                                <p className="mt-2 text-xs font-semibold text-ink-soft">Background Worker: {entitlements?.backgroundWorker ? "Add-on active" : "Not purchased"}</p>
+                              )}
                               <span className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-bold ${active ? "bg-emerald-50 text-emerald-700" : entitlements?.trialActive ? "bg-amber-50 text-amber-700" : "bg-soft text-ink-soft"}`}>
                                 {active ? "Active" : entitlements?.trialActive ? "Trial Active" : plan === "free" ? "Free Plan" : "Expired"}
                               </span>
@@ -5963,15 +5966,15 @@ function removeCategory(kind: "duplicate" | "risky") {
                                 <p className="mt-2 text-sm text-ink-soft">{plan === "free" ? "There is no active paid subscription on this account." : "No subscription end date is recorded for this plan."}</p>
                               )}
                             </section>
-                            {entitlements && !active && (
+                            {entitlements && plan !== "company" && (
                               <section className="rounded-2xl border border-line p-4">
-                                <p className="text-sm font-semibold text-ink">Explore available plans</p>
-                                <p className="mt-1 text-xs leading-relaxed text-ink-soft">Choose a plan to unlock the features and sending allowance that fit your workspace.</p>
+                                <p className="text-sm font-semibold text-ink">Manage your subscription</p>
+                                <p className="mt-1 text-xs leading-relaxed text-ink-soft">Change your plan whenever you need more capacity or selected the wrong plan. Add optional features separately without buying your current plan again.</p>
                                 {entitlements.promoActive && <div className="mt-3"><Countdown endsAt={entitlements.promoEndsAt} /></div>}
                                 <button
-                                  onClick={() => setPremiumReason("Unlock the full Elite Connectere workspace.")}
+                                  onClick={() => setPremiumReason("Choose a different subscription plan or purchase an optional add-on.")}
                                   className="mt-3 w-full rounded-full bg-brand py-3 text-sm font-semibold text-white"
-                                >View Subscription Plans</button>
+                                >Manage Plans & Add-ons</button>
                               </section>
                             )}
                           </>
