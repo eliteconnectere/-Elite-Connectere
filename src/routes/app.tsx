@@ -950,6 +950,7 @@ function Workspace() {
     void reconcilePendingPayments({ data: {} }).then(async ({ activated }) => {
       if (!active || !activated?.length) return;
       const payment = activated[0];
+      if (!payment) return;
       const seenKey = `ec-payment-celebrated:${uid}:${payment.reference}`;
       let alreadyCelebrated = false;
       try {
