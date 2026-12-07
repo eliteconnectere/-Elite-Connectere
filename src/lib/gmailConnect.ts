@@ -26,13 +26,6 @@ const FINAL = new Set([
   "cancelled",
 ]);
 
-let cancelCurrent: (() => void) | null = null;
-
-/** Cancels the connection currently waiting on Google, if any. */
-export function cancelGmailConnect() {
-  cancelCurrent?.();
-}
-
 function waitForServer(attempt: string) {
   return new Promise<Outcome>((resolve, reject) => {
     const started = Date.now();
@@ -41,7 +34,6 @@ function waitForServer(attempt: string) {
     const finish = (fn: () => void) => {
       if (done) return;
       done = true;
-      cancelCurrent = null;
       window.clearInterval(timer);
       window.removeEventListener("focus", check);
       window.removeEventListener("message", onMessage);
@@ -74,10 +66,6 @@ function waitForServer(attempt: string) {
     window.addEventListener("focus", check);
     window.addEventListener("message", onMessage);
     document.addEventListener("visibilitychange", onVisible);
-    cancelCurrent = () => {
-      void cancelGmailConnectAttempt({ data: { attempt } }).catch(() => undefined);
-      finish(() => reject(new Error("Connection cancelled.")));
-    };
   });
 }
 

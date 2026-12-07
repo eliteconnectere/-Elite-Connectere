@@ -26,10 +26,6 @@ export async function accessTokenFor(refreshToken: string): Promise<{ token: str
   return fresh;
 }
 
-export function forgetAccessToken(refreshToken: string) {
-  tokenCache.delete(refreshToken);
-}
-
 async function fetchAccessToken(refreshToken: string): Promise<{ token: string; scope: string }> {
   const { id, secret } = creds();
   const res = await fetch("https://oauth2.googleapis.com/token", {

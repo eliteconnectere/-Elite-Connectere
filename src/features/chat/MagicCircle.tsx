@@ -14,7 +14,6 @@ export type Shortcut = {
 const POS_KEY = "ec.magic.pos.v2";
 const HINT_KEY = "ec.magic.manual-wheel-hint.v1";
 const SIZE = 56;
-const CHILD = 46;
 const EDGE = 12;
 const MAX_ITEMS = 8;
 const TAU = Math.PI * 2;

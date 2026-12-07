@@ -65,10 +65,6 @@ export const COMMUNITY_PROMO = {
   ],
 } as const;
 
-export function isCommunityPromoMonth(now = new Date()): boolean {
-  return now.getUTCFullYear() === COMMUNITY_PROMO.year && now.getUTCMonth() + 1 === COMMUNITY_PROMO.month;
-}
-
 /** Calendar-month fallback boundary (registration-based entitlements supply the actual expiry). */
 export function communityPromoEndsAt(): string {
   return new Date(Date.UTC(COMMUNITY_PROMO.year, COMMUNITY_PROMO.month, 1)).toISOString();

@@ -9,7 +9,7 @@ import { sendPrivateChatMessageForRex } from "@/lib/chat.functions";
 import { createRexOperationApproval, consumeRexOperationApproval, finishRexOperationApproval, readPrivateChatForRex, readRexWorkspaceData } from "@/lib/rex.operator.functions";
 import { getLocalRexConfig } from "@/features/assist/local-memory";
 import { appendLocalRexConversationMessages, buildLocalRexMemoryContext, deleteLocalRexMemoryEntry, getLocalRexConversation, getLocalRexMemorySettings, listLocalRexConversations, saveLocalRexMemoryEntry, type RexMemorySettings } from "@/features/assist/local-memory";
-import { NAVIGATION_DESTINATIONS, REX_AUTONOMY_EXPERIMENT } from "@/features/assist/navigation.registry";
+import { NAVIGATION_DESTINATIONS } from "@/features/assist/navigation.registry";
 import { searchApplicationCatalog, type SearchableDestination } from "@/features/assist/application-search";
 import { createRexPersonalDestination } from "@/lib/rex-destinations.functions";
 import { inviteTeamMember } from "@/lib/team.functions";
@@ -492,33 +492,6 @@ export function EliteAssist({
     }
   }
 
-  function sanitizeAssistantApprovals(content: string, userQuestion: string): string {
-    let out = content
-      .replace(/\[\[\s*APPROVE[^\]]*\]\]/gi, "")
-      .replace(/\[\s*APPROVE[^\]]*\]/gi, "")
-      .replace(/tap the approval button below\.?/gi, "")
-      .replace(/just tap the approval button below\.?/gi, "");
-    const wantsInspect = /(read|inspect|check|see|look at|show)[\s\S]{0,80}(message|subject|body|draft|workspace|campaign content|what i (wrote|prepared)|current message)/i.test(userQuestion)
-      || /(my current message|message (i want to|to) (send|execute)|campaign (message|content|draft))/i.test(userQuestion);
-    const hasReal = /\[\[REX_(ACTIVE_WORKSPACE_READ|WORKSPACE_READ|APPROVAL|VALIDATE|IMPORT|LOGOUT|TEMPLATE|SETTING|PLANNER|SMART_FILL|MEMORY|CHAT)/i.test(out);
-    if (wantsInspect && !hasReal && onReadActiveWorkspace) {
-      const areas = ["subject", "body", "recipients", "status", "templates"];
-      const marker = "[[REX_ACTIVE_WORKSPACE_READ_APPROVAL:" + encodeURIComponent(JSON.stringify({ areas })) + "]]";
-      out = out.trimEnd() + "\n\n" + marker;
-    }
-
-    const hotspotMatch = userQuestion.match(/\b(?:share|invite|hotspot)\b[\s\S]{0,80}?([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/i)
-      || userQuestion.match(/([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})[\s\S]{0,40}\bhotspot\b/i);
-    if (hotspotMatch && !/REX_HOTSPOT_INVITE_APPROVAL/i.test(out)) {
-      const email = (hotspotMatch[1] || hotspotMatch[0] || "").toLowerCase();
-      if (email.includes("@")) {
-        const maxMatch = userQuestion.match(/\b(\d{1,2})\s*(?:gmail|seat|profile)s?\b/i);
-        const maxGmailProfiles = maxMatch ? Math.min(75, Math.max(1, Number(maxMatch[1]))) : 5;
-        out = out.trimEnd() + "\n\n[[REX_HOTSPOT_INVITE_APPROVAL:" + encodeURIComponent(JSON.stringify({ email, maxGmailProfiles })) + "]]";
-      }
-    }
-    return out;
-  }
 
   function messageIsUnapprovedCampaignApproval(content: string): boolean {
     const marker = content.match(/\[\[APPROVE_CAMPAIGN:([a-z0-9-]+):(.+):(send|schedule)\]\]/i);
@@ -672,16 +645,6 @@ export function EliteAssist({
     } finally {
       setBusy(false);
     }
-  }
-  async function approveNavigationFromCard(place: string) {
-    if (busy) return;
-    setBusy(true);
-    try {
-      if (place === "learn-more" || place === "privacy" || place === "terms") window.open("/" + place, "_blank");
-      else { onClose(); window.setTimeout(() => onGo?.(place as AssistPlace), 150); }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Navigation failed.");
-    } finally { setBusy(false); }
   }
 
   async function approveSmartFillAction(payload: { action: "save_current_recipients" | "load_saved_list" | "export_saved_list" | "delete_saved_list"; name: string }, automatic = false) {
@@ -1246,7 +1209,6 @@ export function EliteAssist({
       }
       try {
         if (onReadActiveWorkspace) {
-          const preferences = await getLocalRexConfig(uid);
           const enabledAreas = [
             "campaign_summary", "recipients", "drafts", "sending_capacity",
             "campaign_runs", "activity", "planner", "smart_fill_history",
@@ -1807,7 +1769,6 @@ export function EliteAssist({
 
 
       if (rawReply.includes("[[REX_PREPARE_CAMPAIGN]]")) {
-        const discussion = rawReply.replace("[[REX_PREPARE_CAMPAIGN]]", "").trim();
         let importValidationSummary = "";
         const previousReviewedDraft = [...next].reverse().find(message =>
           message.role === "assistant" &&
@@ -1913,7 +1874,6 @@ export function EliteAssist({
       const smartFill = decodePayload<{ action: "save_current_recipients" | "load_saved_list" | "export_saved_list" | "delete_saved_list"; name: string }>("REX_SMART_FILL_APPROVAL");
       const memoryDelete = decodePayload<{ memoryId: string }>("REX_MEMORY_DELETE_APPROVAL");
       const memorySave = decodePayload<{ category: string; content: string }>("REX_MEMORY_SAVE_APPROVAL");
-      const hotspotInvite = decodePayload<{ email: string; maxGmailProfiles: number }>("REX_HOTSPOT_INVITE_APPROVAL");
       if (activeRead) { await approveActiveWorkspaceRead(activeRead.areas, true); return; }
       if (workspaceRead) { await approveWorkspaceRead(workspaceRead, true); return; }
       if (chatRead) { await approveChatRead(chatRead, true); return; }
@@ -2213,9 +2173,6 @@ function AssistantReply({
   onApproveCampaign,
   onApproveAction,
   onApproveChat,
-  onApproveChatRead,
-  onApproveWorkspaceRead,
-  onApproveActiveWorkspaceRead,
   onApproveActiveWorkspaceExport,
   onApproveWorkspaceExport,
   onApproveTemplateWrite,
@@ -2290,15 +2247,7 @@ function AssistantReply({
       };
     }
   } catch {}
-  const activeWorkspaceReadApproval = content.match(/\[\[REX_ACTIVE_WORKSPACE_READ_APPROVAL:([^\]]+)\]\]/i);
   const activeWorkspaceReadDone = content.includes("[[REX_ACTIVE_WORKSPACE_READ_DONE]]");
-  let activeWorkspaceReadAreas: string[] = [];
-  try {
-    if (activeWorkspaceReadApproval?.[1]) {
-      const value = JSON.parse(decodeURIComponent(activeWorkspaceReadApproval[1])) as { areas?: unknown };
-      if (Array.isArray(value.areas)) activeWorkspaceReadAreas = value.areas.filter((area): area is string => typeof area === "string").slice(0, 6);
-    }
-  } catch {}
   const workspaceExportApproval = content.match(/\[\[REX_WORKSPACE_EXPORT_APPROVAL:([^\]]+)\]\]/i);
   const workspaceExportDone = content.includes("[[REX_WORKSPACE_EXPORT_DONE]]");
   let workspaceExportPayload: { domain: string; recordId: string; limit: number; format: "csv" | "json" } | null = null;
@@ -2377,27 +2326,6 @@ function AssistantReply({
       if (typeof value.content === "string" && value.content.trim()) memorySavePayload = {
         category: typeof value.category === "string" ? value.category : "context",
         content: value.content,
-      };
-    }
-  } catch {}
-  let workspaceReadPayload: { domain: string; recordId: string; limit: number } | null = null;
-  try {
-    if (workspaceReadApproval?.[1]) {
-      const value = JSON.parse(decodeURIComponent(workspaceReadApproval[1])) as { domain?: unknown; recordId?: unknown; limit?: unknown };
-      workspaceReadPayload = {
-        domain: typeof value.domain === "string" ? value.domain : "",
-        recordId: typeof value.recordId === "string" ? value.recordId : "",
-        limit: Math.max(1, Math.min(100, Number(value.limit) || 30)),
-      };
-    }
-  } catch {}
-  let chatReadPayload: { contactName: string; limit: number } | null = null;
-  try {
-    if (chatReadApproval?.[1]) {
-      const value = JSON.parse(decodeURIComponent(chatReadApproval[1])) as { contactName?: unknown; limit?: unknown };
-      chatReadPayload = {
-        contactName: typeof value.contactName === "string" ? value.contactName : "",
-        limit: Math.max(1, Math.min(30, Number(value.limit) || 15)),
       };
     }
   } catch {}

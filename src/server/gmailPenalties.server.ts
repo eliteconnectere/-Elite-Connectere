@@ -49,16 +49,6 @@ export async function getPenalty(emailKey: string): Promise<PenaltyRow | null> {
 }
 
 /**
- * Reduces capacity for a previously flagged account. The protected identity
- * usage row keeps its own random cap, so a flag can never be reset by
- * clearing app data — this clamp is applied again on every read.
- */
-export async function capFor(emailKey: string): Promise<number | null> {
-  const row = await getPenalty(emailKey);
-  return row?.monthly_cap ?? null;
-}
-
-/**
  * Connect gate. A suspended or banned Gmail address cannot be connected on
  * this app until the suspension ends. Standard Mode always stays available.
  */

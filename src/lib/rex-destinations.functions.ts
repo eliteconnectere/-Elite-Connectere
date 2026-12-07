@@ -42,20 +42,6 @@ export const createRexPersonalDestination = createServerFn({ method: "POST" })
     return { destination: row as RexPersonalDestination };
   });
 
-export const listRexPersonalDestinations = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await (supabaseAdmin as any)
-      .from("rex_personal_destinations")
-      .select("id,name,description,layout,created_at,updated_at")
-      .eq("user_id", context.userId)
-      .order("updated_at", { ascending: false })
-      .limit(50);
-    if (error) throw new Error("Could not load your personal Rex destinations.");
-    return { destinations: (data ?? []) as RexPersonalDestination[] };
-  });
-
 export const getRexPersonalDestination = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string }) => {

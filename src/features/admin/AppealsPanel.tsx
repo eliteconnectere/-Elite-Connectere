@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { X, LifeBuoy, Mail, ExternalLink } from "lucide-react";
+import { X, LifeBuoy, ExternalLink } from "lucide-react";
 import { mySubmissions, submitToAdmin } from "@/lib/admin.functions";
 import { myGuardianRestriction } from "@/lib/guardian.functions";
 

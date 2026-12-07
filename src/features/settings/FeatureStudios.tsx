@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Download, Edit3, FileText, ListChecks, Mail, Plus, Send, Trash2, Upload, X, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, Download, Edit3, FileText, Mail, Plus, Trash2, Upload, Volume2 } from "lucide-react";
 import { playSendSound } from "../../lib/sounds";
 import type { AppSettings } from "./settings";
 import type { CampaignExecution, PlannerItem, SmartFillSet } from "../workspace/persist";
@@ -167,35 +167,7 @@ function CampaignActivityCentre({ campaignHistory = [], campaignRuns = [], sentR
   </Shell>;
 }
 
-function ActivityStudio({ settings, updateSettings, activity, onBack, onDisableActivity }: Pick<Props, "settings" | "updateSettings" | "activity" | "onBack" | "onDisableActivity">) {
-  return <Shell title={titles.activity} onBack={onBack}>
-    <Section title="Activity overview" description="A single view of recorded workspace events.">
-      <div className="grid grid-cols-2 gap-2"><div className="rounded-2xl bg-soft p-4"><p className="text-2xl font-bold text-ink">{activity.length}</p><p className="label-caps">Recorded events</p></div><div className="rounded-2xl bg-soft p-4"><p className="text-2xl font-bold text-ink">{settings.activityRecording ? "ON" : "OFF"}</p><p className="label-caps">Recording status</p></div></div>
-      <button type="button" disabled={!activity.length} onClick={() => downloadCsv("elite-connectere-activity.csv", [["Activity"], ...activity.map(event => [event])])} className="min-h-11 w-full rounded-full border border-line px-4 text-[12px] font-semibold text-ink disabled:opacity-40"><Download className="mr-2 inline size-4" />Export activity</button>
-    </Section>
-    <Section title="Recording preferences" description="Turning recording off stops new activity entries; it does not delete existing history.">
-      <div className="flex items-center justify-between"><span className="text-[13px] font-semibold text-ink">Record activity</span><button type="button" role="switch" aria-checked={settings.activityRecording} onClick={() => settings.activityRecording ? onDisableActivity?.() : updateSettings({ activityRecording: true })} className={`relative h-7 w-12 rounded-full ${settings.activityRecording ? "bg-brand" : "bg-line"}`} aria-label="Toggle activity recording"><span className={`absolute top-1 size-5 rounded-full bg-white transition-all ${settings.activityRecording ? "left-6" : "left-1"}`} /></button></div>
-    </Section>
-    <Section title="Activity timeline" description="Recorded workspace events.">
-      {activity.length === 0 ? <p className="rounded-xl bg-soft p-4 text-center text-[12px] text-ink-soft">No activity recorded yet.</p> : <ol className="max-h-[28rem] space-y-2 overflow-y-auto">{activity.map((event, i) => <li key={`${event}-${i}`} className="flex gap-3 rounded-xl border border-line bg-card p-3"><span className="mt-1 size-2 shrink-0 rounded-full bg-brand" /><p className="min-w-0 flex-1 whitespace-pre-wrap text-[12px] leading-relaxed text-ink">{event}</p></li>)}</ol>}
-    </Section>
-  </Shell>;
-}
 
-function TrackerStudio({ campaignHistory = [], sentRecipientCount = 0, onBack }: Pick<Props, "campaignHistory" | "sentRecipientCount" | "onBack">) {
-  const total = campaignHistory.reduce((sum, day) => sum + day.sent, 0);
-  return <Shell title={titles.tracker} onBack={onBack}>
-    <Section title="Campaign performance" description="Successful sends recorded by the workspace.">
-      <div className="grid grid-cols-2 gap-2"><div className="rounded-2xl bg-soft p-4"><p className="text-2xl font-bold text-ink">{total}</p><p className="label-caps">Sends in history</p></div><div className="rounded-2xl bg-soft p-4"><p className="text-2xl font-bold text-ink">{campaignHistory.length}</p><p className="label-caps">Recorded days</p></div></div>
-      <p className="text-[11px] text-ink-soft">{sentRecipientCount} recipients currently covered by duplicate-send protection.</p>
-      <button type="button" disabled={!campaignHistory.length} onClick={() => downloadCsv("elite-connectere-campaign-tracker.csv", [["Date","Successful sends"], ...campaignHistory.map(day => [day.date, String(day.sent)])])} className="min-h-11 w-full rounded-full border border-line px-4 text-[12px] font-semibold text-ink disabled:opacity-40"><Download className="mr-2 inline size-4" />Export tracker data</button>
-    </Section>
-    <Section title="Daily activity" description="Recorded campaign days.">
-      {campaignHistory.length ? <div className="space-y-2">{campaignHistory.map(day => <div key={day.date} className="rounded-xl border border-line bg-card p-3"><div className="mb-2 flex items-center justify-between"><span className="text-[12px] font-semibold text-ink">{day.date}</span><strong className="text-sm text-brand">{day.sent} sent</strong></div><div className="h-2 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-brand" style={{width: `${total ? Math.max(2, day.sent / total * 100) : 0}%`}} /></div></div>)}</div> : <p className="rounded-xl bg-soft p-4 text-center text-[12px] text-ink-soft">No successful campaign activity has been recorded yet.</p>}
-    </Section>
-    <Section title="History retention" description="Exporting creates a separate CSV copy."><p className="text-[12px] text-ink-soft">Exporting does not delete or change campaign records.</p></Section>
-  </Shell>;
-}
 
 function NightModeStudio({ settings, updateSettings, onBack }: Pick<Props, "settings" | "updateSettings" | "onBack">) {
   const colors = [["rainbow", "Rainbow", "Full-spectrum rotating colour"], ["aurora", "Aurora", "Cool green and violet glow"], ["ocean", "Ocean", "Blue and cyan ambience"], ["sunset", "Sunset", "Warm pink, orange and gold"]] as const;

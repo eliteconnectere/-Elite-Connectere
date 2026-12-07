@@ -31,84 +31,8 @@ export type Profile = {
   exhaustedUntil: number | null;
 };
 
-/** how long an exhausted Gmail profile rests before rejoining the rotation */
-export const RECOVERY_MS = 60_000;
 
-const FIRST = [
-  "sophie",
-  "daniel",
-  "wei.chen",
-  "maria",
-  "amara",
-  "tobias",
-  "lucas",
-  "ines",
-  "hiro",
-  "nadia",
-  "peter",
-  "elena",
-  "omar",
-  "clara",
-  "jonas",
-  "yuki",
-  "aisha",
-  "marco",
-  "leila",
-  "victor",
-];
 
-const NAMES: Record<string, string> = {
-  sophie: "Sophie",
-  daniel: "Daniel",
-  "wei.chen": "Wei Chen",
-  maria: "Maria",
-  amara: "Amara",
-  tobias: "Tobias",
-  lucas: "Lucas",
-  ines: "Ines",
-  hiro: "Hiro",
-  nadia: "Nadia",
-  peter: "Peter",
-  elena: "Elena",
-  omar: "Omar",
-  clara: "Clara",
-  jonas: "Jonas",
-  yuki: "Yuki",
-  aisha: "Aisha",
-  marco: "Marco",
-  leila: "Leila",
-  victor: "Victor",
-};
-
-const DOMAINS: [string, string][] = [
-  ["gmail.com", "Google"],
-  ["outlook.com", "Microsoft"],
-  ["yahoo.com", "Yahoo"],
-  ["icloud.com", "Apple"],
-  ["northlane.fr", "Northlane"],
-  ["unreachable-testmail.invalid", "TestCorp"],
-  ["fake-dead-domain.xyz", "DeadMail"],
-  ["proton.me", "Proton"],
-];
-
-export function buildSmartFill(total = 1003): Recipient[] {
-  const list: Recipient[] = [];
-  for (let i = 0; i < total; i++) {
-    const handle = FIRST[i % FIRST.length] ?? "sophie";
-    const pair = DOMAINS[i % DOMAINS.length] ?? ["northlane.fr", "Northlane"];
-    const domain = pair[0];
-    const company = pair[1];
-    const suffix = i < FIRST.length ? "" : String(Math.floor(i / FIRST.length));
-    list.push({
-      email: `${handle}${suffix}@${domain}`,
-      name: NAMES[handle] ?? "Friend",
-      company,
-      status: "valid",
-      reason: "Syntax and domain look deliverable",
-    });
-  }
-  return list;
-}
 
 const KNOWN_TYPO_DOMAINS = new Set([
   "gmaill.com", "gmai.com", "gmial.com", "gamil.com", "gmaill.con", "gmail.con",
@@ -210,18 +134,3 @@ export const fill = (text: string, r: Recipient) =>
     .replace(/\{\{\s*name\s*\}\}|\{\s*name\s*\}/gi, r.name)
     .replace(/\{\{\s*company\s*\}\}|\{\s*company\s*\}/gi, r.company);
 
-const PROFILE_LIMITS = [400, 410, 420, 386, 381, 370, 402, 395, 415, 375];
-
-export function makeProfile(id: number, name: string, email: string, used = 0): Profile {
-  return {
-    id,
-    name,
-    email,
-    limit: PROFILE_LIMITS[(id - 1) % PROFILE_LIMITS.length] ?? 400,
-    used,
-    exhaustedUntil: null,
-  };
-}
-
-/** No demo accounts — profiles only exist once a real Gmail account is linked. */
-export const initialProfiles: Profile[] = [];

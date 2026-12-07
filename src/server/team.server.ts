@@ -174,43 +174,6 @@ export async function ownerGmailAllocation(
   };
 }
 
-export async function teamSharedProfileGate(
-  userId: string,
-  email: string | undefined,
-  planProfileLimit: number,
-  connectorId = "google_mail",
-): Promise<{ shared: boolean; used: number; limit: number; remaining: number }> {
-  const team = await teamUserIdsFor(userId, email);
-  if (!team) {
-    return { shared: false, used: 0, limit: planProfileLimit, remaining: planProfileLimit };
-  }
-  let sharedLimit = planProfileLimit;
-  if (team.ownerUserId !== userId) {
-    const { ensureBilling, entitlementsFor } = await import("@/server/billing.server");
-    const db = await admin();
-    const { data: ownerUser } = await db.auth.admin.getUserById(team.ownerUserId);
-    const ownerEnt = await entitlementsFor(
-      await ensureBilling(team.ownerUserId),
-      ownerUser.user?.email,
-    );
-    const ownerPlanEligible =
-      ownerEnt.plan === "premium" || ownerEnt.plan === "promaxx" || ownerEnt.plan === "company";
-    // Never let an active/trial member bypass an expired plan or a sharing
-    // warning through the Gmail OAuth endpoint.
-    if (!ownerPlanEligible || ownerEnt.sharingBlocked) {
-      return { shared: true, used: 0, limit: 0, remaining: 0 };
-    }
-    sharedLimit = ownerEnt.profileLimit;
-  }
-  const allocation = await ownerGmailAllocation(team.ownerUserId, sharedLimit, connectorId);
-  return {
-    shared: true,
-    used: allocation.reserved,
-    limit: sharedLimit,
-    remaining: allocation.remaining,
-  };
-}
-
 /** Assistant's own connected Gmail count vs owner-set max on their seat. */
 export async function assistantGmailCap(
   userId: string,

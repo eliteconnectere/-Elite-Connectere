@@ -36,10 +36,6 @@ function SupportPage() {
       return;
     }
     if (!isValidGmailAddress(normalizedEmail)) { toast.error("Enter a Gmail username or a valid @gmail.com address."); return; }
-    const subject = encodeURIComponent(`Elite Connectere support — ${name.trim()}`);
-    const body = encodeURIComponent(
-      `From: ${name.trim()} <${normalizedEmail}>\n\n${message.trim()}`,
-    );
     toast.error("The Elite Connectere support inbox has not been configured yet. Please contact support through the app.");
     return;
     toast.success("Opening your email app…");

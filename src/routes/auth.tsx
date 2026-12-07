@@ -88,13 +88,6 @@ function AuthPage() {
     writeEmailCooldown(purpose, emailAddress, nextAttempt, duration, saved.windowStart);
   }
 
-  function startNextResendCooldown(purpose: "signup" | "recovery", emailAddress = email) {
-    const saved = readEmailCooldown(purpose, emailAddress);
-    const nextAttempt = saved.attempts + 1;
-    const ladder = [60, 180, 300, 600, 1800, 3600];
-    const duration = ladder[Math.min(nextAttempt, ladder.length - 1)] ?? 3600;
-    writeEmailCooldown(purpose, emailAddress, nextAttempt, duration, saved.windowStart);
-  }
 
   async function clearSuccessfulAuthCooldowns(emailAddress: string) {
     const normalizedEmail = emailAddress.trim().toLowerCase();

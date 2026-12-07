@@ -36,15 +36,3 @@ export const getEntitlements = createServerFn({ method: "POST" })
       (claims?.iat ? new Date(claims.iat * 1000).toISOString() : new Date().toISOString());
     return entitlementsFor(await ensureBilling(context.userId, registeredAt), claims?.email);
   });
-
-/** Standard Mode send: records one completed send against the Master account. */
-export const recordStandardSend = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { ensureBilling, entitlementsFor, logSend } = await import("@/server/billing.server");
-    const claims = context.claims as { email?: string } | undefined;
-    const ent = await entitlementsFor(await ensureBilling(context.userId), claims?.email);
-    if (ent.allowance != null && ent.used >= ent.allowance) return { ok: false as const };
-    await logSend(context.userId, "standard");
-    return { ok: true as const };
-  });

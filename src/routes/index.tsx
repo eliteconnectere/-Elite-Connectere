@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { GOOGLE_REVIEW_MODE } from "@/lib/reviewMode";
 import { REVIEW_HEAD, ReviewLanding } from "@/features/review/ReviewPages";
-import { supabase } from "@/integrations/supabase/client";
 import { getWorkspaceDisplaySession } from "@/features/workspace/offline-session";
 import {
   Mail,

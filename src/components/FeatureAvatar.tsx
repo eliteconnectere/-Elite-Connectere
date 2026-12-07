@@ -6,8 +6,6 @@ type Props = { label?: string; kind?: string; size?: number; className?: string 
 const BLUE = "#1557A6";
 const NAVY = "#0B2F5B";
 const RED = "#E53945";
-const PALE = "#EAF2FC";
-const PALE_RED = "#FDEBED";
 
 function resolveKind(label = "", kind = "") {
   const key = (kind || label).toLowerCase();
@@ -50,7 +48,6 @@ function resolveKind(label = "", kind = "") {
 export function FeatureAvatar({ label, kind, size = 40, className = "" }: Props) {
   const id = resolveKind(label, kind);
   const style: CSSProperties = { width: size, height: size, flex: "0 0 auto" };
-  const stroke = { stroke: BLUE, strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
     <span aria-hidden="true" className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-[13px] border border-blue-100 shadow-[0_3px_10px_rgba(11,47,91,0.18)] ${className}`} style={{ ...style, background: "linear-gradient(145deg,#FFFFFF 0%,#EAF2FC 72%,#FDEBED 100%)" }}>
       <svg viewBox="0 0 48 48" width={size * .94} height={size * .94} fill="none" role="presentation">

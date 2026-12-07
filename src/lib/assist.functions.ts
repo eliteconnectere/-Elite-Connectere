@@ -43,19 +43,6 @@ async function hasRexAccess(userId: string): Promise<boolean> {
     entitlements.plan === "promaxx";
 }
 
-async function isCommunityPromoAccount(userId: string): Promise<boolean> {
-  const [{ ensureBilling, entitlementsFor }, { supabaseAdmin }] = await Promise.all([
-    import("@/server/billing.server"),
-    import("@/integrations/supabase/client.server"),
-  ]);
-  const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
-  if (error || !data?.user) throw new Error("Rex could not verify your workspace access.");
-  const billing = await ensureBilling(userId, data.user.created_at);
-  const entitlements = await entitlementsFor(billing, data.user.email);
-  // Company owners and delegated Company Admins retain their full Company privileges;
-  // the Bloodline-only restrictions apply only to ordinary community-promo accounts.
-  return entitlements.communityPromo === true && !entitlements.company && !entitlements.companyAdmin;
-}
 
 /**
  * Rex — ELITE CONNECTERE AI WORKSPACE AGENT
@@ -386,11 +373,6 @@ export const askEliteAssist = createServerFn({
     if (!(await hasRexAccess(context.userId))) {
       throw new Error("Rex AI is available during the 15-day Bloodline promotion and with Elite Connectere ProMaxx or Company access.");
     }
-    const lastQ =
-      [...data.messages]
-        .reverse()
-        .find((m) => m.role === "user")
-        ?.content ?? "";
 
     const suppliedRexConfig = data.account?.["rexConfig"];
     const rexConfig = {

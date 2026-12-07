@@ -126,16 +126,3 @@ export function searchApplicationCatalog(
     .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label))
     .slice(0, Math.max(1, limit));
 }
-
-/** Rank arbitrary UI search records with the same typo-tolerant matcher. */
-export function rankSearchRecords<T>(
-  query: string,
-  records: T[],
-  getSearchText: (record: T) => string,
-): Array<{ record: T; score: number }> {
-  if (!normalize(query)) return [];
-  return records
-    .map((record) => ({ record, score: scoreText(query, getSearchText(record)) }))
-    .filter((item) => item.score >= 0.28)
-    .sort((a, b) => b.score - a.score);
-}

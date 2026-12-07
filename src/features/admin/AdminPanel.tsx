@@ -221,11 +221,6 @@ function PulseTab({ storageKey }: { storageKey: string }) {
     }
   }, []);
 
-  async function openSubscribers() {
-    setShowSubscribers(true);
-    setSubscriberQuery("");
-    await loadSubscribers();
-  }
 
   const loadDirectory = useCallback(async (filter: AccountFilter) => {
     setDirectoryLoading(true);

@@ -277,7 +277,6 @@ export type AccountDirectoryFilter = "registered" | "paid" | "online" | "offline
 export async function listAccountDirectory(filter: AccountDirectoryFilter) {
   const db = await admin();
   const now = Date.now();
-  const onlineSince = new Date(now - ONLINE_WINDOW_MS).toISOString();
   const billingRows: { user_id: string; plan: string; registered_at: string | null; plan_started_at: string | null; subscribed_until: string | null }[] = [];
   for (let start = 0; ; start += 1000) {
     const { data, error } = await db.from("user_billing").select("user_id,plan,registered_at,plan_started_at,subscribed_until").range(start, start + 999);

@@ -204,24 +204,6 @@ export async function nextFreeSlot(userId: string, connectorId: string): Promise
 }
 
 /**
- * Distinct Gmail addresses this account connected in the last rolling 24 hours.
- * Read from the permanent connection log, so disconnecting a profile never
- * gives back a free connection.
- */
-export async function connectedTodayCount(userId: string, _connectorId: string): Promise<number> {
-  const db = await admin();
-  const since = new Date(Date.now() - 86_400_000).toISOString();
-  const { data, error } = await db
-    .from("gmail_connect_attempts")
-    .select("email")
-    .eq("user_id", userId)
-    .eq("status", "connected")
-    .gte("completed_at", since);
-  if (error) throw error;
-  return new Set((data ?? []).map((r) => String(r.email ?? "").toLowerCase()).filter(Boolean)).size;
-}
-
-/**
  * Adds a connected Gmail address, or refreshes the stored access for an address
  * that is already connected. Never removes or replaces another profile.
  */
@@ -281,49 +263,6 @@ export async function deleteProfile(userId: string, connectorId: string, profile
     .eq("connector_id", connectorId)
     .eq("id", profileId);
   if (error) throw error;
-}
-
-/** Records one confirmed send against the Gmail identity (not the campaign). */
-export async function recordSend(emailKey: string) {
-  const db = await admin() as any;
-  await ensureIdentityUsage(emailKey);
-  // The database function locks and increments this identity row atomically.
-  // Concurrent campaign workers can no longer overwrite one another's counts.
-  const { data, error } = await db.rpc("record_gmail_identity_send", { p_email_key: emailKey });
-  if (error) throw error;
-  const result = Array.isArray(data) ? data[0] : data;
-  if (!result) throw new Error("Gmail usage could not be recorded.");
-  return {
-    used: Number(result.used),
-    limit: Number(result.daily_limit),
-    exhausted: Boolean(result.exhausted),
-  };
-}
-
-/**
- * Records all recipients in one confirmed CC/BCC Gmail message against the
- * same identity window used by single-recipient sends. The database row lock
- * makes this safe when different workspace modes send concurrently.
- */
-export async function recordSendBatch(emailKey: string, recipientCount: number) {
-  const count = Math.floor(Number(recipientCount));
-  if (!Number.isSafeInteger(count) || count < 1 || count > 500) {
-    throw new Error("A Gmail group message must contain between 1 and 500 recipients.");
-  }
-  const db = await admin() as any;
-  await ensureIdentityUsage(emailKey);
-  const { data, error } = await db.rpc("record_gmail_identity_send_batch", {
-    p_email_key: normaliseEmail(emailKey),
-    p_count: count,
-  });
-  if (error) throw error;
-  const result = Array.isArray(data) ? data[0] : data;
-  if (!result) throw new Error("Gmail group usage could not be recorded.");
-  return {
-    used: Number(result.used),
-    limit: Number(result.daily_limit),
-    exhausted: Boolean(result.exhausted),
-  };
 }
 
 /** Atomically reserve recipient capacity shared by Elite and group senders. */
