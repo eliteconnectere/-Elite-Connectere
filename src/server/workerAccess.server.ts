@@ -6,7 +6,7 @@ export type WorkerAccess = { ent: Entitlements; allowed: boolean; enabled: boole
 /** Throws unless the owner has an eligible paid-plan or Company entitlement. Never trusts a client flag. */
 export function assertBackgroundWorkerAllowed(ent: Pick<Entitlements, "backgroundWorker">) {
   if (ent.backgroundWorker !== true) {
-    throw new Error("Background Worker is included with every paid plan. Choose a paid plan to send while the app is closed.");
+    throw new Error("Background Worker is an optional add-on. Select it during subscription checkout to send while the app is closed.");
   }
 }
 
