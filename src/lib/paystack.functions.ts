@@ -47,3 +47,47 @@ export const verifyCheckout = createServerFn({ method: "POST" })
     const { verifyAndActivate } = await import("@/server/paystack.server");
     return verifyAndActivate(data.reference, context.userId);
   });
+
+
+/**
+ * Recover a customer's successful checkout when the Paystack browser redirect
+ * or webhook was missed. Only the authenticated account's recent payment rows
+ * are considered; Paystack remains the authority for every pending payment.
+ * We process newest-first and stop after the first verified success so stale
+ * duplicate checkout attempts cannot overwrite the plan from a newer payment.
+ */
+export const reconcilePendingPayments = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: Record<string, never>) => input)
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+    const { data: rows, error } = await db
+      .from("payments")
+      .select("reference, plan, status, activated_at, created_at")
+      .eq("user_id", context.userId)
+      .in("status", ["pending", "success"])
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(10);
+    if (error) throw error;
+
+    const activated: Array<{ reference: string; plan: string }> = [];
+    for (const row of rows ?? []) {
+      if (row.status === "success") {
+        if (row.activated_at && new Date(row.activated_at).getTime() >= Date.now() - 24 * 60 * 60 * 1000) {
+          activated.push({ reference: row.reference, plan: row.plan });
+          break;
+        }
+        continue;
+      }
+      const result = await (await import("@/server/paystack.server"))
+        .verifyAndActivate(row.reference, context.userId);
+      if (result.ok) {
+        activated.push({ reference: row.reference, plan: result.plan });
+        break;
+      }
+    }
+    return { activated };
+  });
