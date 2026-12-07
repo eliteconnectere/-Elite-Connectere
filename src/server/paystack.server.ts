@@ -33,7 +33,7 @@ export async function initialize(opts: {
   callbackUrl: string;
 }) {
   const reference = `ec_${opts.userId.slice(0, 8)}_${crypto.randomUUID().replace(/-/g, "")}`;
-  const db = await admin();
+  const db = (await admin()) as any;
   const { error } = await db.from("payments").insert({
     reference,
     user_id: opts.userId,
