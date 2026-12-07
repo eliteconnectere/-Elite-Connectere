@@ -6356,7 +6356,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                 <h2 className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide text-ink">
                   <Server data-tour="profiles" className="size-4 text-brand" /> Connected Gmail Profiles
                 </h2>
-                <span className="text-[11px] text-ink-soft">{profiles.length}/25 connected</span>
+                <span className="text-[11px] text-ink-soft">{profiles.length}/{entitlements?.profileLimit ?? 5} connected</span>
               </div>
               {entitlements?.communityPromo && (
                 <p className="mt-2 rounded-xl border border-brand/25 bg-brand/5 px-3 py-2 text-[11px] leading-relaxed text-ink-soft">
