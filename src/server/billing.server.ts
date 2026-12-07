@@ -131,7 +131,7 @@ export async function ensureBilling(userId: string, registeredAt?: string): Prom
   if (error) {
     const { data: again } = await db
       .from("user_billing")
-      .select("user_id, promo_started_at, registered_at, plan, subscribed_until, plan_started_at")
+      .select("user_id, promo_started_at, registered_at, plan, subscribed_until, plan_started_at, background_worker_enabled")
       .eq("user_id", userId)
       .maybeSingle();
     if (again) return again as BillingRow;
