@@ -14,6 +14,7 @@ export type BillingRow = {
   plan: string;
   subscribed_until: string | null;
   plan_started_at?: string | null;
+  background_worker_enabled?: boolean;
 };
 
 export type PlanId = "starter" | "standard" | "premium" | "promaxx";
@@ -89,19 +90,19 @@ export type Entitlements = {
   assistantGmailCap?: number | null;
   /** Time-limited Bloodline promotional access */
   communityPromo?: boolean;
-  /** Railway Background Worker: all paid plans and Company tier. */
+  /** Railway Background Worker: separately purchased add-on or Company tier. */
   backgroundWorker: boolean;
   sharingBlocked: boolean;
   sharingBlockReason: string | null;
 };
 
 /**
- * The Background Worker is included with every paid plan and the Company tier.
- * Free accounts do not gain access from trials, review mode or community promos.
+ * Background Worker is an optional subscription add-on. Company owners and
+ * Company Admins retain it as part of their Company tier.
  */
-export function backgroundWorkerAllowed(ent: { plan: Entitlements["plan"]; company: boolean; companyAdmin?: boolean | undefined }): boolean {
-  return ent.plan === "starter" || ent.plan === "standard" || ent.plan === "premium" ||
-    ent.plan === "promaxx" || ent.company === true || ent.companyAdmin === true;
+export function backgroundWorkerAllowed(ent: { plan: Entitlements["plan"]; company: boolean; companyAdmin?: boolean | undefined; workerAddon?: boolean | undefined }): boolean {
+  return ent.company === true || ent.companyAdmin === true || (ent.workerAddon === true &&
+    (ent.plan === "starter" || ent.plan === "standard" || ent.plan === "premium" || ent.plan === "promaxx"));
 }
 
 async function admin() {
@@ -113,7 +114,7 @@ export async function ensureBilling(userId: string, registeredAt?: string): Prom
   const db = await admin();
   const { data } = await db
     .from("user_billing")
-    .select("user_id, promo_started_at, registered_at, plan, subscribed_until, plan_started_at")
+    .select("user_id, promo_started_at, registered_at, plan, subscribed_until, plan_started_at, background_worker_enabled")
     .eq("user_id", userId)
     .maybeSingle();
   if (data) return data as BillingRow;
@@ -362,7 +363,7 @@ export async function entitlementsFor(
     isAssistant,
     assistantGmailCap: launchAccess ? 25 : assistantGmailCap,
     communityPromo: launchAccess,
-    backgroundWorker: backgroundWorkerAllowed({ plan, company, companyAdmin }),
+    backgroundWorker: backgroundWorkerAllowed({ plan, company, companyAdmin, workerAddon: row.background_worker_enabled === true }),
     sharingBlocked: launchAccess ? false : sharingBlocked,
     sharingBlockReason: launchAccess ? null : sharingBlockReason,
   };
