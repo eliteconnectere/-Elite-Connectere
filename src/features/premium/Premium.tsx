@@ -11,26 +11,26 @@ export const PRICES: Record<
 > = {
   starter: {
     title: "Starter",
-    normal: 1200,
-    promo: 1000,
+    normal: 1700,
+    promo: 1400,
     perks: "10 Gmail profiles · 15,000 sends · Background Worker",
   },
   standard: {
     title: "Standard",
-    normal: 2400,
-    promo: 2000,
+    normal: 3400,
+    promo: 2800,
     perks: "20 Gmail profiles · 45,000 sends · Background Worker",
   },
   premium: {
     title: "Premium",
-    normal: 3600,
-    promo: 3000,
+    normal: 5100,
+    promo: 4200,
     perks: "35 Gmail profiles · 100,000 sends · Background Worker",
   },
   promaxx: {
     title: "Elite Connectere ProMaxx",
-    normal: 5000,
-    promo: 4500,
+    normal: 7000,
+    promo: 6000,
     perks: "50 Gmail profiles · 180,000 sends · Background Worker · Night Mode · Studios · Sounds",
   },
 };
