@@ -1,5 +1,6 @@
 // Server-only Paystack integration. Secret key never leaves the server.
 import { PLANS, PLAN_DAYS, PROMO_DAYS, type PlanId } from "@/server/billing.server";
+const WORKER_ADDON_FEES: Record<PlanId, number> = { starter: 500, standard: 1000, premium: 1500, promaxx: 2000 };
 
 const API = "https://api.paystack.co";
 
@@ -17,10 +18,10 @@ async function admin() {
 }
 
 /** Price is decided on the server from the account's own promo timestamp. */
-export function priceKobo(plan: PlanId, promoStartedAt: string): number {
+export function priceKobo(plan: PlanId, promoStartedAt: string, includeWorker = false): number {
   const promoActive = new Date(promoStartedAt).getTime() + PROMO_DAYS * 86_400_000 > Date.now();
   const p = PLANS[plan];
-  return (promoActive ? p.promo : p.normal) * 100;
+  return ((promoActive ? p.promo : p.normal) + (includeWorker ? WORKER_ADDON_FEES[plan] : 0)) * 100;
 }
 
 export async function initialize(opts: {
@@ -28,6 +29,7 @@ export async function initialize(opts: {
   email: string;
   plan: PlanId;
   amountKobo: number;
+  backgroundWorker: boolean;
   callbackUrl: string;
 }) {
   const reference = `ec_${opts.userId.slice(0, 8)}_${crypto.randomUUID().replace(/-/g, "")}`;
@@ -37,6 +39,7 @@ export async function initialize(opts: {
     user_id: opts.userId,
     plan: opts.plan,
     amount_kobo: opts.amountKobo,
+    background_worker: opts.backgroundWorker,
   });
   if (error) throw error;
 
@@ -49,7 +52,7 @@ export async function initialize(opts: {
       currency: "NGN",
       reference,
       callback_url: opts.callbackUrl,
-      metadata: { user_id: opts.userId, plan: opts.plan },
+      metadata: { user_id: opts.userId, plan: opts.plan, background_worker: opts.backgroundWorker },
     }),
   });
   const body = (await res.json().catch(() => null)) as {
@@ -103,7 +106,7 @@ export async function verifyAndActivate(reference: string, expectUserId?: string
   const until = new Date(now.getTime() + PLAN_DAYS * 86_400_000).toISOString();
   const { error } = await db
     .from("user_billing")
-    .update({ plan: pay.plan, plan_started_at: now.toISOString(), subscribed_until: until })
+    .update({ plan: pay.plan, plan_started_at: now.toISOString(), subscribed_until: until, background_worker_enabled: pay.background_worker === true })
     .eq("user_id", pay.user_id);
   if (error) throw error;
   return { ok: true as const, plan: pay.plan, already: false };
