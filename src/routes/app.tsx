@@ -3471,7 +3471,7 @@ function removeCategory(kind: "duplicate" | "risky") {
   async function toggleBackgroundWorker(next: boolean) {
     if (workerBusy) return;
     if (next && !entitlements?.backgroundWorker) {
-      toast.info("Background Worker is included with every paid plan.");
+      toast.info("Background Worker is optional. Select the add-on when subscribing to activate it.");
       setSubscriptionReturnTo("settings");
       setMenuView("subscription");
       return;
@@ -4478,7 +4478,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                         icon={Server}
                         label="Background Worker"
                         sub="Keep campaigns sending while the app is closed"
-                        badge={!entitlements?.backgroundWorker ? "Paid plan" : workerStatus?.enabled ? "Active" : "Off"}
+                        badge={!entitlements?.backgroundWorker ? "Add-on required" : workerStatus?.enabled ? "Active" : "Off"}
                         onClick={() => setMenuView("backgroundWorker")}
                       />
                       <MenuRow
@@ -4971,7 +4971,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                           </span>
                           <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                             !entitlements?.backgroundWorker ? "border border-brand/40 text-brand" : workerStatus?.enabled ? "bg-emerald-600 text-white" : "bg-soft text-ink-soft"
-                          }`}>{!entitlements?.backgroundWorker ? "Paid plan" : workerStatus?.enabled ? "Active" : "Off"}</span>
+                          }`}>{!entitlements?.backgroundWorker ? "Add-on required" : workerStatus?.enabled ? "Active" : "Off"}</span>
                         </div>
                         <p className="mt-2 text-[12px] leading-relaxed text-ink-soft">
                           Send your campaigns and get on with your day. Once your campaign has been started with the Background Worker, you are free to leave Elite Connectere, close your browser, go offline, or even switch off your phone. Your campaign keeps sending while you focus on other things — no need to stay online or keep your device running. Come back whenever you like to see how many emails have been sent and what is still pending, or pause, continue, or stop the campaign. Your work keeps moving even when you step away.
@@ -5181,7 +5181,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                         icon={Server}
                         label="Background Worker"
                         sub="Keep campaigns sending while the app is closed"
-                        badge={!entitlements?.backgroundWorker ? "Paid plan" : workerStatus?.enabled ? "Active" : "Off"}
+                        badge={!entitlements?.backgroundWorker ? "Add-on required" : workerStatus?.enabled ? "Active" : "Off"}
                         onClick={() => setMenuView("backgroundWorker")}
                       />
                       <MenuRow
@@ -5674,7 +5674,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                           </span>
                           <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                             !entitlements?.backgroundWorker ? "border border-brand/40 text-brand" : workerStatus?.enabled ? "bg-emerald-600 text-white" : "bg-soft text-ink-soft"
-                          }`}>{!entitlements?.backgroundWorker ? "Paid plan" : workerStatus?.enabled ? "Active" : "Off"}</span>
+                          }`}>{!entitlements?.backgroundWorker ? "Add-on required" : workerStatus?.enabled ? "Active" : "Off"}</span>
                         </div>
                         <p className="mt-2 text-[12px] leading-relaxed text-ink-soft">
                           Send your campaigns and get on with your day. Once your campaign has been started with the Background Worker, you are free to leave Elite Connectere, close your browser, go offline, or even switch off your phone. Your campaign keeps sending while you focus on other things — no need to stay online or keep your device running. Come back whenever you like to see how many emails have been sent and what is still pending, or pause, continue, or stop the campaign. Your work keeps moving even when you step away.
