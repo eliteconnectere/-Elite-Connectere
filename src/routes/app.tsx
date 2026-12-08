@@ -813,6 +813,7 @@ function Workspace() {
   const [entitlements, setEntitlements] = useState<Entitlements | null>(null);
   // Railway Background Worker (all paid plans). Entitlement and toggle are server-verified.
   const [workerStatus, setWorkerStatus] = useState<BackgroundWorkerStatus | null>(null);
+  const [workerStatusLoaded, setWorkerStatusLoaded] = useState(false);
   const [workerBusy, setWorkerBusy] = useState(false);
   const [workerCounts, setWorkerCounts] = useState<{ campaignId?: string; total: number; sent: number; pending: number; sending: number; uncertain: number; status: string; lastError: string | null; senderEmail?: string | null } | null>(null);
   const workerEventIdsSeenRef = useRef(new Set<string>());
@@ -1959,7 +1960,7 @@ function Workspace() {
         );
         return;
       }
-      applyProfiles(result.profiles);
+      if (result.ok || result.profiles.length > 0 || result.reason === "no_profiles") applyProfiles(result.profiles);
       if (result.reason === "limit_reached") {
         askUpgrade("Your plan's Gmail profile limit is reached. Upgrade to add more.");
       } else if (result.reason === "no_send_scope") {
@@ -2587,7 +2588,7 @@ function removeCategory(kind: "duplicate" | "risky") {
     if (mode !== "elite") return;
     if (engine !== "sending" || !scout) return;
     // Background Worker campaigns are delivered server-side; never also send here.
-    if (workerDriven) return;
+    if (!workerStatusLoaded || workerDriven || workerDrivenRef.current) return;
 
     let cancelled = false;
     let timer = 0;
@@ -2742,7 +2743,7 @@ function removeCategory(kind: "duplicate" | "risky") {
       }
       if (cancelled) return;
 
-      applyProfiles(result.profiles);
+      if (result.ok || result.profiles.length > 0 || result.reason === "no_profiles") applyProfiles(result.profiles);
 
       if (result.ok) {
         recordCampaignRecipient(next.email, "sent", undefined, next.name);
@@ -2866,7 +2867,7 @@ function removeCategory(kind: "duplicate" | "risky") {
   useEffect(() => {
     if (mode !== "group" || engine !== "sending" || !scout) return;
     // Background Worker campaigns are delivered server-side; never also send here.
-    if (workerDriven) return;
+    if (!workerStatusLoaded || workerDriven || workerDrivenRef.current) return;
     let cancelled = false;
     const runGroup = async () => {
       if (cancelled) return;
@@ -3402,6 +3403,7 @@ function removeCategory(kind: "duplicate" | "risky") {
     try {
       const status = await getBackgroundWorkerStatus({ data: {} });
       setWorkerStatus(status);
+      setWorkerStatusLoaded(true);
       // Recover the campaign from the cloud ledger; localStorage is only a convenience,
       // never the authority for whether a worker campaign exists.
       const active = status.activeCampaign;
@@ -3439,7 +3441,8 @@ function removeCategory(kind: "duplicate" | "risky") {
     } catch { /* durable worker events are picked up by the next notification refresh */ }
   }, [log]);
   useEffect(() => {
-    if (!signedIn || !uid) return;
+    if (!signedIn || !uid) { setWorkerStatusLoaded(true); return; }
+    setWorkerStatusLoaded(false);
     void refreshWorkerStatus();
   }, [signedIn, uid, entitlements?.backgroundWorker, refreshWorkerStatus]);
   useEffect(() => {
