@@ -387,7 +387,7 @@ export async function teamOwnerBillingForMember(memberUserId: string, memberEmai
   // Any existing subscription warning immediately suspends inherited hotspot
   // entitlements; the member keeps their own account and private data.
   if (ownerEnt.sharingBlocked) return null;
-  const planKey = ownerEnt.plan === "company" ? "promaxx" : ownerEnt.plan;
+  const planKey = (ownerEnt.plan === "company" ? "promaxx" : ownerEnt.plan) as keyof typeof PLANS;
   const p = PLANS[planKey];
   // Personal Gmail cap for this assistant (owner-set), not full plan profiles
   const personalCap = seat.max_gmail_profiles ?? 1;
