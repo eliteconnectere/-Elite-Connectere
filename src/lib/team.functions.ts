@@ -103,6 +103,30 @@ export const listMyTeamSeats = createServerFn({ method: "POST" })
     };
   });
 
+
+export const checkHotspotInviteTarget = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { email: string }) => ({
+    email: String(input?.email ?? "").trim().toLowerCase(),
+  }))
+  .handler(async ({ data, context }) => {
+    const email = (context.claims as { email?: string } | undefined)?.email;
+    const { owner, sharingBlocked, sharingBlockReason } = await isPlanOwner(context.userId, email);
+    if (!owner) return { ok: false as const, error: "Only an eligible Hotspot owner can check invite accounts." };
+    if (sharingBlocked) return { ok: false as const, error: sharingBlockReason ?? "Hotspot sharing is paused." };
+    const { findActiveMembership, checkRegisteredHotspotInviteTarget } = await import("@/server/team.server");
+    const membership = await findActiveMembership(context.userId, email);
+    if (membership && membership.owner_user_id !== context.userId) {
+      return { ok: false as const, error: "Only the subscription owner can invite people." };
+    }
+    if (!/^[a-z0-9][a-z0-9._+-]*@gmail\\.com$/.test(data.email)) {
+      return { ok: false as const, error: "Enter a valid Gmail address." };
+    }
+    if (data.email === email?.toLowerCase()) return { ok: false as const, error: "You cannot invite your own login." };
+    const result = await checkRegisteredHotspotInviteTarget(data.email);
+    return { ok: true as const, ...result };
+  });
+
 export const inviteTeamMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { email: string; maxGmailProfiles?: number }) => ({
@@ -135,6 +159,17 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     }
     if (email && data.email === email.toLowerCase()) {
       return { ok: false as const, error: "You cannot add your own login email." };
+    }
+    const { checkRegisteredHotspotInviteTarget } = await import("@/server/team.server");
+    const targetCheck = await checkRegisteredHotspotInviteTarget(data.email);
+    if (!targetCheck.registered) {
+      return {
+        ok: false as const,
+        error: targetCheck.suggestion
+          ? `No active registered account was found for that Gmail. Did you mean ${targetCheck.suggestion.name ? targetCheck.suggestion.name + " · " : ""}${targetCheck.suggestion.email}?`
+          : "This Gmail does not belong to an active, verified Elite Connectere account. Ask the person to register and verify their email before inviting them.",
+        suggestion: targetCheck.suggestion,
+      };
     }
     return inviteMember(context.userId, data.email, seatLimit, data.maxGmailProfiles, profileLimit);
   });
