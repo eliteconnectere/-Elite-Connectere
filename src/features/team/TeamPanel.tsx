@@ -6,6 +6,7 @@ import {
   inviteTeamMember,
   acceptTeamInvite,
   revokeTeamSeat,
+  leaveTeamHotspot,
   updateAssistantSeat,
   type TeamSeatView,
 } from "@/lib/team.functions";
@@ -146,6 +147,19 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
     }
   };
 
+  const leaveHotspot = async () => {
+    if (!window.confirm("Leave this shared Hotspot? Your access to the owner's shared subscription will stop.")) return;
+    setBusy(true);
+    try {
+      const res = await leaveTeamHotspot({ data: {} });
+      if (!res.ok) { toast.error(res.error || "Could not leave Hotspot"); return; }
+      toast.success("You have left the shared Hotspot.");
+      await refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not leave Hotspot");
+    } finally { setBusy(false); }
+  };
+
   const revoke = async (seatId: string) => {
     if (!window.confirm("Stop sharing hotspot access with this user?")) return;
     setBusy(true);
@@ -223,9 +237,12 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
       )}
 
       {membership && !canManage && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12px] text-emerald-900">
-          Hotspot access active · Gmail limit:{" "}
-          <strong>{membership.max_gmail_profiles ?? 1}</strong>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-[12px] text-emerald-900">
+          <p>Hotspot access active · Gmail limit: <strong>{membership.max_gmail_profiles ?? 1}</strong></p>
+          <button type="button" disabled={busy} onClick={() => void leaveHotspot()}
+            className="mt-2 rounded-full border border-emerald-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-emerald-800 disabled:opacity-50">
+            Leave Hotspot
+          </button>
         </div>
       )}
 
