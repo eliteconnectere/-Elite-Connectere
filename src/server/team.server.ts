@@ -198,15 +198,15 @@ type RegisteredInviteTarget = { registered: boolean; suggestion?: { email: strin
 function editDistance(a: string, b: string): number {
   const row = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
-    let diagonal = row[0];
+    let diagonal = row[0] ?? 0;
     row[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      const above = row[j];
-      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      const above = row[j] ?? j;
+      row[j] = Math.min((row[j] ?? j) + 1, (row[j - 1] ?? i) + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
       diagonal = above;
     }
   }
-  return row[b.length];
+  return row[b.length] ?? Math.max(a.length, b.length);
 }
 
 /** A Hotspot invite can only target an existing, email-verified, non-banned account. */
@@ -228,12 +228,12 @@ export async function checkRegisteredHotspotInviteTarget(inputEmail: string): Pr
       if (!email || !user.email_confirmed_at || (user.banned_until && new Date(user.banned_until).getTime() > Date.now())) continue;
       if (email === target) return { registered: true };
       const [local, domain] = email.split("@");
-      if (domain !== targetDomain) continue;
+      if (!local || domain !== targetDomain) continue;
       const distance = editDistance(targetLocal, local);
       const threshold = targetLocal.length >= 8 ? 2 : 1;
       if (distance > 0 && distance <= threshold && (!best || distance < best.distance)) {
         const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
-        const nameValue = [metadata.full_name, metadata.name, metadata.display_name, metadata.given_name]
+        const nameValue = [metadata["full_name"], metadata["name"], metadata["display_name"], metadata["given_name"]]
           .find((value) => typeof value === "string" && value.trim());
         best = { email, name: typeof nameValue === "string" ? nameValue.trim() : null, distance };
       }
