@@ -267,6 +267,7 @@ function MenuRow({
   dataAttr,
   dataAttrValue,
   badge,
+  pendingHotspot,
 }: {
   icon: typeof Settings;
   label: string;
@@ -276,6 +277,7 @@ function MenuRow({
   dataAttr?: string;
   dataAttrValue?: string;
   badge?: string;
+  pendingHotspot?: boolean;
 }) {
   return (
     <button
@@ -290,7 +292,11 @@ function MenuRow({
         </span>
         {sub && <span className="block text-[11px] leading-snug text-ink-soft">{sub}</span>}
       </span>
-      {badge && (
+      {pendingHotspot ? (
+        <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">
+          <span className="size-1.5 rounded-full bg-emerald-500" />1 Pending
+        </span>
+      ) : badge && (
         <span className={`ml-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide ${
           badge === "Active" ? "bg-emerald-600 text-white" : badge === "ProMaxx" ? "border border-brand/40 text-brand" : "bg-soft text-ink-soft"
         }`}>{badge}</span>
@@ -662,6 +668,36 @@ function Workspace() {
   const [autoResumePending, setAutoResumePending] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
 
+  // Keep this reminder tied to the pending invitation, not dismissible notifications.
+  useEffect(() => {
+    if (!signedIn || !uid) { setHotspotPending(false); return; }
+    let active = true;
+    const refreshHotspotReminder = async () => {
+      try {
+        const { listMyTeamSeats } = await import("@/lib/team.functions");
+        const result = await listMyTeamSeats();
+        if (active) setHotspotPending(Boolean(result.pendingInvite));
+      } catch (error) {
+        console.error("[Hotspot] Could not refresh pending invitation reminder.", error);
+      }
+    };
+    void refreshHotspotReminder();
+    const onFocus = () => void refreshHotspotReminder();
+    const onVisibility = () => { if (document.visibilityState === "visible") void refreshHotspotReminder(); };
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("pageshow", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("ec:workspace-refresh", onFocus);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("pageshow", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("ec:workspace-refresh", onFocus);
+    };
+  }, [signedIn, uid]);
+
+
   useEffect(() => {
     if (!signedIn) return;
     let live = true;
@@ -804,6 +840,7 @@ function Workspace() {
   } | null>(null);
   const [premiumOnly, setPremiumOnly] = useState<PlanId[] | undefined>(undefined);
   const [teamOpen, setTeamOpen] = useState(false);
+  const [hotspotPending, setHotspotPending] = useState(false);
   const [teamReturnToMenuView, setTeamReturnToMenuView] = useState<AppMenuView | null>(null);
   const [radarOpen, setRadarOpen] = useState(false);
   const [radarTab, setRadarTab] = useState<"radar" | "vault" | "snippets" | "monitor">("radar");
@@ -4526,6 +4563,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 <MenuRow
                         icon={Share2}
                         label="Hotspot"
+                        pendingHotspot={hotspotPending}
                         sub="Share subscription benefits; Gmail slots and Chat Energy are shared"
                         onClick={() => {
                           setTeamReturnToMenuView(rememberMenuView());
