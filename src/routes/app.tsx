@@ -1887,6 +1887,8 @@ function Workspace() {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") return;
       if (event === "SIGNED_OUT") {
+        setProfiles([]);
+        setActiveProfileId(null);
         setAutoResumePending(false);
         setEngine("idle");
         setScout(false);
