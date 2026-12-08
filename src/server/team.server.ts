@@ -226,9 +226,10 @@ function editDistance(a: string, b: string): number {
 function typoKey(value: string): string {
   // Common keyboard/visual confusions are considered as a secondary match,
   // never as proof that two addresses are the same person.
-  return value.replace(/[01l5s8b]/g, (character) => ({
+  const replacements: Record<string, string> = {
     "0": "o", "1": "l", "l": "l", "5": "s", "s": "s", "8": "b", "b": "b",
-  })[character] ?? character);
+  };
+  return value.replace(/[01l5s8b]/g, (character) => replacements[character] ?? character);
 }
 
 /** A Hotspot invite can only target an existing, email-verified, non-banned account. */
