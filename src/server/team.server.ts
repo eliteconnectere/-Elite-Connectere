@@ -341,6 +341,22 @@ export async function updateSeatCap(
   return { ok: true as const, seat, ownerEmail };
 }
 
+/** A member may leave their own shared Hotspot without owner intervention. */
+export async function leaveMembership(memberUserId: string, memberEmail?: string) {
+  const seat = await findActiveMembership(memberUserId, memberEmail);
+  if (!seat) return { ok: false as const, error: "You are not currently connected to a shared Hotspot." };
+  if (seat.owner_user_id === memberUserId) {
+    return { ok: false as const, error: "The subscription owner cannot leave their own Hotspot. Manage or revoke member access instead." };
+  }
+  const db = await admin();
+  const { data, error } = await db.from("team_seats").update({ status: "revoked" })
+    .eq("id", seat.id).eq("member_user_id", memberUserId).eq("status", "active")
+    .select("id").maybeSingle();
+  if (error) return { ok: false as const, error: error.message };
+  if (!data) return { ok: false as const, error: "Your Hotspot membership has already ended. Refresh and try again." };
+  return { ok: true as const };
+}
+
 export async function revokeSeat(ownerUserId: string, seatId: string) {
   const db = await admin();
   const { data, error } = await (db as any).rpc("revoke_team_hotspot_seat", {
@@ -364,16 +380,14 @@ export async function teamOwnerBillingForMember(memberUserId: string, memberEmai
   ]);
   const ownerEnt = await entitlementsFor(ownerRow, ownerUser.user?.email);
   if (
-    ownerEnt.plan !== "promaxx" &&
-    ownerEnt.plan !== "premium" &&
-    ownerEnt.plan !== "company"
+    !["starter", "standard", "premium", "promaxx", "company"].includes(ownerEnt.plan)
   ) {
     return null;
   }
   // Any existing subscription warning immediately suspends inherited hotspot
   // entitlements; the member keeps their own account and private data.
   if (ownerEnt.sharingBlocked) return null;
-  const planKey = ownerEnt.plan === "premium" ? "premium" : "promaxx";
+  const planKey = ownerEnt.plan === "company" ? "promaxx" : ownerEnt.plan;
   const p = PLANS[planKey];
   // Personal Gmail cap for this assistant (owner-set), not full plan profiles
   const personalCap = seat.max_gmail_profiles ?? 1;
@@ -381,7 +395,7 @@ export async function teamOwnerBillingForMember(memberUserId: string, memberEmai
     seat,
     ownerEnt,
     inherited: {
-      plan: planKey as "premium" | "promaxx",
+      plan: planKey as "starter" | "standard" | "premium" | "promaxx",
       profileLimit: Math.min(p.profiles, personalCap),
       allowance: p.allowance,
       customization: p.customization,
