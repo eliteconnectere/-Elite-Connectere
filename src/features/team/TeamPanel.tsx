@@ -4,6 +4,7 @@ import { Users, UserPlus, Trash2, Pencil, Check, X, Loader2, Copy } from "lucide
 import {
   listMyTeamSeats,
   inviteTeamMember,
+  checkHotspotInviteTarget,
   acceptTeamInvite,
   revokeTeamSeat,
   leaveTeamHotspot,
@@ -55,6 +56,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
     max_gmail_profiles?: number;
   } | null>(null);
   const [email, setEmail] = useState("");
+  const [inviteCheck, setInviteCheck] = useState<{ status: "idle" | "checking" | "registered" | "missing"; suggestion?: { email: string; name: string | null } }>({ status: "idle" });
   const [maxGmails, setMaxGmails] = useState(1);
   const [busy, setBusy] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -85,12 +87,41 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
     void refresh();
   }, [refresh]);
 
+  const validateInviteTarget = async (value: string) => {
+    const normalized = normalizeGmailAddress(value);
+    if (!isValidGmailAddress(normalized)) {
+      setInviteCheck({ status: "idle" });
+      return false;
+    }
+    setInviteCheck({ status: "checking" });
+    try {
+      const result = await checkHotspotInviteTarget({ data: { email: normalized } });
+      if (!result.ok) {
+        setInviteCheck({ status: "idle" });
+        toast.error(result.error || "Could not check this account.");
+        return false;
+      }
+      if (result.registered) {
+        setInviteCheck({ status: "registered" });
+        return true;
+      }
+      setInviteCheck({ status: "missing", suggestion: result.suggestion });
+      return false;
+    } catch (error) {
+      setInviteCheck({ status: "idle" });
+      toast.error(error instanceof Error ? error.message : "Could not check this account.");
+      return false;
+    }
+  };
+
   const addPerson = async () => {
     const normalizedEmail = normalizeGmailAddress(email);
     if (!isValidGmailAddress(normalizedEmail)) { toast.error("Enter a Gmail username or a valid @gmail.com address."); return; }
     setEmail(normalizedEmail);
     setBusy(true);
     try {
+      const targetIsRegistered = await validateInviteTarget(normalizedEmail);
+      if (!targetIsRegistered) return;
       const res = await inviteTeamMember({
         data: { email: normalizedEmail, maxGmailProfiles: maxGmails },
       });
@@ -277,11 +308,41 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onBlur={() => setEmail((value) => normalizeGmailAddress(value))}
+              onChange={(e) => { setEmail(e.target.value); setInviteCheck({ status: "idle" }); }}
+              onBlur={() => {
+                const normalized = normalizeGmailAddress(email);
+                setEmail(normalized);
+                if (normalized) void validateInviteTarget(normalized);
+              }}
               placeholder="username or username@gmail.com"
               className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-[13px] outline-none focus:border-ink/30"
             />
+            {inviteCheck.status === "checking" && (
+              <p className="mt-1.5 text-[11px] text-ink-soft">Checking whether this person has a registered account…</p>
+            )}
+            {inviteCheck.status === "registered" && (
+              <p className="mt-1.5 text-[11px] font-medium text-emerald-700">Registered account found. You can share Hotspot access.</p>
+            )}
+            {inviteCheck.status === "missing" && (
+              <div role="status" className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-[11px] text-amber-900">
+                <p className="font-semibold">This Gmail is not linked to an active, verified Elite Connectere account.</p>
+                {inviteCheck.suggestion ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const suggestedEmail = inviteCheck.suggestion!.email;
+                      setEmail(suggestedEmail);
+                      void validateInviteTarget(suggestedEmail);
+                    }}
+                    className="mt-2 w-full rounded-lg border border-amber-400 bg-white px-2.5 py-2 text-left font-semibold text-amber-900"
+                  >
+                    {"Did you mean "}{inviteCheck.suggestion.name ? inviteCheck.suggestion.name + " · " : ""}{inviteCheck.suggestion.email}{"? Tap to use this account."}
+                  </button>
+                ) : (
+                  <p className="mt-1">Ask the person to register and verify their email before inviting them.</p>
+                )}
+              </div>
+            )}
             <label className="mt-2 flex items-center justify-between gap-2 text-[12px] text-ink">
               <span>Max Gmails they can connect</span>
               <input
