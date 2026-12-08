@@ -668,15 +668,28 @@ function Workspace() {
   const [autoResumePending, setAutoResumePending] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
 
-  // Keep this reminder tied to the pending invitation, not dismissible notifications.
+  // Keep the reminder tied to the pending invitation and show it on the home
+  // screen once when the invited account signs in.
+  const hotspotNoticeShownRef = useRef(false);
   useEffect(() => {
+    hotspotNoticeShownRef.current = false;
     if (!signedIn || !uid) { setHotspotPending(false); return; }
     let active = true;
     const refreshHotspotReminder = async () => {
       try {
         const { listMyTeamSeats } = await import("@/lib/team.functions");
         const result = await listMyTeamSeats();
-        if (active) setHotspotPending(Boolean(result.pendingInvite));
+        if (!active) return;
+        const hasPendingInvite = Boolean(result.pendingInvite);
+        setHotspotPending(hasPendingInvite);
+        if (hasPendingInvite && !hotspotNoticeShownRef.current) {
+          hotspotNoticeShownRef.current = true;
+          toast.info("You have a pending Hotspot invitation", {
+            description: "Open Hotspot Access in Settings to review and accept it.",
+            duration: 8000,
+          });
+        }
+        if (!hasPendingInvite) hotspotNoticeShownRef.current = false;
       } catch (error) {
         console.error("[Hotspot] Could not refresh pending invitation reminder.", error);
       }
