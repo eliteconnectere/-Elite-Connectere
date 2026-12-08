@@ -56,6 +56,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
     max_gmail_profiles?: number;
   } | null>(null);
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [inviteCheck, setInviteCheck] = useState<{ status: "idle" | "checking" | "registered" | "missing"; suggestion?: { email: string; name: string | null } }>({ status: "idle" });
   const [maxGmails, setMaxGmails] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -116,7 +117,12 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
 
   const addPerson = async () => {
     const normalizedEmail = normalizeGmailAddress(email);
-    if (!isValidGmailAddress(normalizedEmail)) { toast.error("Enter a Gmail username or a valid @gmail.com address."); return; }
+    if (!isValidGmailAddress(normalizedEmail)) {
+      setEmailError("Enter a valid Gmail address, such as name@gmail.com.");
+      setInviteCheck({ status: "idle" });
+      return;
+    }
+    setEmailError(null);
     setEmail(normalizedEmail);
     setBusy(true);
     try {
@@ -306,17 +312,27 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
               Shared Hotspot Access · {seats.length} member(s)
             </p>
             <input
-              type="email"
+              type="text"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               value={email}
-              onChange={(e) => { setEmail(e.target.value); setInviteCheck({ status: "idle" }); }}
+              onChange={(e) => { setEmail(e.target.value); setEmailError(null); setInviteCheck({ status: "idle" }); }}
               onBlur={() => {
                 const normalized = normalizeGmailAddress(email);
                 setEmail(normalized);
                 if (normalized) void validateInviteTarget(normalized);
               }}
               placeholder="username or username@gmail.com"
+              aria-invalid={Boolean(emailError)}
               className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-[13px] outline-none focus:border-ink/30"
             />
+            {emailError && (
+              <p role="alert" className="mt-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-blue-900">
+                {emailError}
+              </p>
+            )}
             {inviteCheck.status === "checking" && (
               <p className="mt-1.5 text-[11px] text-ink-soft">Checking whether this person has a registered account…</p>
             )}
