@@ -151,7 +151,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
     if (!window.confirm("Leave this shared Hotspot? Your access to the owner's shared subscription will stop.")) return;
     setBusy(true);
     try {
-      const res = await leaveTeamHotspot({ data: {} });
+      const res = await leaveTeamHotspot();
       if (!res.ok) { toast.error(res.error || "Could not leave Hotspot"); return; }
       toast.success("You have left the shared Hotspot.");
       await refresh();
