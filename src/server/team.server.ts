@@ -265,6 +265,7 @@ export async function acceptInvite(memberUserId: string, memberEmail: string, in
     ownerUser.user?.email,
   );
   const ownerHasEligiblePlan =
+    ownerEnt.plan === "starter" || ownerEnt.plan === "standard" ||
     ownerEnt.plan === "premium" || ownerEnt.plan === "promaxx" || ownerEnt.plan === "company";
   if (!ownerHasEligiblePlan) {
     return { ok: false as const, error: "The subscription owner does not currently have an active eligible plan. Hotspot access remains pending." };
