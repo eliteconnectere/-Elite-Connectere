@@ -196,54 +196,104 @@ export async function assistantGmailCap(
 type RegisteredInviteTarget = { registered: boolean; suggestion?: { email: string; name: string | null } };
 
 function editDistance(a: string, b: string): number {
-  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  // Damerau-Levenshtein also treats adjacent swapped letters as one typo.
+  const matrix = Array.from({ length: a.length + 1 }, () =>
+    Array<number>(b.length + 1).fill(0),
+  );
+  for (let i = 0; i <= a.length; i++) matrix[i]![0] = i;
+  for (let j = 0; j <= b.length; j++) matrix[0]![j] = j;
+
   for (let i = 1; i <= a.length; i++) {
-    let diagonal = row[0] ?? 0;
-    row[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      const above = row[j] ?? j;
-      row[j] = Math.min((row[j] ?? j) + 1, (row[j - 1] ?? i) + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
-      diagonal = above;
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      matrix[i]![j] = Math.min(
+        matrix[i - 1]![j]! + 1,
+        matrix[i]![j - 1]! + 1,
+        matrix[i - 1]![j - 1]! + cost,
+      );
+      if (
+        i > 1 && j > 1 &&
+        a[i - 1] === b[j - 2] &&
+        a[i - 2] === b[j - 1]
+      ) {
+        matrix[i]![j] = Math.min(matrix[i]![j]!, matrix[i - 2]![j - 2]! + 1);
+      }
     }
   }
-  return row[b.length] ?? Math.max(a.length, b.length);
+  return matrix[a.length]![b.length]!;
+}
+
+function typoKey(value: string): string {
+  // Common keyboard/visual confusions are considered as a secondary match,
+  // never as proof that two addresses are the same person.
+  return value.replace(/[01l5s8b]/g, (character) => ({
+    "0": "o", "1": "l", "l": "l", "5": "s", "s": "s", "8": "b", "b": "b",
+  })[character] ?? character);
 }
 
 /** A Hotspot invite can only target an existing, email-verified, non-banned account. */
 export async function checkRegisteredHotspotInviteTarget(inputEmail: string): Promise<RegisteredInviteTarget> {
   const target = inputEmail.trim().toLowerCase();
   const [targetLocal, targetDomain] = target.split("@");
-  if (!targetLocal || !targetDomain) return { registered: false };
+  if (!targetLocal || targetDomain !== "gmail.com") return { registered: false };
 
   const db = await admin();
   const perPage = 1000;
   let page = 1;
-  let best: { email: string; name: string | null; distance: number } | null = null;
+  const candidates: Array<{ email: string; name: string | null; distance: number; keyDistance: number }> = [];
+
   while (true) {
     const { data, error } = await db.auth.admin.listUsers({ page, perPage });
     if (error) throw error;
     const users = data.users ?? [];
     for (const user of users) {
       const email = user.email?.trim().toLowerCase();
-      if (!email || !user.email_confirmed_at || (user.banned_until && new Date(user.banned_until).getTime() > Date.now())) continue;
+      if (
+        !email ||
+        !user.email_confirmed_at ||
+        (user.banned_until && new Date(user.banned_until).getTime() > Date.now())
+      ) continue;
       if (email === target) return { registered: true };
+
       const [local, domain] = email.split("@");
-      if (!local || domain !== targetDomain) continue;
-      const distance = editDistance(targetLocal, local);
-      const threshold = targetLocal.length >= 8 ? 2 : 1;
-      if (distance > 0 && distance <= threshold && (!best || distance < best.distance)) {
+      if (!local || domain !== "gmail.com") continue;
+
+      // Gmail ignores dots in the local part. Check this only for matching;
+      // the actual registered address is always shown to the owner.
+      const compactTarget = targetLocal.replace(/\./g, "");
+      const compactLocal = local.replace(/\./g, "");
+      const distance = editDistance(compactTarget, compactLocal);
+      const keyDistance = editDistance(typoKey(compactTarget), typoKey(compactLocal));
+      const maxLength = Math.max(compactTarget.length, compactLocal.length);
+      const threshold = maxLength >= 11 ? 3 : maxLength >= 7 ? 2 : 1;
+
+      if (Math.min(distance, keyDistance) <= threshold) {
         const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
         const nameValue = [metadata["full_name"], metadata["name"], metadata["display_name"], metadata["given_name"]]
           .find((value) => typeof value === "string" && value.trim());
-        best = { email, name: typeof nameValue === "string" ? nameValue.trim() : null, distance };
+        candidates.push({
+          email,
+          name: typeof nameValue === "string" ? nameValue.trim() : null,
+          distance: Math.min(distance, keyDistance),
+          keyDistance,
+        });
       }
     }
     if (users.length < perPage) break;
     page += 1;
   }
-  return best
-    ? { registered: false, suggestion: { email: best.email, name: best.name } }
-    : { registered: false };
+
+  candidates.sort((a, b) => a.distance - b.distance || a.keyDistance - b.keyDistance);
+  const best = candidates[0];
+  if (!best) return { registered: false };
+
+  // Do not guess when two different registered accounts are equally close.
+  const second = candidates[1];
+  if (second && second.distance === best.distance && second.keyDistance === best.keyDistance) {
+    return { registered: false };
+  }
+
+  return { registered: false, suggestion: { email: best.email, name: best.name } };
 }
 
 export async function inviteMember(
