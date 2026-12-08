@@ -3413,7 +3413,11 @@ function removeCategory(kind: "duplicate" | "risky") {
         workerDrivenRef.current = true;
         if (uid) { try { localStorage.setItem(workerCampaignKey(uid), active.id); } catch {} }
       }
-    } catch { /* keep last known status; browser delivery remains available */ }
+    } catch {
+      // A failed worker-status lookup must not permanently block browser delivery.
+      // The server still enforces campaign ownership and claim exclusivity.
+      setWorkerStatusLoaded(true);
+    }
   }, [uid]);
 
   const refreshWorkerEvents = useCallback(async () => {
