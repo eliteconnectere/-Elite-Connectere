@@ -19,7 +19,7 @@ async function isPlanOwner(userId: string, email?: string) {
   const ent = await entitlementsFor(row, email);
   const ownPaidPlan =
     Boolean(row.subscribed_until && new Date(row.subscribed_until).getTime() > Date.now()) &&
-    ["premium", "promaxx", "plan3", "company"].includes(String(row.plan));
+    ["starter", "standard", "premium", "promaxx", "plan1", "plan2", "plan3", "company"].includes(String(row.plan));
   const companyMember = ent.company || ent.companyAdmin === true;
 
   // Every active Company Team Seat receives the full Company tier, including
@@ -32,7 +32,7 @@ async function isPlanOwner(userId: string, email?: string) {
       seatLimit: 0 as number | null,
       profileLimit: 0,
       sharingBlocked: true,
-      sharingBlockReason: "Hotspot sharing is available through an eligible paid plan or active Company membership.",
+      sharingBlockReason: "Hotspot sharing is available with an active paid subscription or active Company membership.",
     };
   }
 
@@ -181,4 +181,12 @@ export const revokeTeamSeat = createServerFn({ method: "POST" })
     }
     const { revokeSeat } = await import("@/server/team.server");
     return revokeSeat(context.userId, data.seatId);
+  });
+
+export const leaveTeamHotspot = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const email = (context.claims as { email?: string } | undefined)?.email;
+    const { leaveMembership } = await import("@/server/team.server");
+    return leaveMembership(context.userId, email);
   });
