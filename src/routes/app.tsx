@@ -5267,6 +5267,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 <MenuRow
                         icon={Share2}
                         label="Hotspot"
+                        pendingHotspot={hotspotPending}
                         sub="Share subscription benefits; Gmail slots and Chat Energy are shared"
                         onClick={() => {
                           setTeamReturnToMenuView(rememberMenuView());
