@@ -1960,7 +1960,7 @@ function Workspace() {
         );
         return;
       }
-      if (result.ok || result.profiles.length > 0 || result.reason === "no_profiles") applyProfiles(result.profiles);
+      if (result.ok || result.profiles.length > 0) applyProfiles(result.profiles);
       if (result.reason === "limit_reached") {
         askUpgrade("Your plan's Gmail profile limit is reached. Upgrade to add more.");
       } else if (result.reason === "no_send_scope") {
@@ -2743,7 +2743,7 @@ function removeCategory(kind: "duplicate" | "risky") {
       }
       if (cancelled) return;
 
-      if (result.ok || result.profiles.length > 0 || result.reason === "no_profiles") applyProfiles(result.profiles);
+      if (result.ok || result.profiles.length > 0) applyProfiles(result.profiles);
 
       if (result.ok) {
         recordCampaignRecipient(next.email, "sent", undefined, next.name);
