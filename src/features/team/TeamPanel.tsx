@@ -105,7 +105,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
         setInviteCheck({ status: "registered" });
         return true;
       }
-      setInviteCheck({ status: "missing", suggestion: result.suggestion });
+      setInviteCheck(result.suggestion ? { status: "missing", suggestion: result.suggestion } : { status: "missing" });
       return false;
     } catch (error) {
       setInviteCheck({ status: "idle" });
