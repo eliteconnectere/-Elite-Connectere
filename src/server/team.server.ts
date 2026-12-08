@@ -193,6 +193,59 @@ export async function assistantGmailCap(
   return { capped: true, used, limit };
 }
 
+type RegisteredInviteTarget = { registered: boolean; suggestion?: { email: string; name: string | null } };
+
+function editDistance(a: string, b: string): number {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const above = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = above;
+    }
+  }
+  return row[b.length];
+}
+
+/** A Hotspot invite can only target an existing, email-verified, non-banned account. */
+export async function checkRegisteredHotspotInviteTarget(inputEmail: string): Promise<RegisteredInviteTarget> {
+  const target = inputEmail.trim().toLowerCase();
+  const [targetLocal, targetDomain] = target.split("@");
+  if (!targetLocal || !targetDomain) return { registered: false };
+
+  const db = await admin();
+  const perPage = 1000;
+  let page = 1;
+  let best: { email: string; name: string | null; distance: number } | null = null;
+  while (true) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage });
+    if (error) throw error;
+    const users = data.users ?? [];
+    for (const user of users) {
+      const email = user.email?.trim().toLowerCase();
+      if (!email || !user.email_confirmed_at || (user.banned_until && new Date(user.banned_until).getTime() > Date.now())) continue;
+      if (email === target) return { registered: true };
+      const [local, domain] = email.split("@");
+      if (domain !== targetDomain) continue;
+      const distance = editDistance(targetLocal, local);
+      const threshold = targetLocal.length >= 8 ? 2 : 1;
+      if (distance > 0 && distance <= threshold && (!best || distance < best.distance)) {
+        const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
+        const nameValue = [metadata.full_name, metadata.name, metadata.display_name, metadata.given_name]
+          .find((value) => typeof value === "string" && value.trim());
+        best = { email, name: typeof nameValue === "string" ? nameValue.trim() : null, distance };
+      }
+    }
+    if (users.length < perPage) break;
+    page += 1;
+  }
+  return best
+    ? { registered: false, suggestion: { email: best.email, name: best.name } }
+    : { registered: false };
+}
+
 export async function inviteMember(
   ownerUserId: string,
   memberEmail: string,
