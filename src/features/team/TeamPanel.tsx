@@ -241,7 +241,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
           <p>Connected to shared Hotspot · Gmail limit: <strong>{membership.max_gmail_profiles ?? 1}</strong></p>
           <button type="button" disabled={busy} onClick={() => void disconnectHotspot()}
             className="mt-2 rounded-full border border-emerald-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-emerald-800 disabled:opacity-50">
-            Leave Hotspot
+            Disconnect Hotspot
           </button>
         </div>
       )}
