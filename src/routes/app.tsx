@@ -1857,7 +1857,10 @@ function Workspace() {
     });
     setAuthChecked(true);
     if (!session) {
-      setProfiles([]);
+      // A transient session lookup can happen during token refresh or while
+      // an action is completing. Do not erase the in-memory Gmail profile
+      // list: the server may still have connected profiles and a normal
+      // page refresh will reconcile them. Explicit SIGNED_OUT clears them.
       setOffline(false);
       return true;
     }
