@@ -5149,7 +5149,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                                   <input
                                     id={"reschedule-" + campaign.id}
                                     type="datetime-local"
-                                    min={new Date(Date.now() + 60_000 - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)}
+                                    min={(() => { const today = new Date(); today.setHours(0, 0, 0, 0); return new Date(today.getTime() - today.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); })()}
                                     value={value}
                                     onChange={(event) => setScheduledTimeDrafts((current) => ({ ...current, [campaign.id]: event.target.value }))}
                                     className="mt-1 min-h-10 w-full rounded-lg border border-line bg-background px-2.5 text-[11px] text-ink"
@@ -5852,7 +5852,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                                   <input
                                     id={"reschedule-" + campaign.id}
                                     type="datetime-local"
-                                    min={new Date(Date.now() + 60_000 - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)}
+                                    min={(() => { const today = new Date(); today.setHours(0, 0, 0, 0); return new Date(today.getTime() - today.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); })()}
                                     value={value}
                                     onChange={(event) => setScheduledTimeDrafts((current) => ({ ...current, [campaign.id]: event.target.value }))}
                                     className="mt-1 min-h-10 w-full rounded-lg border border-line bg-background px-2.5 text-[11px] text-ink"
@@ -6704,7 +6704,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                     <input
                       id="workspace-campaign-scheduled-at"
                       type="datetime-local"
-                      min={new Date(Date.now() + 60_000 - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)}
+                      min={(() => { const today = new Date(); today.setHours(0, 0, 0, 0); return new Date(today.getTime() - today.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); })()}
                       value={scheduleAtInput}
                       onChange={(event) => setScheduleAtInput(event.target.value)}
                       className="mt-1 min-h-11 w-full rounded-lg border border-line bg-background px-3 text-[12px] text-ink"
