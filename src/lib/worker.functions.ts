@@ -103,6 +103,43 @@ export const setBackgroundWorkerEnabled = createServerFn({ method: "POST" })
       }, { onConflict: "user_id" });
     if (error) throw error;
     let paused = 0;
+    let resumedCampaignId: string | null = null;
+    if (data.enabled) {
+      // Continue the owner's existing interrupted campaign from the canonical
+      // recipient ledger. Never create a new campaign or rebuild recipients.
+      const { data: workerState } = await db.from("workspace_worker_settings")
+        .select("active_campaign_id").eq("user_id", context.userId).maybeSingle();
+      const activeId = workerState?.active_campaign_id ?? null;
+      if (activeId) {
+        const { data: campaign, error: campaignError } = await db.from("workspace_campaigns")
+          .select("id,status,started_at,paused_at")
+          .eq("id", activeId).eq("user_id", context.userId).maybeSingle();
+        if (campaignError) throw campaignError;
+        if (campaign && ["paused", "ready"].includes(String(campaign.status))
+          && campaign.started_at && campaign.paused_at) {
+          const { count: pendingCount, error: pendingError } = await db.from("workspace_campaign_recipients")
+            .select("id", { count: "exact", head: true })
+            .eq("campaign_id", activeId).eq("status", "pending");
+          if (pendingError) throw pendingError;
+          const { count: unsafeCount, error: unsafeError } = await db.from("workspace_campaign_recipients")
+            .select("id", { count: "exact", head: true })
+            .eq("campaign_id", activeId).in("status", ["sending", "uncertain"]);
+          if (unsafeError) throw unsafeError;
+          // Never automatically retry a delivery whose outcome is unknown.
+          // Only resume when the ledger has pending work and no in-flight or
+          // uncertain deliveries; sent/skipped rows remain untouched.
+          if ((pendingCount ?? 0) > 0 && (unsafeCount ?? 0) === 0) {
+            const { data: resumed, error: resumeError } = await db.from("workspace_campaigns")
+              .update({ status: "running", paused_at: null, completed_at: null, last_error: null, updated_at: now })
+              .eq("id", activeId).eq("user_id", context.userId)
+              .in("status", ["paused", "ready"]).not("started_at", "is", null)
+              .select("id").maybeSingle();
+            if (resumeError) throw resumeError;
+            if (resumed?.id) resumedCampaignId = resumed.id;
+          }
+        }
+      }
+    }
     if (!data.enabled) {
       // Safely stop worker-driven delivery: running worker campaigns become
       // paused. The worker re-checks status before every send and claim.
