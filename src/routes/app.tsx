@@ -266,6 +266,7 @@ function MenuRow({
   onClick,
   dataAttr,
   dataAttrValue,
+  dataTour,
   badge,
   pendingHotspot,
 }: {
@@ -276,6 +277,7 @@ function MenuRow({
   onClick?: () => void;
   dataAttr?: string;
   dataAttrValue?: string;
+  dataTour?: string;
   badge?: string;
   pendingHotspot?: boolean;
 }) {
@@ -283,6 +285,7 @@ function MenuRow({
     <button
       onClick={onClick}
       {...(dataAttr ? { [dataAttr]: dataAttrValue ?? "" } : {})}
+      {...(dataTour ? { "data-tour": dataTour } : {})}
       className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors active:bg-soft"
     >
       {label === "Rex Studio" ? <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/70 bg-gradient-to-br from-white to-sky-100 shadow-[0_3px_9px_rgba(15,23,42,0.16)]"><RexAvatar size="tiny" /></span> : <FeatureAvatar label={label} size={40} />}
@@ -1095,6 +1098,21 @@ function Workspace() {
     setPanel("menu");
     setMenuView(destination);
   };
+  // Guided Tour navigation: reveal the real menu page before the next step is measured.
+  useEffect(() => {
+    const openTourPage = (event: Event) => {
+      const destination = (event as CustomEvent<string>).detail;
+      if (destination !== "root" && destination !== "settings") return;
+      setPanel("menu");
+      setMenuView(destination);
+      setSettingsSearch("");
+      window.setTimeout(() => {
+        document.querySelector("[data-ec-menu-scroll]")?.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      }, 0);
+    };
+    window.addEventListener("ec:tour-open", openTourPage);
+    return () => window.removeEventListener("ec:tour-open", openTourPage);
+  }, []);
   const openFeatureStudio = (studio: "smartFill" | "tracker" | "planner" | "activity" | "sending" | "nightMode") => {
     setFeatureStudioReturnToMenuView(rememberMenuView());
     setFeatureStudio(studio);
@@ -4581,12 +4599,14 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={ShieldCheck}
                         label="Duplicate-Send Protection"
+                        dataTour="settings-protection"
                         sub="Permanent duplicate protection and Gmail rotation"
                         onClick={() => setMenuView("campaignProtection")}
                       />
                       <MenuRow
                         icon={Server}
                         label="Background Worker"
+                        dataTour="settings-worker"
                         sub="Keep campaigns sending while the app is closed"
                         badge={!entitlements?.backgroundWorker ? "Add-on required" : workerStatus?.enabled ? "Active" : "Off"}
                         onClick={() => setMenuView("backgroundWorker")}
@@ -4594,18 +4614,21 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={ClipboardList}
                         label="Saved Recipient Lists"
+                        dataTour="settings-lists"
                         sub={`${smartFillHistory.length}/3 saved email sets`}
                         onClick={() => setMenuView("history")}
                       />
                       <MenuRow
                         icon={BellRing}
                         label="Notifications & Sounds"
+                        dataTour="settings-notifications"
                         sub="Choose which system events notify you"
                         onClick={() => setMenuView("notifications")}
                       />
                       <MenuRow
                         icon={Waves}
                         label="Ambient Effects"
+                        dataTour="settings-ambient"
                         sub="Colours, speed and edge coverage"
                         onClick={() => {
                           if (!canCustomize) {
@@ -4619,6 +4642,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={Bot}
                         label="Rex Studio"
+                        dataTour="settings-rex"
                         sub="Rex automation and device-local conversation memory"
                         onClick={() => {
                           setRexStudioReturnToMenuView(rememberMenuView());
@@ -4630,6 +4654,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={MessageCircle}
                         label="Chat Settings"
+                        dataTour="settings-chat"
                         sub={
                           chatEligible
                             ? "Chat username, chat sounds and message options"
@@ -4648,6 +4673,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 <MenuRow
                         icon={Share2}
                         label="Hotspot"
+                        dataTour="settings-hotspot"
                         pendingHotspot={hotspotPending}
                         sub="Share subscription benefits; Gmail slots and Chat Energy are shared"
                         onClick={() => {
@@ -4659,6 +4685,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuToggle
                         icon={RouteIcon}
                         label="Guided Tour"
+                        dataTour="settings-guided-tour"
                         on={!tipsOff}
                         onClick={() => {
                           const turnOn = tipsOff;
@@ -4670,24 +4697,28 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={Target}
                         label="Campaign Range Size"
+                        dataTour="settings-range"
                         sub={`Default campaign range: ${defaultScope} recipients`}
                         onClick={() => setMenuView("scope")}
                       />
                       <MenuRow
                         icon={MessageSquareWarning}
                         label="Support & Appeals"
+                        dataTour="settings-support"
                         sub="Send a complaint, question or appeal to Elite Connectere support"
                         onClick={() => { setAppealsReturnToMenuView(rememberMenuView()); setAppealsOpen(true); setPanel("none"); }}
                       />
                       <MenuRow
                         icon={Wrench}
                         label="Feature Controls"
+                        dataTour="settings-controls"
                         sub="Smart Fill, tracker, planner and sending modes"
                         onClick={() => setMenuView("tools")}
                       />
                       <MenuRow
                         icon={PanelsTopLeft}
                         label="Appearance Studio"
+                        dataTour="settings-appearance"
                         sub={canCustomize ? "Colours, type, shape and density" : "Elite Connectere ProMaxx"}
                         onClick={() => {
                           setStudioReturnToMenuView(rememberMenuView());
@@ -4699,6 +4730,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                         <MenuRow
                           icon={WalletCards}
                           label="Subscription"
+                          dataTour="settings-subscription"
                           sub={
                             entitlements?.plan && entitlements.plan !== "free"
                               ? (entitlements.plan === "promaxx" ? "Elite Connectere ProMaxx active" : entitlements.plan.charAt(0).toUpperCase() + entitlements.plan.slice(1) + " active")
@@ -4712,6 +4744,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={FileDown}
                         label="Export Campaign Data"
+                        dataTour="settings-export"
                         dataAttr="data-ec-menu-export"
                         sub="Download campaign logs"
                         onClick={exportCsv}
@@ -4719,6 +4752,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={Brush}
                         label="Clear Activity History"
+                        dataTour="settings-history"
                         sub="Clear recorded workspace activity without changing campaigns"
                         onClick={() => {
                           setNotes([]);
@@ -4728,6 +4762,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={Trash2}
                         label="Erase Data"
+                        dataTour="settings-erase"
                         dataAttr="data-ec-menu-erase"
                         sub="30-minute delay, cancel option, then full personal-data decision"
                         danger
@@ -4736,6 +4771,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={UserRoundCog}
                         label="Account Management"
+                        dataTour="settings-account"
                         sub="Login email, password security and account removal"
                         onClick={() => { setAccountInitialPage("overview"); setMenuView("accountDetails"); }}
                       />
@@ -5285,12 +5321,14 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={ShieldCheck}
                         label="Duplicate-Send Protection"
+                        dataTour="settings-protection"
                         sub="Permanent duplicate protection and Gmail rotation"
                         onClick={() => setMenuView("campaignProtection")}
                       />
                       <MenuRow
                         icon={Server}
                         label="Background Worker"
+                        dataTour="settings-worker"
                         sub="Keep campaigns sending while the app is closed"
                         badge={!entitlements?.backgroundWorker ? "Add-on required" : workerStatus?.enabled ? "Active" : "Off"}
                         onClick={() => setMenuView("backgroundWorker")}
@@ -5298,18 +5336,21 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={ClipboardList}
                         label="Saved Recipient Lists"
+                        dataTour="settings-lists"
                         sub={`${smartFillHistory.length}/3 saved email sets`}
                         onClick={() => setMenuView("history")}
                       />
                       <MenuRow
                         icon={BellRing}
                         label="Notifications & Sounds"
+                        dataTour="settings-notifications"
                         sub="Choose which system events notify you"
                         onClick={() => setMenuView("notifications")}
                       />
                       <MenuRow
                         icon={Waves}
                         label="Ambient Effects"
+                        dataTour="settings-ambient"
                         sub="Colours, speed and edge coverage"
                         onClick={() => {
                           if (!canCustomize) {
@@ -5323,6 +5364,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={Bot}
                         label="Rex Studio"
+                        dataTour="settings-rex"
                         sub="Rex automation and device-local conversation memory"
                         onClick={() => {
                           setRexStudioReturnToMenuView(rememberMenuView());
@@ -5334,6 +5376,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={MessageCircle}
                         label="Chat Settings"
+                        dataTour="settings-chat"
                         sub={
                           chatEligible
                             ? "Chat username, chat sounds and message options"
@@ -5352,6 +5395,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 <MenuRow
                         icon={Share2}
                         label="Hotspot"
+                        dataTour="settings-hotspot"
                         pendingHotspot={hotspotPending}
                         sub="Share subscription benefits; Gmail slots and Chat Energy are shared"
                         onClick={() => {
@@ -5363,6 +5407,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuToggle
                         icon={RouteIcon}
                         label="Guided Tour"
+                        dataTour="settings-guided-tour"
                         on={!tipsOff}
                         onClick={() => {
                           const turnOn = tipsOff;
@@ -5374,24 +5419,28 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={Target}
                         label="Campaign Range Size"
+                        dataTour="settings-range"
                         sub={`Default campaign range: ${defaultScope} recipients`}
                         onClick={() => setMenuView("scope")}
                       />
                       <MenuRow
                         icon={MessageSquareWarning}
                         label="Support & Appeals"
+                        dataTour="settings-support"
                         sub="Send a complaint, question or appeal to Elite Connectere support"
                         onClick={() => { setAppealsReturnToMenuView(rememberMenuView()); setAppealsOpen(true); setPanel("none"); }}
                       />
                       <MenuRow
                         icon={Wrench}
                         label="Feature Controls"
+                        dataTour="settings-controls"
                         sub="Smart Fill, tracker, planner and sending modes"
                         onClick={() => setMenuView("tools")}
                       />
                       <MenuRow
                         icon={PanelsTopLeft}
                         label="Appearance Studio"
+                        dataTour="settings-appearance"
                         sub={canCustomize ? "Colours, type, shape and density" : "Elite Connectere ProMaxx"}
                         onClick={() => {
                           setStudioReturnToMenuView(rememberMenuView());
@@ -5403,6 +5452,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                         <MenuRow
                           icon={WalletCards}
                           label="Subscription"
+                          dataTour="settings-subscription"
                           sub={
                             entitlements?.plan && entitlements.plan !== "free"
                               ? (entitlements.plan === "promaxx" ? "Elite Connectere ProMaxx active" : entitlements.plan.charAt(0).toUpperCase() + entitlements.plan.slice(1) + " active")
@@ -5416,6 +5466,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={FileDown}
                         label="Export Campaign Data"
+                        dataTour="settings-export"
                         dataAttr="data-ec-menu-export"
                         sub="Download campaign logs"
                         onClick={exportCsv}
@@ -5423,6 +5474,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={Brush}
                         label="Clear Activity History"
+                        dataTour="settings-history"
                         sub="Clear recorded workspace activity without changing campaigns"
                         onClick={() => {
                           setNotes([]);
@@ -5432,6 +5484,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={Trash2}
                         label="Erase Data"
+                        dataTour="settings-erase"
                         dataAttr="data-ec-menu-erase"
                         sub="30-minute delay, cancel option, then full personal-data decision"
                         danger
@@ -5440,6 +5493,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuRow
                         icon={UserRoundCog}
                         label="Account Management"
+                        dataTour="settings-account"
                         sub="Login email, password security and account removal"
                         onClick={() => { setAccountInitialPage("overview"); setMenuView("accountDetails"); }}
                       />
@@ -6140,7 +6194,7 @@ function removeCategory(kind: "duplicate" | "risky") {
         }`}
       >
         {/* hero */}
-        <Card className="!py-2.5">
+        <Card className="!py-2.5" tourId="workspace-intro">
           <div className="animate-fade-in">
             <h2 className="text-[17px] font-bold leading-tight text-ink">
               {mode === "standard" ? "Fast Mail Send" : mode === "group" ? "Multi-Recipient Sending Workspace" : "Elite Engine Workspace"}
@@ -6157,7 +6211,7 @@ function removeCategory(kind: "duplicate" | "risky") {
           <div className={`mt-2 flex w-full ${settings.sendingMode === "both" ? "justify-center" : "justify-center"}`}>
             <div className={`inline-flex max-w-full rounded-full border border-line bg-soft p-0.5 ${settings.sendingMode === "both" ? "gap-0" : "min-w-[min(100%,15rem)]"}`}>
               {(settings.sendingMode === "both" || settings.sendingMode === "standard" || settings.sendingMode === "all") && (
-                <button
+                <button data-tour="standard-mode"
                   type="button"
                   onClick={() => switchMode("standard")}
                   className={`flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold transition-all duration-300 ${settings.sendingMode === "standard" ? "w-full" : ""} ${
@@ -6179,7 +6233,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                 </button>
               )}
               {(settings.sendingMode === "group" || settings.sendingMode === "all") && (
-                <button type="button" onClick={() => switchMode("group")}
+                <button data-tour="group-mode" type="button" onClick={() => switchMode("group")}
                   className={mode === "group" ? "flex items-center justify-center gap-1.5 rounded-full bg-brand px-4 py-2 text-[12.5px] font-semibold text-white" : "flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-semibold text-ink-soft"}>
                   <Mail className="size-3.5" /> Multi-Recipient
                 </button>
