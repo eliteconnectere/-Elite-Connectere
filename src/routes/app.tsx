@@ -853,6 +853,7 @@ function Workspace() {
     maxGmails: number;
   } | null>(null);
   const [premiumOnly, setPremiumOnly] = useState<PlanId[] | undefined>(undefined);
+  const [premiumIncludeCurrent, setPremiumIncludeCurrent] = useState(false);
   const [teamOpen, setTeamOpen] = useState(false);
   const [hotspotPending, setHotspotPending] = useState(false);
   const [teamReturnToMenuView, setTeamReturnToMenuView] = useState<AppMenuView | null>(null);
@@ -876,9 +877,15 @@ function Workspace() {
    * feature set. Feature-level upgrade prompts must never lock them out.
    * Owner-only administration actions remain separately protected below.
    */
-  const askUpgrade = useCallback((reason: string, plan3Only = false) => {
+  const askUpgrade = useCallback((
+    reason: string,
+    plan3Only = false,
+    onlyPlans?: PlanId[],
+    includeCurrentPlan = false,
+  ) => {
     if (companyAdminAccess) return;
-    setPremiumOnly(plan3Only ? ["premium", "promaxx"] : undefined);
+    setPremiumOnly(onlyPlans ?? (plan3Only ? ["premium", "promaxx"] : undefined));
+    setPremiumIncludeCurrent(includeCurrentPlan);
     setPremiumReason(reason);
   }, [companyAdminAccess]);
   useEffect(() => {
@@ -2813,7 +2820,20 @@ function removeCategory(kind: "duplicate" | "risky") {
         const message = "Sending allowance used up for this plan — campaign stopped. Check your plan or upgrade to continue.";
         stop(message);
         toast.error(message);
-        setPremiumReason("Your plan's sending allowance is used up. Upgrade to keep sending.");
+        const planOrder: PlanId[] = ["starter", "standard", "premium", "promaxx"];
+        const currentAllowance = entitlements?.allowance ?? 0;
+        const relevantPlans = planOrder.filter((id) =>
+          id === "starter" || id === entitlements?.plan ||
+          (id !== "starter" && ({
+            starter: 15_000, standard: 45_000, premium: 100_000, promaxx: 180_000,
+          } satisfies Record<PlanId, number>)[id] > currentAllowance),
+        );
+        askUpgrade(
+          "Your plan's sending allowance is used up. Choose Starter to renew your allowance or select a plan with more sending capacity. Your saved recipients remain available.",
+          false,
+          relevantPlans,
+          true,
+        );
         void refreshEntitlements();
         return;
       }
@@ -7350,7 +7370,8 @@ function removeCategory(kind: "duplicate" | "risky") {
           onClose={() => setPremiumReason(null)}
           busy={checkoutBusy}
           error={checkoutError}
-          onSubscribe={(plan, includeWorker) => void subscribe(plan, includeWorker)}
+          includeCurrentPlan={premiumIncludeCurrent}
+          onSubscribe={(plan, includeWorker, purchaseType) => void subscribe(plan, includeWorker, purchaseType)}
         />
       )}
       {entitlements?.planEndsAt && entitlements.plan !== "free" && (
@@ -7551,7 +7572,7 @@ function removeCategory(kind: "duplicate" | "risky") {
           onOpenRex={() => {
             setChatOpen(false);
             if (rexEligible) setAssistOpen(true);
-            else askUpgrade("Rex AI is available during the 15-day Bloodline promotion and with Elite Connectere ProMaxx.", true);
+            else askUpgrade("Rex AI is available during the 15-day Bloodline promotion and with Elite Connectere ProMaxx.", false, ["promaxx"]);
           }}
         />
       )}

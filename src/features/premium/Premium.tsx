@@ -163,11 +163,15 @@ function mapPlanId(p: string): PlanId | null {
   return null;
 }
 
-export function upgradeOptions(current: string, only?: Array<PlanId | string>): PlanId[] {
+export function upgradeOptions(
+  current: string,
+  only?: Array<PlanId | string>,
+  includeCurrent = false,
+): PlanId[] {
   const all = Object.keys(PRICES) as PlanId[];
   const cur = mapPlanId(current);
-  // Always let customers change to any other plan, including correcting a mistaken selection.
-  const available = all.filter((plan) => plan !== cur);
+  // A limit prompt may intentionally offer the current plan as a renewal option.
+  const available = all.filter((plan) => includeCurrent || plan !== cur);
   if (!only || only.length === 0) return available;
   const requested = new Set(only.map((value) => mapPlanId(String(value))).filter((value): value is PlanId => value != null));
   return available.filter((plan) => requested.has(plan));
@@ -189,8 +193,10 @@ export function PremiumUnlock({
   busy,
   error,
   only,
+  includeCurrentPlan = false,
 }: {
   only?: Array<PlanId | string> | undefined;
+  includeCurrentPlan?: boolean;
   reason: string;
   entitlements: Entitlements;
   onClose: () => void;
@@ -198,7 +204,7 @@ export function PremiumUnlock({
   busy?: PlanId | null | undefined;
   error?: string | null | undefined;
 }) {
-  const options = upgradeOptions(entitlements.plan, only);
+  const options = upgradeOptions(entitlements.plan, only, includeCurrentPlan);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 px-4 pb-4 pt-10 sm:items-center">
       <div className="max-h-full w-full max-w-[360px] animate-scale-in overflow-y-auto rounded-3xl border border-line bg-white p-4">
@@ -267,7 +273,7 @@ export function PremiumUnlock({
 
         {error && <p className="mt-2 text-center text-[11px] font-semibold text-brand">{error}</p>}
         <p className="mt-2.5 text-center text-[10.5px] leading-snug text-ink-soft">
-          Secure checkout by Paystack. Each subscription lasts exactly 30 days from payment.
+          Secure checkout by Paystack. Each subscription lasts exactly 30 days from payment. Renewing the current plan starts a fresh 30-day period after successful payment.
         </p>
       </div>
     </div>
