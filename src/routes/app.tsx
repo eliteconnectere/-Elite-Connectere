@@ -5083,7 +5083,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                             onClick={() => { setSubscriptionReturnTo("settings"); setMenuView("subscription"); }}
                             className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-[13px] font-semibold text-white"
                           >
-                            <Lock className="size-3.5" /> Choose a paid plan to unlock
+                            <Lock className="size-3.5" /> {entitlements?.plan && entitlements.plan !== "free" ? "Purchase Background Worker add-on" : "Choose a paid plan to unlock"}
                           </button>
                         )}
                         <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-ink-soft">
@@ -5787,7 +5787,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                             onClick={() => { setSubscriptionReturnTo("settings"); setMenuView("subscription"); }}
                             className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-[13px] font-semibold text-white"
                           >
-                            <Lock className="size-3.5" /> Choose a paid plan to unlock
+                            <Lock className="size-3.5" /> {entitlements?.plan && entitlements.plan !== "free" ? "Purchase Background Worker add-on" : "Choose a paid plan to unlock"}
                           </button>
                         )}
                         <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] text-ink-soft">
