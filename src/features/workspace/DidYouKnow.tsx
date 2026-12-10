@@ -96,6 +96,8 @@ export function DidYouKnowHost({
   useEffect(() => {
     const tick = () => {
       try {
+        // Keep periodic tips out of the way during the first-time walkthrough.
+        if (localStorage.getItem("ec.guided-tour.off.v6") !== "1") return;
         const last = Number(localStorage.getItem(DYK_LAST_KEY) || "0");
         if (Date.now() - last < DYK_INTERVAL_MS) return;
         const dismissed = readDismissed();
