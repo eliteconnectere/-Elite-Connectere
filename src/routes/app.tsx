@@ -791,7 +791,12 @@ function Workspace() {
   const [appealsOpen, setAppealsOpen] = useState(false);
   const [appealsReturnToMenuView, setAppealsReturnToMenuView] = useState<AppMenuView | null>(null);
   const [tipsOff, setTipsOff] = useState(false);
-  useEffect(() => { setTipsOff(tourDismissed()); }, []);
+  useEffect(() => {
+    setTipsOff(tourDismissed());
+    const onTourOff = () => setTipsOff(true);
+    window.addEventListener("ec:tour-off", onTourOff);
+    return () => window.removeEventListener("ec:tour-off", onTourOff);
+  }, []);
   const uidRef = useRef<string | null>(null);
   uidRef.current = uid;
   const [authChecked, setAuthChecked] = useState(false);
