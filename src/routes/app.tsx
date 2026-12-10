@@ -592,16 +592,17 @@ function Workspace() {
       .forEach((k) => localStorage.removeItem(k));
     localStorage.setItem(FRESH, "1");
   }, []);
-  // Elite Assist "show me" → switch to the right mode before the guide points at it.
+  // Forced tour steps may request a sending mode; only switch when that step requires it.
   useEffect(() => {
     const on = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
       const tip = ELITE_TIPS.find((t) => t.id === id);
-      if (tip) setMode(tip.when);
+      if (tip?.modes?.includes("elite") && mode !== "elite") setMode("elite");
+      else if (tip?.modes?.includes("group") && mode !== "group") setMode("group");
     };
     window.addEventListener("ec:show-tip", on);
     return () => window.removeEventListener("ec:show-tip", on);
-  }, []);
+  }, [mode]);
   const [phase, setPhase] = useState<"idle" | "out" | "in">("idle");
   const [raw, setRaw] = useState("");
   const [recipients, setRecipients] = useState<Recipient[]>([]);
