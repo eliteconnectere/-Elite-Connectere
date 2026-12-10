@@ -214,7 +214,7 @@ export function applyAppearance(settings: AppSettings, allowed: boolean) {
 export const AI_SETTING_KEYS = [
   ...Object.keys(DEFAULT_SETTINGS).filter((key) => key !== "profileImage" && key !== "notifications"),
   ...NOTIFICATION_KINDS.map(([key]) => "notifications." + key),
-  "twoWay", "sendingPathMode", "walkthrough", "campaign.delay",
+  "twoWay", "sendingPathMode", "walkthrough", "campaign.delay", "backgroundWorker.enabled",
   "rex.displayName", "rex.personality", "rex.autonomousMode",
   "rex.allowCampaignExecution", "rex.preSendReview", "rex.warnOnRisk",
 ] as const;
