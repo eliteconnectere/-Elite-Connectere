@@ -159,13 +159,19 @@ export function EliteTips({ mode, active }: { mode: "standard" | "elite" | "grou
   const next = () => {
     if (forced) { setForced(null); return; }
     if (current.open) window.dispatchEvent(new CustomEvent("ec:tour-open", { detail: current.open }));
-    if (index >= available.length - 1) { localStorage.setItem(OFF_KEY, "1"); setOff(true); return; }
+    if (index >= available.length - 1) {
+      localStorage.setItem(OFF_KEY, "1");
+      setOff(true);
+      window.dispatchEvent(new Event("ec:tour-off"));
+      return;
+    }
     setIndex(i => i + 1);
   };
   const skip = () => {
     localStorage.setItem(OFF_KEY, "1");
     setForced(null);
     setOff(true);
+    window.dispatchEvent(new Event("ec:tour-off"));
   };
   const top = rect
     ? (rect.bottom + 176 < window.innerHeight ? rect.bottom + 12 : Math.max(12, rect.top - 194))
