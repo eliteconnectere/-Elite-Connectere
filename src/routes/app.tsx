@@ -1112,6 +1112,11 @@ function Workspace() {
       setRexSearchResources({ features: [], destinations: [] });
       return;
     }
+    if (!rexEligible) {
+      rexSearchResourcesRequestedRef.current = false;
+      setRexSearchResources({ features: [], destinations: [] });
+      return;
+    }
     if (!settingsSearch.trim() || rexSearchResourcesRequestedRef.current) return;
     const requestUid = uid;
     rexSearchResourcesRequestedRef.current = true;
@@ -1126,7 +1131,7 @@ function Workspace() {
           setRexSearchResources({ features: [], destinations: [] });
         }
       });
-  }, [signedIn, settingsSearch, uid]);
+  }, [signedIn, settingsSearch, uid, rexEligible]);
 
   const settingsSearchItems: Array<[string, string, typeof menuView, string]> = [
     ["Duplicate-send protection", "Permanent duplicate protection and Gmail rotation", "campaignProtection", "duplicate duplicate protection permanent protection gmail rotation plan 3"],
@@ -1158,6 +1163,14 @@ function Workspace() {
       aliases: ["personal destination", "saved destination"],
     })),
   ];
+  const rexOnlyDestination = (place: string) =>
+    place === "rex-studio" ||
+    place === "rex-memory" ||
+    place === "rex-monitor" ||
+    place === "campaign-monitor" ||
+    place.startsWith("rex-feature-") ||
+    place.startsWith("rex-destination-");
+
   const applicationSearchResults = searchApplicationCatalog(settingsSearch, 24, [
     ...settingsSearchItems.map(([label, description, , keywords]) => ({
       place: "settings-search-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
@@ -1168,7 +1181,7 @@ function Workspace() {
       aliases: keywords.split(/\s+/),
     })),
     ...applicationSearchExtras,
-  ]);
+  ]).filter(result => rexEligible || !rexOnlyDestination(result.place));
   const [planner, setPlanner] = useState<PlannerItem[]>([]);
   const [smartFillHistory, setSmartFillHistory] = useState<SmartFillSet[]>([]);
 
@@ -4082,6 +4095,13 @@ function removeCategory(kind: "duplicate" | "risky") {
   }
 
   function handleRexNavigation(p: AssistPlace) {
+            if (!rexEligible && rexOnlyDestination(p)) {
+              setAssistOpen(false);
+              setRexStudioOpen(false);
+              setRexReturnAvailable(false);
+              askUpgrade("Rex AI and Rex Studio are available during the 15-day Bloodline promotion and with Elite Connectere ProMaxx or Company access.", false, ["promaxx"]);
+              return;
+            }
             setRexReturnAvailable(true);
             scrollRexDestination();
             const activeRexId = (() => { try { return window.localStorage.getItem(`rex-last-conversation:${uidRef.current ?? ""}`); } catch { return null; } })();
