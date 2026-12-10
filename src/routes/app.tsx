@@ -888,6 +888,27 @@ function Workspace() {
     setPremiumIncludeCurrent(includeCurrentPlan);
     setPremiumReason(reason);
   }, [companyAdminAccess]);
+  const askAllowanceUpgrade = useCallback(() => {
+    const planOrder: PlanId[] = ["starter", "standard", "premium", "promaxx"];
+    const currentAllowance = entitlements?.allowance ?? 0;
+    const allowanceByPlan: Record<PlanId, number> = {
+      starter: 15_000,
+      standard: 45_000,
+      premium: 100_000,
+      promaxx: 180_000,
+    };
+    // Starter remains a visible purchase/renewal choice when sending allowance
+    // is exhausted; other choices must provide more allowance than the current plan.
+    const relevantPlans = planOrder.filter((id) =>
+      id === "starter" || id === entitlements?.plan || allowanceByPlan[id] > currentAllowance,
+    );
+    askUpgrade(
+      "Your plan's sending allowance is used up. Choose Starter to purchase or renew a plan, or select a plan with more sending capacity. Your pending recipients are saved.",
+      false,
+      relevantPlans,
+      true,
+    );
+  }, [askUpgrade, entitlements?.allowance, entitlements?.plan]);
   useEffect(() => {
     if (sessionStorage.getItem("ec_worker_added") === "1") {
       sessionStorage.removeItem("ec_worker_added");
@@ -2831,20 +2852,7 @@ function removeCategory(kind: "duplicate" | "risky") {
         const message = "Sending allowance used up for this plan — campaign stopped. Check your plan or upgrade to continue.";
         stop(message);
         toast.error(message);
-        const planOrder: PlanId[] = ["starter", "standard", "premium", "promaxx"];
-        const currentAllowance = entitlements?.allowance ?? 0;
-        const relevantPlans = planOrder.filter((id) =>
-          id === "starter" || id === entitlements?.plan ||
-          (id !== "starter" && ({
-            starter: 15_000, standard: 45_000, premium: 100_000, promaxx: 180_000,
-          } satisfies Record<PlanId, number>)[id] > currentAllowance),
-        );
-        askUpgrade(
-          "Your plan's sending allowance is used up. Choose Starter to renew your allowance or select a plan with more sending capacity. Your saved recipients remain available.",
-          false,
-          relevantPlans,
-          true,
-        );
+        askAllowanceUpgrade();
         void refreshEntitlements();
         return;
       }
@@ -3010,6 +3018,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                 ? "All connected Gmail profiles have reached their current sending limit. Remaining recipients are saved."
                 : "Multi-Recipient campaign paused because Gmail capacity is unavailable. Remaining recipients are saved.";
           toast.warning(pauseMessage);
+          if (reason === "account_allowance_exhausted") askAllowanceUpgrade();
           log(`Multi-Recipient campaign paused: ${reason}. ${(result as any).pending} recipients remain pending and were not counted as delivered.`, "campaignPaused");
           return;
         }
