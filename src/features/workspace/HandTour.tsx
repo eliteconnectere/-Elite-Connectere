@@ -1,51 +1,56 @@
-import { resetDidYouKnow } from "@/features/workspace/DidYouKnow";
-import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
-const DISMISS_KEY = "ec.tips.dismissed.v5";
-const OFF_KEY = "ec.tips.off.v5";
-
-type Tip = {
+type TourStep = {
   id: string;
   target: string;
-  when: "standard" | "elite" | "group" | "both";
   title: string;
   body: string;
-  link?: { href: string; label: string };
+  modes?: Array<"standard" | "elite" | "group" | "both">;
+  open?: string;
 };
 
-/** Ordered walkthrough. Every target must match a real data-tour on the page. */
-export const ELITE_TIPS: Tip[] = [
-  { id: "open-engine", target: "engine", when: "both", title: "Open the campaign workspace", body: "Elite Engine sends through your connected, authorised Gmail profiles. Standard Mode opens prepared messages in your mail app for you to review and send. The complete step-by-step campaign guide is available in Learn More.", link: { href: "/learn-more#how-to-use", label: "Read the complete campaign guide" } },
-  { id: "group-mode", target: "engine", when: "group", title: "CC/BCC Group Sending", body: "Send one shared message to a group through one connected Gmail profile per message. BCC is private by default; each recipient still counts toward Gmail and your plan allowance. Group progress is shared with Elite Engine." },
-  { id: "group-pace", target: "pace", when: "group", title: "Group message pacing", body: "The delay is between Gmail API group messages, not between people inside one BCC/CC group. A 3-second setting means the next group message waits at least 3 seconds." },
-  { id: "group-start", target: "execute", when: "group", title: "Start a group campaign", body: "Execute Campaign sends the same subject and body to up to 500 recipients per Gmail API message. Larger lists are split into sequential groups and continue using the shared campaign ledger." },
-  { id: "group-status", target: "progress", when: "group", title: "Track and resume", body: "Progress counts recipients, not API messages. Pause or resume without restarting recipients already confirmed sent. Any uncertain Gmail outcome is held for review instead of being resent automatically." },
-  { id: "connect", target: "connect", when: "elite", title: "Connect Gmail & approve Google", body: "Tap Connect with Google, choose the exact Gmail, review Google's consent screen, and approve the Gmail sending permission shown. Google may show a checkbox or an Allow button. If you decline, the connection may fail or the profile may not be able to send. Return here and confirm the profile status.", link: { href: "/learn-more#gmail-profiles", label: "Full Gmail connection guide" } },
-  { id: "identify", target: "profiles", when: "elite", title: "Your connected Gmail accounts", body: "Each row is one address. ACTIVE is sending, STANDBY is next, EXHAUSTED hit today's limit." },
-  { id: "active-profile", target: "active-profile", when: "elite", title: "Active sending profile", body: "The ACTIVE profile is used for sends. Long-press a row for profile actions when available." },
-  { id: "prepare", target: "recipients", when: "both", title: "Add recipients first", body: "Paste emails into the recipients box (or use Smart Fill) before Validate." },
-  { id: "smartfill", target: "smartfill", when: "both", title: "Smart Fill", body: "Smart Fill helps build a recipient list quickly. You can still paste or import manually." },
-  { id: "templates", target: "templates", when: "both", title: "Write your message", body: "Set subject and body before you validate or change delay. Use {name} and {company} for personal lines." },
-  { id: "results", target: "validate", when: "both", title: "Validate after list + message", body: "Tap Validate & Clean List after recipients and message are ready. Risky addresses can move to the vault." },
-  { id: "settings-pace", target: "pace", when: "elite", title: "Choose sending pace", body: "Pick the delay between emails. About 3–5 seconds is recommended.", link: { href: "/learn-more#pacing-delay", label: "Why pacing matters" } },
-  { id: "campaign-protection", target: "campaign-protection", when: "elite", title: "Campaign protection", body: "Permanent Send Protection and related rules help avoid duplicate sends." },
-  { id: "start", target: "execute", when: "elite", title: "Start the campaign", body: "Tap Execute Campaign. Confirm consent if asked. Sending starts from the ACTIVE Gmail." },
-  { id: "status", target: "progress", when: "elite", title: "Follow progress", body: "Progress shows SENDING, PAUSED or IDLE. Pause or Reset from the same area when allowed." },
-  { id: "menu-hub", target: "menu", when: "both", title: "Workspace menu", body: "The menu opens Settings, tools, billing shortcuts, and account actions." },
-  { id: "settings-hub", target: "settings-entry", when: "both", title: "Settings", body: "Settings holds notifications, sounds, protection, customization, and account tools. Opening Settings does not start this tip by itself." },
-  { id: "radar-hub", target: "radar", when: "elite", title: "Elite Radar Hub", body: "Radar is campaign health: progress, quarantine vault, and snippets." },
-  { id: "private-chat", target: "chat", when: "elite", title: "Private Chat", body: "Private Chat is for people on your workspace (eligible plans)." },
-  { id: "custom-studio", target: "studio", when: "elite", title: "Workspace Appearance & Ambient Effects", body: "Workspace Appearance and Ambient Effects change appearance only — not how Elite Engine sends." },
-  { id: "notifications-bell", target: "bell", when: "both", title: "Notification center", body: "The bell is your in-app alert inbox. Preferences live under Settings → Notification and Sound Management." },
+const DISMISS_KEY = "ec.guided-tour.dismissed.v6";
+const OFF_KEY = "ec.guided-tour.off.v6";
+
+/** Ordered walkthrough through the actual workspace and Settings controls. */
+export const ELITE_TIPS: TourStep[] = [
+  { id: "workspace-intro", target: "workspace-intro", title: "Welcome to your workspace", body: "This is your campaign workspace. You prepare recipients and messages here, choose how to send, validate your list, and follow campaign progress. Nothing is sent just by opening this screen." },
+  { id: "standard-mode", target: "standard-mode", title: "Standard Mode", body: "Standard Mode prepares messages for you to review and send from your mail app. It does not run automated Gmail delivery.", modes: ["standard", "both"] },
+  { id: "elite-mode", target: "engine", title: "Elite Engine", body: "Elite Engine sends through the Gmail profiles you connect and authorise. You control the campaign, and the workspace tracks delivery progress.", modes: ["elite", "group", "both"] },
+  { id: "group-mode", target: "group-mode", title: "CC/BCC Group Mode", body: "Group Mode sends one shared message to a group through an authorised Gmail profile. BCC keeps recipient addresses private.", modes: ["group", "both"] },
+  { id: "recipients", target: "recipients", title: "1. Add your recipients", body: "Paste email addresses or import a recipient list here. You can edit the list before validating it." },
+  { id: "smart-fill", target: "smartfill", title: "2. Smart Fill", body: "Smart Fill helps organise and complete recipient information. You can also continue with a manually prepared list." },
+  { id: "message", target: "templates", title: "3. Prepare your message", body: "Write your subject and message body here. Check the content carefully before sending. Personalisation fields work only when the matching recipient information is available." },
+  { id: "validate", target: "validate", title: "4. Validate your list", body: "Validate & Clean List checks the recipient list before a campaign. Review invalid, duplicate or risky addresses before continuing." },
+  { id: "pace", target: "pace", title: "5. Set your sending pace", body: "Choose the delay between messages. The available pace and sending rules depend on your selected mode and account limits.", modes: ["elite", "group", "both"] },
+  { id: "profiles", target: "profiles", title: "6. Connected Gmail profiles", body: "These are the Gmail accounts authorised for Elite Engine. Check which profile is active, on standby, or exhausted.", modes: ["elite", "group", "both"] },
+  { id: "connect", target: "connect", title: "Connect a Gmail account", body: "Use Connect with Google, choose the correct account, and approve the permissions requested by Google. Return here and check that the profile appears.", modes: ["elite", "group", "both"] },
+  { id: "execute", target: "execute", title: "7. Start a campaign", body: "Execute Campaign begins the campaign after the required checks and confirmations. Review the recipient count and message before confirming.", modes: ["elite", "group", "both"] },
+  { id: "progress", target: "progress", title: "8. Monitor campaign progress", body: "Follow sent, pending and campaign status here. Pause or resume when the controls allow it; do not restart a campaign just because progress is taking time.", modes: ["elite", "group", "both"] },
+  { id: "menu", target: "menu", title: "Workspace menu", body: "The menu contains your Settings, tools, subscription and account options. Continue and the tour will open it for you.", open: "root" },
+  { id: "settings-entry", target: "settings-entry", title: "Open Settings", body: "Settings contains the controls that customise and manage your workspace. Continue to explore them one by one.", open: "settings" },
+  { id: "settings-protection", target: "settings-protection", title: "Duplicate-Send Protection", body: "Review the protection rules that help prevent the same recipient from receiving duplicate campaign messages." },
+  { id: "settings-worker", target: "settings-worker", title: "Background Worker", body: "The optional Background Worker can continue eligible campaigns outside the open app when your account has the required add-on and the worker is enabled." },
+  { id: "settings-lists", target: "settings-lists", title: "Saved Recipient Lists", body: "Find the recipient sets you have saved and load one when preparing another campaign." },
+  { id: "settings-notifications", target: "settings-notifications", title: "Notifications & Sounds", body: "Choose which events can notify you and configure available sounds, vibration and phone alerts." },
+  { id: "settings-ambient", target: "settings-ambient", title: "Ambient Effects", body: "Customise supported visual effects. Availability depends on your plan." },
+  { id: "settings-rex", target: "settings-rex", title: "Rex Studio", body: "Where available, Rex Studio contains Rex automation preferences and device-local conversation memory." },
+  { id: "settings-chat", target: "settings-chat", title: "Chat Settings", body: "Manage Private Chat preferences when Private Chat is included in your plan." },
+  { id: "settings-hotspot", target: "settings-hotspot", title: "Hotspot", body: "Manage subscription sharing and invitations from Hotspot. Review who has access before approving invitations." },
+  { id: "settings-guided-tour", target: "settings-guided-tour", title: "Guided Tour", body: "You can turn the walkthrough off or restart it whenever you need a refresher." },
+  { id: "settings-range", target: "settings-range", title: "Campaign Range Size", body: "Set the default recipient range for new campaigns and adjust the range for the current campaign." },
+  { id: "settings-support", target: "settings-support", title: "Support & Appeals", body: "Use this area to contact support, ask a question or submit an appeal." },
+  { id: "settings-controls", target: "settings-controls", title: "Feature Controls", body: "Open the available workspace feature controls, such as Smart Fill, tracker and planner options." },
+  { id: "settings-appearance", target: "settings-appearance", title: "Appearance Studio", body: "Customise the supported appearance options for your workspace. Some options require an eligible plan." },
+  { id: "settings-subscription", target: "settings-subscription", title: "Subscription", body: "Review your current plan, renewal status, upgrades and available add-ons." },
+  { id: "settings-export", target: "settings-export", title: "Export Campaign Data", body: "Download the campaign log data available to your account." },
+  { id: "settings-history", target: "settings-history", title: "Clear Activity History", body: "Clear the recorded activity feed. This is separate from campaign records and does not delete your campaigns." },
+  { id: "settings-erase", target: "settings-erase", title: "Erase Data", body: "This starts the account data-erasure process. Read the warning carefully and only continue if you intend to remove your data." },
+  { id: "settings-account", target: "settings-account", title: "Account Management", body: "Manage account details, password security and account removal options here." },
 ];
 
 function readDismissed(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(DISMISS_KEY) ?? "[]");
-  } catch {
-    return [];
-  }
+  try { return JSON.parse(localStorage.getItem(DISMISS_KEY) ?? "[]"); } catch { return []; }
 }
 
 export function tourDismissed() {
@@ -54,8 +59,12 @@ export function tourDismissed() {
 
 export function setTourEnabled(on: boolean) {
   if (typeof window === "undefined") return;
-  if (on) localStorage.removeItem(OFF_KEY);
-  else localStorage.setItem(OFF_KEY, "1");
+  if (on) {
+    localStorage.removeItem(OFF_KEY);
+    localStorage.removeItem(DISMISS_KEY);
+  } else {
+    localStorage.setItem(OFF_KEY, "1");
+  }
   window.dispatchEvent(new Event("ec:tips-reset"));
 }
 
@@ -63,156 +72,122 @@ export function resetTour() {
   if (typeof window === "undefined") return;
   localStorage.removeItem(DISMISS_KEY);
   localStorage.removeItem(OFF_KEY);
-  try { resetDidYouKnow(); } catch {}
   window.dispatchEvent(new Event("ec:tips-reset"));
-}
-
-function visible(el: HTMLElement) {
-  const r = el.getBoundingClientRect();
-  return r.width > 0 && r.bottom > 60 && r.top < window.innerHeight - 60 ? r : null;
 }
 
 export function showTip(id: string) {
   window.dispatchEvent(new CustomEvent("ec:show-tip", { detail: id }));
 }
 
-export const PANEL_TIPS: Record<string, string> = {
-  radar: "radar-hub",
-  chat: "private-chat",
-  studio: "custom-studio",
-};
+export const PANEL_TIPS: Record<string, string> = {};
+export function showPanelTip(_panel: string) {}
 
-/** Opening Settings must never force a tip. */
-export function showPanelTip(panel: string) {
-  if (panel === "settings") return;
-  const id = PANEL_TIPS[panel];
-  if (id) showTip(id);
+function getRect(target: string): DOMRect | null {
+  if (typeof document === "undefined") return null;
+  const el = document.querySelector<HTMLElement>(`[data-tour="${target}"]`);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 ? r : null;
 }
 
 export function EliteTips({ mode, active }: { mode: "standard" | "elite" | "group" | "both"; active: boolean }) {
-  const [dismissed, setDismissed] = useState<string[]>(() =>
-    typeof window !== "undefined" ? readDismissed() : [],
-  );
-  const [off, setOff] = useState(() => (typeof window !== "undefined" ? tourDismissed() : false));
+  const [off, setOff] = useState(() => typeof window !== "undefined" ? tourDismissed() : false);
   const [forced, setForced] = useState<string | null>(null);
-  const [cur, setCur] = useState<{ tip: Tip; rect: DOMRect | null; n: number } | null>(null);
+  const [index, setIndex] = useState(0);
+  const [rect, setRect] = useState<DOMRect | null>(null);
+
+  const available = useMemo(() => ELITE_TIPS.filter(step =>
+    (!step.modes || step.modes.includes(mode) || step.modes.includes("both")) &&
+    (typeof document === "undefined" || step.id.startsWith("settings-") || step.id === "menu" || step.id === "settings-entry" || !!getRect(step.target))
+  ), [mode]);
+
+  const current = forced ? ELITE_TIPS.find(s => s.id === forced) ?? null : available[index] ?? null;
 
   useEffect(() => {
-    setDismissed(readDismissed());
-    setOff(tourDismissed());
-    const on = (e: Event) => {
+    const sync = () => {
+      setOff(tourDismissed());
+      setForced(null);
+      setIndex(0);
+    };
+    const onForced = (e: Event) => {
       setForced((e as CustomEvent<string>).detail);
       setOff(false);
     };
-    window.addEventListener("ec:show-tip", on);
-    const onReset = () => {
-      setDismissed(readDismissed());
-      setOff(tourDismissed());
-      setForced(null);
-    };
-    window.addEventListener("ec:tips-reset", onReset);
+    window.addEventListener("ec:tips-reset", sync);
+    window.addEventListener("ec:show-tip", onForced);
     return () => {
-      window.removeEventListener("ec:show-tip", on);
-      window.removeEventListener("ec:tips-reset", onReset);
+      window.removeEventListener("ec:tips-reset", sync);
+      window.removeEventListener("ec:show-tip", onForced);
     };
   }, []);
 
   useEffect(() => {
-    const onConnected = () => {
-      if (tourDismissed()) return;
-      const done = readDismissed();
-      if (done.length < ELITE_TIPS.length) {
-        resetTour();
-        setDismissed([]);
-        setOff(false);
+    if (!active || off || !current) { setRect(null); return; }
+    let attempts = 0;
+    let timer = 0;
+    const locate = () => {
+      const el = document.querySelector<HTMLElement>(`[data-tour="${current.target}"]`);
+      const next = getRect(current.target);
+      if (!next) { setRect(null); return false; }
+      setRect(next);
+      if (el && (next.top < 70 || next.bottom > window.innerHeight - 80)) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
       }
+      return true;
     };
-    window.addEventListener("ec:gmail-connected", onConnected);
-    return () => window.removeEventListener("ec:gmail-connected", onConnected);
-  }, []);
-
-  useEffect(() => {
-    if (!active || (off && !forced)) {
-      setCur(null);
-      return;
+    if (!locate()) {
+      timer = window.setInterval(() => {
+        attempts += 1;
+        if (locate() || attempts >= 20) {
+          window.clearInterval(timer);
+          if (attempts >= 20 && !forced) setIndex(i => Math.min(i + 1, available.length - 1));
+        }
+      }, 250);
     }
-    let scrolled = "";
-    const check = () => {
-      const forcedTip = forced ? ELITE_TIPS.find((t) => t.id === forced) : undefined;
-      const pending = forcedTip
-        ? [forcedTip]
-        : ELITE_TIPS.filter((t) => (mode === "both" || t.when === "both" || t.when === mode) && !dismissed.includes(t.id));
-      for (const tip of pending) {
-        const el = document.querySelector<HTMLElement>(`[data-tour="${tip.target}"]`);
-        if (!el) {
-          if (forcedTip) return setCur({ tip, rect: null, n: ELITE_TIPS.indexOf(tip) + 1 });
-          continue;
-        }
-        const rect = visible(el);
-        if (!rect && scrolled !== tip.id) {
-          scrolled = tip.id;
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-        if (rect) return setCur({ tip, rect, n: ELITE_TIPS.indexOf(tip) + 1 });
-        return;
-      }
-      setCur(null);
-    };
-    check();
-    const id = window.setInterval(check, 600);
-    window.addEventListener("scroll", check, true);
-    window.addEventListener("resize", check);
+    const update = () => locate();
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
     return () => {
-      window.clearInterval(id);
-      window.removeEventListener("scroll", check, true);
-      window.removeEventListener("resize", check);
+      if (timer) window.clearInterval(timer);
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
     };
-  }, [active, off, mode, dismissed, forced]);
+  }, [active, off, current?.id, forced, available.length]);
 
-  if (!cur) return null;
-  const { tip, rect, n } = cur;
-  const vh = window.innerHeight;
-  const below = rect ? rect.bottom < vh * 0.55 : true;
-  const top = !rect ? vh * 0.35 : below ? Math.min(rect.bottom + 10, vh - 200) : Math.max(rect.top - 190, 10);
+  if (!active || off || !current) return null;
 
-  const dismiss = () => {
-    if (forced) return setForced(null);
-    const next = [...dismissed, tip.id];
-    localStorage.setItem(DISMISS_KEY, JSON.stringify(next));
-    setDismissed(next);
+  const next = () => {
+    if (forced) { setForced(null); return; }
+    if (current.open) window.dispatchEvent(new CustomEvent("ec:tour-open", { detail: current.open }));
+    if (index >= available.length - 1) { localStorage.setItem(OFF_KEY, "1"); setOff(true); return; }
+    setIndex(i => i + 1);
   };
-  const hideAll = () => {
+  const skip = () => {
     localStorage.setItem(OFF_KEY, "1");
     setForced(null);
     setOff(true);
   };
+  const top = rect
+    ? (rect.bottom + 176 < window.innerHeight ? rect.bottom + 12 : Math.max(12, rect.top - 194))
+    : Math.max(16, Math.min(window.innerHeight * 0.35, window.innerHeight - 230));
 
   return (
     <>
-      {rect && (
-        <>
-          <div aria-hidden className="pointer-events-none fixed z-[65] rounded-xl ring-2 ring-brand transition-all" style={{ left: rect.left - 4, top: rect.top - 4, width: rect.width + 8, height: rect.height + 8 }} />
-          <div aria-hidden className="pointer-events-none fixed z-[66] animate-bounce text-3xl" style={{ left: rect.left + rect.width / 2 - 14, top: below ? rect.bottom - 6 : rect.top - 34 }}>
-            {below ? "👆" : "👇"}
-          </div>
-        </>
-      )}
-      <div role="dialog" aria-label={tip.title} className="fixed left-1/2 z-[66] w-[min(330px,92vw)] -translate-x-1/2 animate-fade-in rounded-2xl border border-line bg-card p-3 shadow-lg" style={{ top: below && rect ? top + 26 : top }}>
-        <div className="flex items-start justify-between gap-2">
-          <p className="text-[13.5px] font-bold text-ink">{tip.title}</p>
-          <button type="button" onClick={dismiss} aria-label="Close tip" className="text-ink-soft"><X className="size-4" /></button>
+      {rect && <>
+        <div aria-hidden className="pointer-events-none fixed z-[65] rounded-xl ring-2 ring-brand ring-offset-2 transition-all" style={{ left: Math.max(4, rect.left - 4), top: Math.max(4, rect.top - 4), width: Math.min(rect.width + 8, window.innerWidth - Math.max(4, rect.left - 4)), height: rect.height + 8 }} />
+        <div aria-hidden className="pointer-events-none fixed z-[66] animate-bounce text-3xl" style={{ left: Math.min(window.innerWidth - 42, Math.max(8, rect.left + rect.width / 2 - 14)), top: rect.bottom + 2 < window.innerHeight ? rect.bottom - 4 : Math.max(4, rect.top - 34) }}>👆</div>
+      </>}
+      <div role="dialog" aria-modal="false" aria-label={current.title} className="fixed left-1/2 z-[75] w-[min(350px,calc(100vw-24px))] -translate-x-1/2 rounded-2xl border border-line bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,0.24)]" style={{ top }}>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-brand">Elite Connectere · Guided Tour</span>
+          <span className="text-[10px] font-semibold text-ink-soft">{index + 1} / {available.length}</span>
         </div>
-        <p className="mt-1 text-[12.5px] leading-snug text-ink-soft">{tip.body}</p>
-        {!rect && (
-          <p className="mt-1 text-[11.5px] font-semibold text-brand">This control is not on screen yet — finish earlier steps or open the matching panel, then continue.</p>
-        )}
-        {tip.link && (
-          <a href={tip.link.href} target="_blank" rel="noreferrer" className="mt-1.5 inline-block text-[12px] font-semibold text-brand underline">{tip.link.label}</a>
-        )}
-        <div className="mt-2 flex items-center gap-2">
-          <span className="text-[10.5px] font-semibold text-ink-soft">Step {n}/{ELITE_TIPS.length}</span>
-          <button type="button" onClick={hideAll} className="ml-auto text-[11.5px] font-semibold text-ink-soft underline">Turn tips off</button>
-          <button type="button" onClick={dismiss} className="rounded-full bg-brand px-3 py-1 text-[12px] font-semibold text-primary-foreground">{forced ? "Done" : "Next"}</button>
+        <h2 className="mt-2 text-[15px] font-bold text-ink">{current.title}</h2>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">{current.body}</p>
+        {!rect && <p className="mt-2 text-[11px] text-ink-soft">Preparing this part of the workspace…</p>}
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <button type="button" onClick={skip} className="rounded-full border border-line px-4 py-2 text-[12px] font-semibold text-ink">Skip Tour</button>
+          <button type="button" onClick={next} className="rounded-full bg-brand px-5 py-2 text-[12px] font-bold text-white">{index >= available.length - 1 ? "Finish" : "Next"}</button>
         </div>
       </div>
     </>
