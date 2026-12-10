@@ -1955,7 +1955,10 @@ function Workspace() {
     }
     const limit = entitlements?.profileLimit ?? 10;
     if (profiles.length >= limit) {
-      askUpgrade(`You've connected ${limit} of ${limit} Gmail profiles on your plan. Upgrade to add more.`);
+      const profileCaps: Record<PlanId, number> = { starter: 10, standard: 20, premium: 35, promaxx: 50 };
+      const eligiblePlans = (["starter", "standard", "premium", "promaxx"] as PlanId[])
+        .filter((id) => profileCaps[id] > limit);
+      askUpgrade(`You've connected ${limit} of ${limit} Gmail profiles available right now. Choose a plan with a higher Gmail connection limit.`, false, eligiblePlans);
       return;
     }
     setGmailBusy(true);
@@ -1963,18 +1966,26 @@ function Workspace() {
     try {
       const result = await connectGmailAccount();
       if (result.locked) {
-        askUpgrade(
-          result.reason === "trial_expired"
-            ? "Your 5-day Elite Engine free trial has ended. Subscribe to keep using Elite Engine."
-            : result.reason === "profile_limit"
-              ? `You've connected ${result.limit} of ${result.limit} Gmail profiles on your plan. Upgrade to add more.`
+        if (result.reason === "profile_limit") {
+          const profileCaps: Record<PlanId, number> = { starter: 10, standard: 20, premium: 35, promaxx: 50 };
+          const eligiblePlans = (["starter", "standard", "premium", "promaxx"] as PlanId[])
+            .filter((id) => profileCaps[id] > result.limit);
+          askUpgrade(`You've connected ${result.limit} of ${result.limit} Gmail profiles available right now. Choose a plan with a higher Gmail connection limit.`, false, eligiblePlans);
+        } else {
+          askUpgrade(
+            result.reason === "trial_expired"
+              ? "Your 5-day Elite Engine free trial has ended. Subscribe to keep using Elite Engine."
               : "The free trial allows 5 Gmail profiles per day, and today's are used. Disconnecting doesn't free one up. Subscribe to connect more.",
-        );
+          );
+        }
         return;
       }
       if (result.ok || result.profiles.length > 0) applyProfiles(result.profiles);
       if (result.reason === "limit_reached") {
-        askUpgrade("Your plan's Gmail profile limit is reached. Upgrade to add more.");
+        const profileCaps: Record<PlanId, number> = { starter: 10, standard: 20, premium: 35, promaxx: 50 };
+        const eligiblePlans = (["starter", "standard", "premium", "promaxx"] as PlanId[])
+          .filter((id) => profileCaps[id] > limit);
+        askUpgrade("Your plan's Gmail profile limit is reached. Choose a plan with a higher Gmail connection limit.", false, eligiblePlans);
       } else if (result.reason === "no_send_scope") {
         setConnectNote("Google didn't allow sending. Connect again and tick the “Send email” permission.");
       } else if (result.reason === "no_identity") {
