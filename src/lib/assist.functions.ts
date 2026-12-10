@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { NAVIGATION_DESTINATIONS, buildNavigationCatalogForAi } from "@/features/assist/navigation.registry";
 import { AI_SETTING_KEYS, AI_CUSTOMIZATION_SETTING_KEYS, buildAISettingsCatalog } from "@/features/settings/settings";
+import { buildRexCapabilityCatalog } from "@/features/assist/capability.registry";
 
 export type AssistMsg = {
   role: "user" | "assistant";
@@ -621,6 +622,8 @@ async function tryGemini(
 ${SYSTEM_BRIEF}
 
 ${buildNavigationCatalogForAi()}
+
+${buildRexCapabilityCatalog()}
 
 Use the registered navigation catalog supplied by the application to understand and open existing workspace destinations. Apply your own reasoning to choose the destination that best fits the user's actual request.
 
