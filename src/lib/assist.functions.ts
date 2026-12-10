@@ -439,8 +439,10 @@ export const askEliteAssist = createServerFn({
     // Do not fetch Private Chat message bodies here: those remain behind the
     // application's participant-authorised chat handlers.
     const syncResults = await Promise.all([
-      db.from("campaigns")
-        .select("id,name,status,total_recipients,sent_count,failed_count,next_run_at,started_at,completed_at,updated_at")
+      // The live campaign source is the same canonical ledger used by the
+      // browser and Railway worker. Do not read the retired campaigns table.
+      db.from("workspace_campaigns")
+        .select("id,status,recipient_count,sent_count,scheduled_at,started_at,completed_at,updated_at,last_mode,last_error")
         .eq("user_id", context.userId)
         .order("updated_at", { ascending: false })
         .limit(12),
@@ -452,6 +454,15 @@ export const askEliteAssist = createServerFn({
         .select("id,user_a,user_b,created_at")
         .or("user_a.eq." + context.userId + ",user_b.eq." + context.userId)
         .limit(50),
+      db.from("workspace_worker_settings")
+        .select("enabled,live_status,live_message,last_seen_at,active_campaign_id,updated_at")
+        .eq("user_id", context.userId)
+        .maybeSingle(),
+      db.from("workspace_worker_events")
+        .select("id,campaign_id,event_type,message,created_at,metadata")
+        .eq("user_id", context.userId)
+        .order("created_at", { ascending: false })
+        .limit(12),
     ]);
     const durableWorkspaceSync = {
       recentCampaigns: syncResults[0].error ? [] : (syncResults[0].data ?? []),
@@ -464,10 +475,14 @@ export const askEliteAssist = createServerFn({
         connectedUserId: row.user_a === context.userId ? row.user_b : row.user_a,
         createdAt: row.created_at,
       })),
+      backgroundWorker: syncResults[3].error ? null : syncResults[3].data,
+      backgroundWorkerEvents: syncResults[4].error ? [] : (syncResults[4].data ?? []),
       unavailableSources: [
-        ...(syncResults[0].error ? ["campaign history"] : []),
+        ...(syncResults[0].error ? ["canonical campaign history"] : []),
         ...(syncResults[1].error ? ["Private Chat profile"] : []),
         ...(syncResults[2].error ? ["Private Chat connections"] : []),
+        ...(syncResults[3].error ? ["Background Worker status"] : []),
+        ...(syncResults[4].error ? ["Background Worker events"] : []),
       ],
     };
 
