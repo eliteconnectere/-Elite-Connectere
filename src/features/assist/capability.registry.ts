@@ -44,13 +44,13 @@ export const REX_CAPABILITIES: readonly RexCapability[] = [
   {
     id: "background-worker",
     label: "Background Worker",
-    description: "Explain and inspect the registered Background Worker settings and live workspace status; navigate to its control centre and change only its registered settings.",
-    readTools: ["read_active_workspace"],
+    description: "Open the Background Worker control centre and turn the existing worker on or off through the same server-verified control used by the native interface.",
+    readTools: ["navigate_to"],
     actionTools: ["navigate_to", "update_workspace_setting"],
     clientHandlers: ["REX_SETTING_UPDATE_NOW"],
     access: "owner-plus-entitlement",
     approval: "none",
-    notes: "Execution is still gated by the server-verified plan entitlement and Worker toggle. Rex must not claim it started, stopped or changed state without a successful handler result. The worker continues the same canonical campaign and recipient ledger; never create a parallel campaign or ledger.",
+    notes: "Use setting_key=backgroundWorker.enabled and value=true/false. The app handler calls setBackgroundWorkerEnabled, which enforces the actual paid-plan entitlement. Rex must report success only after that handler succeeds. The worker continues the same canonical campaign and recipient ledger; never create a parallel campaign or ledger.",
   },
   {
     id: "recipients-smart-fill",
