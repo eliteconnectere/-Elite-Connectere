@@ -131,10 +131,11 @@ const recipientUpdates = (queries: Query[]) => queries.filter((q) => q.table ===
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe("Paid-plan Background Worker enforcement", () => {
-  it("grants the Background Worker to every paid plan and Company tier", () => {
-    expect(backgroundWorkerAllowed({ plan: "free", company: false, companyAdmin: false })).toBe(false);
+  it("grants the Background Worker only when a paid plan has the optional add-on", () => {
+    expect(backgroundWorkerAllowed({ plan: "free", company: false, companyAdmin: false, workerAddon: true })).toBe(false);
     for (const plan of ["starter", "standard", "premium", "promaxx"] as const) {
-      expect(backgroundWorkerAllowed({ plan, company: false, companyAdmin: false })).toBe(true);
+      expect(backgroundWorkerAllowed({ plan, company: false, companyAdmin: false })).toBe(false);
+      expect(backgroundWorkerAllowed({ plan, company: false, companyAdmin: false, workerAddon: true })).toBe(true);
     }
     expect(backgroundWorkerAllowed({ plan: "company", company: true })).toBe(true);
     expect(backgroundWorkerAllowed({ plan: "company", company: false, companyAdmin: true })).toBe(true);
@@ -144,8 +145,8 @@ describe("Paid-plan Background Worker enforcement", () => {
     expect(backgroundWorkerAllowed({ plan: "free", company: false, companyAdmin: false })).toBe(false);
   });
 
-  it("rejects enabling without the server-side entitlement", () => {
-    expect(() => assertBackgroundWorkerAllowed({ backgroundWorker: false })).toThrow(/every paid plan/i);
+  it("rejects enabling without the server-side add-on entitlement", () => {
+    expect(() => assertBackgroundWorkerAllowed({ backgroundWorker: false })).toThrow(/optional add-on/i);
     expect(() => assertBackgroundWorkerAllowed({ backgroundWorker: true })).not.toThrow();
   });
 });

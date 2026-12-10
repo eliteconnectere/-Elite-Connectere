@@ -169,6 +169,7 @@ export function upgradeOptions(
   includeCurrent = false,
 ): PlanId[] {
   const all = Object.keys(PRICES) as PlanId[];
+  if (current === "company") return [];
   const cur = mapPlanId(current);
   // A limit prompt may intentionally offer the current plan as a renewal option.
   const available = all.filter((plan) => includeCurrent || plan !== cur);
