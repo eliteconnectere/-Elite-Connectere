@@ -312,15 +312,18 @@ function MenuToggle({
   label,
   on,
   onClick,
+  dataTour,
 }: {
   icon: typeof Settings;
   label: string;
   on: boolean;
   onClick: () => void;
+  dataTour?: string;
 }) {
   return (
     <button
       onClick={onClick}
+      {...(dataTour ? { "data-tour": dataTour } : {})}
       className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors active:bg-soft"
     >
       <FeatureAvatar label={label} size={40} />
@@ -4691,7 +4694,11 @@ function removeCategory(kind: "duplicate" | "risky") {
                           const turnOn = tipsOff;
                           setTourEnabled(turnOn);
                           setTipsOff(!turnOn);
-                          toast.info(turnOn ? "Guided Tour turned on" : "Guided Tour turned off");
+                          if (turnOn) {
+                            setPanel("none");
+                            setMenuView("root");
+                          }
+                          toast.info(turnOn ? "Guided Tour restarted from the beginning" : "Guided Tour turned off");
                         }}
                       />
                       <MenuRow
@@ -5413,7 +5420,11 @@ function removeCategory(kind: "duplicate" | "risky") {
                           const turnOn = tipsOff;
                           setTourEnabled(turnOn);
                           setTipsOff(!turnOn);
-                          toast.info(turnOn ? "Guided Tour turned on" : "Guided Tour turned off");
+                          if (turnOn) {
+                            setPanel("none");
+                            setMenuView("root");
+                          }
+                          toast.info(turnOn ? "Guided Tour restarted from the beginning" : "Guided Tour turned off");
                         }}
                       />
                       <MenuRow
