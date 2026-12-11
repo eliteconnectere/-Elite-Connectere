@@ -177,6 +177,27 @@ export function EliteTips({
     };
   }, []);
 
+  // If the user taps the highlighted control, treat that as completing the
+  // current instruction. Do not make them tap Next after doing the action.
+  useEffect(() => {
+    if (!active || off || pickerOpen || section === "hidden" || !current || forced) return;
+    const handleTargetClick = (event: MouseEvent) => {
+      if (!event.isTrusted) return;
+      const clicked = event.target instanceof Element
+        ? event.target.closest<HTMLElement>(`[data-tour="${current.target}"]`)
+        : null;
+      if (!clicked) return;
+      if (current.open) {
+        window.dispatchEvent(new CustomEvent("ec:tour-open", { detail: current.open }));
+      }
+      window.setTimeout(() => {
+        setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
+      }, 0);
+    };
+    document.addEventListener("click", handleTargetClick, true);
+    return () => document.removeEventListener("click", handleTargetClick, true);
+  }, [active, off, pickerOpen, section, current?.id, current?.target, current?.open, forced]);
+
   useEffect(() => {
     if (!active || off || section === "hidden" || !current) { setRect(null); setRectStepId(null); return; }
     setRect(null);
