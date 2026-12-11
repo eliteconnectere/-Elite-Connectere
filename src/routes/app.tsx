@@ -4846,7 +4846,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "scope" && (
                   <div className="animate-fade-in">
-                    <button
+                    <button data-tour="settings-subpage-back"
                       onClick={() => setMenuView("settings")}
                       className="flex w-full items-center gap-2 px-3.5 py-2.5"
                     >
@@ -4900,7 +4900,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "history" && (
                   <div className="animate-fade-in">
-                    <button
+                    <button data-tour="settings-subpage-back"
                       onClick={() => setMenuView("settings")}
                       className="flex w-full items-center gap-2 px-3.5 py-2.5"
                     >
@@ -4943,7 +4943,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "notifications" && (
                   <div className="animate-fade-in">
-                    <button
+                    <button data-tour="settings-subpage-back"
                       onClick={() => setMenuView("settings")}
                       className="flex w-full items-center gap-2 px-3.5 py-2.5"
                     >
@@ -5135,7 +5135,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "campaignProtection" && (
                   <div className="animate-fade-in">
-<button onClick={() => setMenuView("settings")} className="flex w-full items-center gap-2 px-3.5 py-2.5">
+<button data-tour="settings-subpage-back" onClick={() => setMenuView("settings")} className="flex w-full items-center gap-2 px-3.5 py-2.5">
   <ChevronLeft className="size-3.5 text-brand" />
                       <FeatureAvatar label="Settings / Duplicate-Send Protection" size={30} />
                       <span className="label-caps">Settings / Duplicate-Send Protection</span>
@@ -5160,7 +5160,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "backgroundWorker" && (
                   <div className="animate-fade-in">
-                    <button onClick={() => setMenuView("settings")} className="flex w-full items-center gap-2 px-3.5 py-2.5">
+                    <button data-tour="settings-subpage-back" onClick={() => setMenuView("settings")} className="flex w-full items-center gap-2 px-3.5 py-2.5">
                       <ChevronLeft className="size-3.5 text-brand" />
                       <FeatureAvatar label="Background Worker" size={30} />
                       <span className="label-caps">Settings / Background Worker</span>
@@ -5576,7 +5576,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "scope" && (
                   <div className="animate-fade-in">
-                    <button
+                    <button data-tour="settings-subpage-back"
                       onClick={() => setMenuView("settings")}
                       className="flex w-full items-center gap-2 px-3.5 py-2.5"
                     >
@@ -5628,7 +5628,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "history" && (
                   <div className="animate-fade-in">
-                    <button
+                    <button data-tour="settings-subpage-back"
                       onClick={() => setMenuView("settings")}
                       className="flex w-full items-center gap-2 px-3.5 py-2.5"
                     >
@@ -5671,7 +5671,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "notifications" && (
                   <div className="animate-fade-in">
-                    <button
+                    <button data-tour="settings-subpage-back"
                       onClick={() => setMenuView("settings")}
                       className="flex w-full items-center gap-2 px-3.5 py-2.5"
                     >
@@ -5862,7 +5862,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "campaignProtection" && (
                   <div className="animate-fade-in">
-<button onClick={() => setMenuView("settings")} className="flex w-full items-center gap-2 px-3.5 py-2.5">
+<button data-tour="settings-subpage-back" onClick={() => setMenuView("settings")} className="flex w-full items-center gap-2 px-3.5 py-2.5">
   <ChevronLeft className="size-3.5 text-brand" />
                       <FeatureAvatar label="Settings / Duplicate-Send Protection" size={30} />
                       <span className="label-caps">Settings / Duplicate-Send Protection</span>
@@ -5887,7 +5887,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "backgroundWorker" && (
                   <div className="animate-fade-in">
-                    <button onClick={() => setMenuView("settings")} className="flex w-full items-center gap-2 px-3.5 py-2.5">
+                    <button data-tour="settings-subpage-back" onClick={() => setMenuView("settings")} className="flex w-full items-center gap-2 px-3.5 py-2.5">
                       <ChevronLeft className="size-3.5 text-brand" />
                       <FeatureAvatar label="Background Worker" size={30} />
                       <span className="label-caps">Settings / Background Worker</span>
@@ -6070,7 +6070,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "tools" && (
                   <div className="animate-fade-in">
-                    <button
+                    <button data-tour="settings-subpage-back"
                       onClick={() => setMenuView("settings")}
                       className="flex w-full items-center gap-2 px-3.5 py-2.5"
                     >
@@ -6095,7 +6095,7 @@ function removeCategory(kind: "duplicate" | "risky") {
 
                 {menuView === "appearance" && (
                   <div className="animate-fade-in">
-                    <button
+                    <button data-tour="settings-subpage-back"
                       onClick={() => setMenuView("settings")}
                       className="flex w-full items-center gap-2 px-3.5 py-2.5"
                     >
@@ -6171,7 +6171,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                 {menuView === "subscription" && (
                   <div className="min-h-full animate-fade-in bg-white">
                     <button
-                      data-tour="settings-subscription-back"
+                      data-tour="settings-subpage-back"
                       onClick={() => setMenuView(subscriptionReturnTo)}
                       className="flex min-h-14 w-full items-center gap-3 border-b border-line px-4 py-3 text-left"
                     >
