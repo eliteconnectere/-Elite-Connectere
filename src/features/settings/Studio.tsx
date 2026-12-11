@@ -173,7 +173,7 @@ export function Studio({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-background animate-fade-in">
       <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-background/95 px-4 py-3 backdrop-blur">
-        <button onClick={onClose} className="flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-[12.5px] font-semibold text-ink">
+        <button data-tour="settings-subpage-back" onClick={onClose} className="flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-[12.5px] font-semibold text-ink">
           <ChevronLeft className="size-4 text-brand" /> Back to workspace
         </button>
         <span className="label-caps ml-auto">Workspace Appearance Studio</span>
