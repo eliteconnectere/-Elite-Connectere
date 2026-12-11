@@ -1132,6 +1132,12 @@ function Workspace() {
         setChatOpen(true);
         return;
       }
+      if (destination === "gmail") {
+        setPanel("none");
+        setMenuView("root");
+        setSelectorOpen(profiles.length > 0);
+        return;
+      }
       if (destination !== "root" && destination !== "settings") return;
       setPanel("menu");
       setMenuView(destination);
