@@ -313,21 +313,28 @@ function MenuToggle({
   on,
   onClick,
   dataTour,
+  sub,
 }: {
   icon: typeof Settings;
   label: string;
   on: boolean;
   onClick: () => void;
   dataTour?: string;
+  sub?: string;
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       {...(dataTour ? { "data-tour": dataTour } : {})}
+      aria-pressed={on}
       className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors active:bg-soft"
     >
       <FeatureAvatar label={label} size={40} />
-      <span className="flex-1 text-[13px] font-semibold text-ink">{label}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-semibold text-ink">{label}</span>
+        {sub && <span className="mt-0.5 block text-[11px] leading-snug text-ink-soft">{sub}</span>}
+      </span>
       <span
         className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide transition-colors ${
           on ? "bg-brand text-white" : "bg-soft text-ink-soft"
@@ -791,7 +798,7 @@ function Workspace() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [appealsOpen, setAppealsOpen] = useState(false);
   const [appealsReturnToMenuView, setAppealsReturnToMenuView] = useState<AppMenuView | null>(null);
-  const [tipsOff, setTipsOff] = useState(false);
+  const [tipsOff, setTipsOff] = useState(() => tourDismissed());
   useEffect(() => {
     setTipsOff(tourDismissed());
     const onTourOff = () => setTipsOff(true);
@@ -4725,15 +4732,18 @@ function removeCategory(kind: "duplicate" | "risky") {
                           setPanel("none");
                         }}
                       />
-                      <MenuRow
+                      <MenuToggle
                         icon={RouteIcon}
                         label="Guided Tour"
                         dataTour="settings-guided-tour"
-                        sub="Choose a category to explore step by step"
+                        sub="New users see the introduction once. Turn ON to replay; it switches OFF after 5 minutes without activity."
+                        on={!tipsOff}
                         onClick={() => {
-                          setTourEnabled(true);
-                          setTipsOff(false);
-                          window.dispatchEvent(new Event("ec:tour-picker-open"));
+                          const turnOn = tipsOff;
+                          setTourEnabled(turnOn);
+                          setTipsOff(!turnOn);
+                          if (turnOn) window.dispatchEvent(new Event("ec:tour-picker-open"));
+                          toast.info(turnOn ? "Choose a Guided Tour category" : "Guided Tour turned off");
                         }}
                       />
                       <MenuRow
