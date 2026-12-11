@@ -7173,13 +7173,14 @@ function removeCategory(kind: "duplicate" | "risky") {
                   <Database className="size-5" />
                 </span>
                 <div>
-                  <h3 className="text-[15px] font-bold text-ink">Quarantine Leads Vault</h3>
+                  <h3 data-tour="tools-quarantine-overview" className="text-[15px] font-bold text-ink">Quarantine Leads Vault</h3>
                   <p className="text-[11.5px] text-ink-soft">
                     {quarantineVault.length} unverified & excluded leads preserved safely
                   </p>
                 </div>
               </div>
               <button
+                data-tour="tools-quarantine-close"
                 type="button"
                 onClick={() => setVaultOpen(false)}
                 className="flex size-8 items-center justify-center rounded-full text-ink-soft hover:bg-neutral-100 hover:text-ink"
@@ -7189,12 +7190,13 @@ function removeCategory(kind: "duplicate" | "risky") {
             </div>
 
             <div className="flex flex-col gap-3 overflow-y-auto p-5">
-              <div className="rounded-2xl border border-brand/30 bg-brand-soft p-3 text-[12px] leading-relaxed text-ink">
+              <div data-tour="tools-quarantine-explanation" className="rounded-2xl border border-brand/30 bg-brand-soft p-3 text-[12px] leading-relaxed text-ink">
                 <strong>Why are these here?</strong> Elite Engine excludes these addresses to protect your Google account reputation from hard bounces. They are preserved here so your leads are never thrown away.
               </div>
 
               <div className="flex flex-wrap gap-2">
                 <button
+                  data-tour="tools-quarantine-copy"
                   type="button"
                   disabled={quarantineVault.length === 0}
                   onClick={() => {
@@ -7207,6 +7209,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                   <Copy className="size-3.5" /> Copy Emails
                 </button>
                 <button
+                  data-tour="tools-quarantine-export"
                   type="button"
                   disabled={quarantineVault.length === 0}
                   onClick={() => {
@@ -7229,6 +7232,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                   <Download className="size-3.5" /> Export CSV
                 </button>
                 <button
+                  data-tour="tools-quarantine-load"
                   type="button"
                   disabled={quarantineVault.length === 0}
                   onClick={() => {
@@ -7253,7 +7257,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                 </button>
               </div>
 
-              <div className="mt-2 rounded-2xl border border-line bg-soft/50 p-2 max-h-60 overflow-y-auto divide-y divide-line/60">
+              <div data-tour="tools-quarantine-list" className="mt-2 rounded-2xl border border-line bg-soft/50 p-2 max-h-60 overflow-y-auto divide-y divide-line/60">
                 {quarantineVault.length === 0 ? (
                   <p className="py-6 text-center text-[12.5px] text-ink-soft">
                     No leads in quarantine. Valid lists pass directly to Elite Engine.
