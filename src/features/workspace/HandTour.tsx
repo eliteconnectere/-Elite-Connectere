@@ -9,6 +9,9 @@ type TourStep = {
   open?: string;
   when?: "gmail-connected" | "gmail-not-connected";
   advanceOnClick?: boolean;
+  advanceOnChange?: boolean;
+  advanceOnContextMenu?: boolean;
+  skipIfMissing?: boolean;
 };
 type TourSection = "workspace" | "menu" | "settings" | "hidden";
 
@@ -42,15 +45,21 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "menu-quarantine", target: "menu-quarantine", title: "Recipient Quarantine", body: "Review excluded, risky or invalid leads here. Quarantined recipients are kept separate from the active sending list." },
   { id: "menu-activity", target: "menu-activity", title: "Activity History", body: "Review recorded workspace events. Clearing this activity feed is separate from deleting campaign records." },
   { id: "menu-planner", target: "menu-planner", title: "Planner & Notes", body: "Keep campaign notes and plans here so you can organise your outreach work." },
-  { id: "chat-search", target: "chat-search", title: "Find another member", body: "Search by a member's display name or username. Search results only include members eligible for Private Chat." },
+  { id: "chat-profile-name", target: "chat-profile-name", title: "Choose your chat display name", body: "Enter the name other members will see. Your email address is not shown. Finish typing, then move to the next field.", advanceOnClick: false, advanceOnChange: true, skipIfMissing: true },
+  { id: "chat-profile-username", target: "chat-profile-username", title: "Choose your unique username", body: "Enter a username other members can search for. Check the spelling before continuing.", advanceOnClick: false, advanceOnChange: true, skipIfMissing: true },
+  { id: "chat-profile-save", target: "chat-profile-save", title: "Save your chat profile", body: "Continue saves your display name and username so other eligible members can find you.", skipIfMissing: true },
+  { id: "chat-search", target: "chat-search", title: "Find another member", body: "Search by a member's display name or username. Type at least two characters; results only include members eligible for Private Chat.", advanceOnClick: false, advanceOnChange: true },
   { id: "chat-connect-member", target: "chat-connect-member", title: "Send a connection request", body: "Choose Connect to send a request. You can cancel outgoing requests, and you cannot message someone until a connection is accepted." },
   { id: "chat-accept-request", target: "chat-accept-request", title: "Review connection requests", body: "Accept a request to create a private connection, or decline it if you do not want to connect." },
   { id: "chat-open-conversation", target: "chat-open-conversation", title: "Open a conversation", body: "Choose a conversation to open its message history. Unread indicators show conversations with new messages." },
-  { id: "chat-message-input", target: "chat-message-input", title: "Write a private message", body: "Type your message here. Enter-to-send follows your Chat Settings; on phones, use the Send button." },
+  { id: "chat-message-input", target: "chat-message-input", title: "Write a private message", body: "Type your message here. Enter-to-send follows your Chat Settings; on phones, use the Send button. Finish typing and leave the field to continue.", advanceOnClick: false, advanceOnChange: true },
   { id: "chat-image-attach", target: "chat-image-attach", title: "Attach an image", body: "Choose an image to preview it before sending. You can add an optional caption; images must meet the app's file type and size limits." },
   { id: "chat-send-message", target: "chat-send-message", title: "Send or save your edit", body: "Tap this button to send a text or image. When editing one of your eligible text messages, this same button saves the edit." },
-  { id: "chat-message-bubble", target: "chat-message-bubble", title: "Open message options", body: "Long-press a message (or right-click on desktop) to open its actions. You can reply, copy text, edit your own eligible message, or delete a message." },
-  { id: "chat-message-actions", target: "chat-message-actions", title: "Manage a message", body: "The action sheet shows the actions available for that message. Reply quotes it in your composer; Edit is available for your own text messages within the edit window; Delete lets you remove it for yourself, and for everyone when permitted." },
+  { id: "chat-message-bubble", target: "chat-message-bubble", title: "Open message options", body: "Press and hold this message (or right-click on desktop) to open its actions. A normal tap does not open the menu.", advanceOnClick: false, advanceOnContextMenu: true },
+  { id: "chat-message-actions", target: "chat-message-actions", title: "Message action menu", body: "This menu contains actions for the selected message. Review the options below; you do not need to select one during the tour.", advanceOnClick: false },
+  { id: "chat-reply-action", target: "chat-reply-action", title: "Reply to a message", body: "Reply quotes the selected message in your composer so your response has context. Use Next to continue without opening the reply composer.", advanceOnClick: false },
+  { id: "chat-edit-action", target: "chat-edit-action", title: "Edit your own message", body: "Edit is available for your own eligible text messages within the edit window. Use Next to continue without changing a message.", advanceOnClick: false },
+  { id: "chat-delete-action", target: "chat-delete-action", title: "Delete a message", body: "Delete opens the available removal choices. Depending on permissions, you may remove it for yourself or for everyone. This is a real action, so use Next to continue without deleting anything.", advanceOnClick: false },
   { id: "settings-protection", target: "settings-protection", title: "Duplicate-Send Protection", body: "This setting protects recipients from receiving the same recipient, subject and message again, including when sending rotates between Gmail profiles. Open it to see how the protection works." },
   { id: "settings-protection-details", target: "settings-protection-details", title: "How duplicate protection works", body: "The unique send record is shared across the campaign and Gmail rotation. Revalidating does not reset completed sends; the campaign resumes with pending recipients." },
   { id: "settings-worker", target: "settings-worker", title: "Background Worker", body: "The optional worker continues an eligible campaign when you leave the app. Open this setting to check the worker connection, campaign status and enable switch." },
@@ -113,7 +122,7 @@ const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: st
   { id: "workspace", title: "Workspace", description: "Learn the main workspace, sending modes, recipients, messages and campaign controls.", ids: ["workspace-intro","standard-mode","elite-mode","group-mode","recipients","smart-fill","message","validate","pace","execute","progress"], page: "workspace" },
   { id: "gmail", title: "Gmail & Connections", description: "Learn how to connect Gmail, manage profiles and set daily sending targets.", ids: ["profiles","gmail-add","gmail-target","connect"], page: "gmail", mode: "elite" },
   { id: "settings", title: "Settings", description: "Learn what each setting does and how to use its actual controls, including Worker, Hotspot, Chat Settings, notifications, appearance and account options.", ids: ["settings-protection","settings-protection-details","settings-worker","settings-worker-explanation","settings-worker-control","settings-lists","settings-lists-content","settings-notifications","settings-notifications-phone","settings-notifications-options","settings-ambient","settings-ambient-controls","settings-ambient-animation","settings-ambient-colours","settings-ambient-speed","settings-ambient-intensity","settings-rex","settings-rex-automation","settings-rex-automation-switch","settings-rex-memory","settings-chat","settings-chat-profile","settings-chat-notifications","settings-chat-messages","settings-chat-history","settings-hotspot","settings-hotspot-invite","settings-hotspot-allocation","settings-hotspot-share","settings-hotspot-members","settings-range","settings-range-default","settings-range-current","settings-support","settings-support-type","settings-support-message","settings-support-submit","settings-controls","settings-controls-list","settings-controls-tool","settings-appearance","settings-appearance-presets","settings-appearance-colours","settings-appearance-layout","settings-subscription","settings-subscription-current","settings-subscription-back","settings-export","settings-history","settings-erase","settings-account","settings-account-details","settings-guided-tour"], page: "settings" },
-  { id: "chat", title: "Private Chat", description: "Learn to find members, connect, open conversations, send messages, attach images and manage messages.", ids: ["chat-search","chat-connect-member","chat-accept-request","chat-open-conversation","chat-message-input","chat-image-attach","chat-send-message","chat-message-bubble","chat-message-actions"], page: "private-chat" },
+  { id: "chat", title: "Private Chat", description: "Learn to find members, connect, open conversations, send messages, attach images and manage messages.", ids: ["chat-profile-name","chat-profile-username","chat-profile-save","chat-search","chat-connect-member","chat-accept-request","chat-open-conversation","chat-message-input","chat-image-attach","chat-send-message","chat-message-bubble","chat-message-actions","chat-reply-action","chat-edit-action","chat-delete-action"], page: "private-chat" },
 ];
 
 function readDismissed(): string[] {
@@ -250,10 +259,7 @@ export function EliteTips({
     autoAdvancePending.current = false;
     if (!active || off || activeSection === "hidden" || !current) return;
     const targetSelector = `[data-tour="${CSS.escape(current.target)}"]`;
-    const onTargetClick = (event: MouseEvent) => {
-      const clicked = event.target;
-      if (current.advanceOnClick === false) return;
-      if (!(clicked instanceof Element) || !clicked.closest(targetSelector)) return;
+    const advance = () => {
       if (autoAdvancePending.current) return;
       autoAdvancePending.current = true;
       window.setTimeout(() => {
@@ -270,11 +276,29 @@ export function EliteTips({
         autoAdvancePending.current = false;
       }, 0);
     };
-    const onTargetContextMenu = (event: MouseEvent) => onTargetClick(event);
+    const onTargetClick = (event: MouseEvent) => {
+      const clicked = event.target;
+      if (current.advanceOnClick === false) return;
+      if (!(clicked instanceof Element) || !clicked.closest(targetSelector)) return;
+      advance();
+    };
+    const onTargetChange = (event: Event) => {
+      const changed = event.target;
+      if (!current.advanceOnChange || !(changed instanceof Element) || !changed.closest(targetSelector)) return;
+      advance();
+    };
+    const onTargetContextMenu = (event: MouseEvent) => {
+      const clicked = event.target;
+      if (current.advanceOnContextMenu !== true && current.advanceOnClick === false) return;
+      if (!(clicked instanceof Element) || !clicked.closest(targetSelector)) return;
+      advance();
+    };
     document.addEventListener("click", onTargetClick, true);
+    document.addEventListener("change", onTargetChange, true);
     document.addEventListener("contextmenu", onTargetContextMenu, true);
     return () => {
       document.removeEventListener("click", onTargetClick, true);
+      document.removeEventListener("change", onTargetChange, true);
       document.removeEventListener("contextmenu", onTargetContextMenu, true);
     };
   }, [active, off, activeSection, current?.id, current?.target, index, available.length]);
@@ -300,9 +324,10 @@ export function EliteTips({
     if (!locate()) {
       timer = window.setInterval(() => {
         attempts += 1;
-        if (locate() || attempts >= 12) {
+        const maxAttempts = current.skipIfMissing ? 1 : 12;
+        if (locate() || attempts >= maxAttempts) {
           window.clearInterval(timer);
-          if (attempts >= 12 && !forced) {
+          if (attempts >= maxAttempts && !forced) {
             setProgress(previous => ({ ...previous, [activeSection]: previous[activeSection] + 1 }));
           }
         }
@@ -371,7 +396,7 @@ export function EliteTips({
         </div>
         <h2 className="mt-2 text-[15px] font-bold text-ink">{current.title}</h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">{current.body}</p>
-        <p className="mt-2 text-[11px] font-semibold text-brand">{current.advanceOnClick === false ? "Use Next to continue without activating this control." : "Tap the highlighted item to continue, or use Next."}</p>
+        <p className="mt-2 text-[11px] font-semibold text-brand">{current.advanceOnChange ? "Finish this field, then tap outside it to continue." : current.advanceOnClick === false ? (current.advanceOnContextMenu ? "Press and hold the highlighted message to continue, or use Next." : "Use Next to continue without activating this control.") : "Tap the highlighted item to continue, or use Next."}</p>
         {!rect && <p className="mt-2 text-[11px] text-ink-soft">Preparing this part of the workspace…</p>}
         <div className="mt-4 flex items-center justify-between gap-3">
           <button type="button" onClick={skip} className="rounded-full border border-line px-4 py-2 text-[12px] font-semibold text-ink">Skip Tour</button>
