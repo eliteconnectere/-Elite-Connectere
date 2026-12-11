@@ -274,7 +274,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
       )}
 
       {membership && !canManage && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-[12px] text-emerald-900">
+        <div data-tour="settings-hotspot-members" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-[12px] text-emerald-900">
           <p>Connected to shared Hotspot · Gmail limit: <strong>{membership.max_gmail_profiles ?? 1}</strong></p>
           <button type="button" disabled={busy} onClick={() => void disconnectHotspot()}
             className="mt-2 rounded-full border border-emerald-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-emerald-800 disabled:opacity-50">
@@ -312,6 +312,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
               Shared Hotspot Access · {seats.length} member(s)
             </p>
             <input
+              data-tour="settings-hotspot-invite"
               type="text"
               inputMode="email"
               autoComplete="email"
@@ -362,6 +363,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
             <label className="mt-2 flex items-center justify-between gap-2 text-[12px] text-ink">
               <span>Max Gmails they can connect</span>
               <input
+                data-tour="settings-hotspot-allocation"
                 type="number"
                 min={1}
                 max={Math.max(1, gmailPool?.remaining ?? 75)}
@@ -371,6 +373,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
               />
             </label>
             <button
+              data-tour="settings-hotspot-share"
               type="button"
               disabled={busy || sharingBlocked || !email.trim() || (gmailPool != null && gmailPool.remaining < 1)}
               onClick={() => void addPerson()}
@@ -380,7 +383,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
             </button>
           </div>
 
-          <ul className="space-y-2">
+          <ul data-tour="settings-hotspot-members" className="space-y-2">
             {seats.length === 0 && (
               <li className="rounded-xl border border-dashed border-line px-3 py-4 text-center text-[12px] text-ink-soft">
                 No one connected yet. You can invite members and manage each person's Gmail limit.
