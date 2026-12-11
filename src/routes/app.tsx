@@ -1135,7 +1135,7 @@ function Workspace() {
       if (destination === "gmail") {
         setPanel("none");
         setMenuView("root");
-        setSelectorOpen(profiles.length > 0);
+        setSelectorOpen(true);
         return;
       }
       if (destination !== "root" && destination !== "settings") return;
