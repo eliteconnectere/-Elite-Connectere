@@ -4546,6 +4546,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                 {menuView === "settings" && (
                   <div className="animate-fade-in">
                     <button
+                      data-tour="settings-heading"
                       onClick={() => setMenuView("root")}
                       className="flex w-full items-center gap-2 px-3.5 py-2.5"
                     >
@@ -7813,7 +7814,18 @@ Please explain this feature and help me with it. Keep this as a discussion first
           setAssistOpen(true);
         }}
       />
-      <EliteTips mode={mode} active={accepted && signedIn && !chatOpen && !radarOpen && !oneSecAsk} />
+      <EliteTips
+        mode={mode}
+        active={accepted && signedIn && !chatOpen && !radarOpen && !oneSecAsk}
+        section={
+          featureStudio || studioOpen || rexStudioOpen || assistOpen || vaultOpen || radarOpen || panel === "bell"
+            ? "hidden"
+            : panel === "menu"
+              ? menuView === "root" ? "menu" : menuView === "settings" ? "settings" : "hidden"
+              : panel === "none" ? "workspace" : "hidden"
+        }
+        gmailConnected={profiles.length > 0}
+      />
       
             {assistantCelebrate && (
         <div
