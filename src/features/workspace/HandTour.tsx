@@ -178,7 +178,7 @@ export function EliteTips({
         attempts += 1;
         if (locate() || attempts >= 20) {
           window.clearInterval(timer);
-          if (attempts >= 20 && !forced && section !== "hidden") {
+          if (attempts >= 20 && !forced) {
             setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
           }
         }
@@ -205,9 +205,7 @@ export function EliteTips({
       window.dispatchEvent(new Event("ec:tour-off"));
       return;
     }
-    if (section !== "hidden") {
-      setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
-    }
+    setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
   };
   const skip = () => {
     localStorage.setItem(OFF_KEY, "1");
