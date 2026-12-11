@@ -63,7 +63,7 @@ export const ELITE_TIPS: TourStep[] = [
 
 
 type TourCategoryId = "workspace" | "gmail" | "tools" | "settings" | "chat";
-const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: string; ids: string[]; page: "workspace" | "root" | "settings" | "private-chat"; mode?: "elite"}> = [
+const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: string; ids: string[]; page: "workspace" | "root" | "settings" | "private-chat" | "gmail"; mode?: "elite"}> = [
   { id: "workspace", title: "Workspace", description: "Learn the main workspace, sending modes, recipients, messages and campaign controls.", ids: ["workspace-intro","standard-mode","elite-mode","group-mode","recipients","smart-fill","message","validate","pace","execute","progress"], page: "workspace" },
   { id: "gmail", title: "Gmail & Connections", description: "Learn how to connect Gmail, manage profiles and set daily sending targets.", ids: ["profiles","gmail-add","gmail-target","connect"], page: "gmail", mode: "elite" },
   { id: "tools", title: "Workspace Tools", description: "Explore Recipient Quarantine, Activity History and Planner.", ids: ["menu-quarantine","menu-activity","menu-planner"], page: "root" },
