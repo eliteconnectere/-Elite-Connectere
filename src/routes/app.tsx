@@ -4862,6 +4862,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <label className="block text-[11.5px] font-semibold text-ink">
                         Default campaign range size
                         <input
+                          data-tour="settings-range-default"
                           type="number"
                           min={1}
                           value={defaultScope}
@@ -4872,6 +4873,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <label className="block text-[11.5px] font-semibold text-ink">
                         Current campaign range size
                         <input
+                          data-tour="settings-range-current"
                           type="number"
                           min={1}
                           value={scope}
@@ -4906,7 +4908,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <FeatureAvatar label="Saved recipient lists" size={30} />
                       <span className="label-caps">Saved recipient lists</span>
                     </button>
-                    <div className="border-t border-line">
+                    <div data-tour="settings-lists-content" className="border-t border-line">
                       {smartFillHistory.length === 0 ? (
                         <p className="px-3.5 py-4 text-center text-[12px] text-ink-soft">
                           No saved email sets yet. The last three lists you validate are kept here.
@@ -4949,7 +4951,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <FeatureAvatar label="Notifications & Sounds" size={30} />
                       <span className="label-caps">Notifications & Sounds</span>
                     </button>
-                    <div className="max-h-[420px] overflow-y-auto border-t border-line">
+                    <div data-tour="settings-notifications-options" className="max-h-[420px] overflow-y-auto border-t border-line">
                       <div className="border-b border-line bg-brand-soft px-3.5 py-3">
                         <div className="flex items-start gap-2.5">
                           <Bell className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
@@ -5138,7 +5140,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <span className="label-caps">Settings / Duplicate-Send Protection</span>
   </button>
                     <div className="border-t border-line p-4 sm:p-6">
-                      <div className="mx-auto max-w-2xl rounded-[2rem] border border-brand/30 bg-brand/5 p-5 shadow-[0_18px_50px_rgba(39,64,180,0.12)] sm:p-8">
+                      <div data-tour="settings-protection-details" className="mx-auto max-w-2xl rounded-[2rem] border border-brand/30 bg-brand/5 p-5 shadow-[0_18px_50px_rgba(39,64,180,0.12)] sm:p-8">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[18px] font-bold leading-tight text-ink sm:text-[22px]">Permanent duplicate protection</span>
                           <span className="rounded-full border border-brand/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">Active</span>
@@ -5172,11 +5174,12 @@ function removeCategory(kind: "duplicate" | "risky") {
                             !entitlements?.backgroundWorker ? "border border-brand/40 text-brand" : workerStatus?.enabled ? "bg-emerald-600 text-white" : "bg-soft text-ink-soft"
                           }`}>{!entitlements?.backgroundWorker ? "Add-on required" : workerStatus?.enabled ? "Active" : "Off"}</span>
                         </div>
-                        <p className="mt-2 text-[12px] leading-relaxed text-ink-soft">
+                        <p data-tour="settings-worker-explanation" className="mt-2 text-[12px] leading-relaxed text-ink-soft">
                           Send your campaigns and get on with your day. Once your campaign has been started with the Background Worker, you are free to leave Elite Connectere, close your browser, go offline, or even switch off your phone. Your campaign keeps sending while you focus on other things — no need to stay online or keep your device running. Come back whenever you like to see how many emails have been sent and what is still pending, or pause, continue, or stop the campaign. Your work keeps moving even when you step away.
                         </p>
                         {entitlements?.backgroundWorker ? (
                           <button
+                            data-tour="settings-worker-control"
                             type="button"
                             disabled={workerBusy}
                             onClick={() => void toggleBackgroundWorker(!workerStatus?.enabled)}
@@ -5187,6 +5190,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                           </button>
                         ) : (
                           <button
+                            data-tour="settings-worker-control"
                             type="button"
                             onClick={() => { setSubscriptionReturnTo("settings"); setMenuView("subscription"); }}
                             className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-[13px] font-semibold text-white"
@@ -6073,7 +6077,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <FeatureAvatar label="Feature Controls" size={30} />
                       <span className="label-caps">Feature Controls</span>
                     </button>
-                    <div className="divide-y divide-line border-t border-line">
+                    <div data-tour="settings-controls-list" className="divide-y divide-line border-t border-line">
                       {([
                         ["smartFill", "Smart Fill", "Saved email lists and memory"],
                         ["tracker", "Campaign Tracker", "Five-day campaign history"],
@@ -6181,7 +6185,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                         const remainingDays = end ? Math.max(0, Math.ceil((end.getTime() - Date.now()) / 86400000)) : null;
                         return (
                           <>
-                            <section className="rounded-2xl border border-line bg-soft/40 p-4">
+                            <section data-tour="settings-subscription-current" className="rounded-2xl border border-line bg-soft/40 p-4">
                               <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">Current plan</p>
                               <p className="mt-2 text-xl font-extrabold text-ink">{labels[plan] ?? plan}</p>
                               {plan !== "free" && plan !== "company" && (
@@ -6214,6 +6218,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                                 <p className="mt-1 text-xs leading-relaxed text-ink-soft">Change your plan whenever you need more capacity or selected the wrong plan. Add optional features separately without buying your current plan again.</p>
                                 {entitlements.promoActive && <div className="mt-3"><Countdown endsAt={entitlements.promoEndsAt} /></div>}
                                 <button
+                                  data-tour="settings-subscription-manage"
                                   onClick={() => setPremiumReason("Choose a different subscription plan or purchase an optional add-on.")}
                                   className="mt-3 w-full rounded-full bg-brand py-3 text-sm font-semibold text-white"
                                 >Manage Plans & Add-ons</button>
