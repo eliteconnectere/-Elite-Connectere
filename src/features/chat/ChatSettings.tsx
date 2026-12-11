@@ -89,7 +89,7 @@ export function ChatSettings({
             <p className="text-[13px] text-ink-soft">Private Chat is part of Premium & Elite Studio ProMaxx. Chat settings appear once your plan includes it.</p>
           ) : (
             <>
-              <Group title="Chat profile">
+              <Group title="Chat profile" dataTour="settings-chat-profile">
                 <label className="block space-y-1">
                   <span className="text-[12px] font-medium text-ink-soft">Display name</span>
                   <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className="w-full rounded-xl border border-line bg-background px-3 py-2.5 text-[14px] text-ink outline-none focus:border-brand" />
@@ -108,19 +108,19 @@ export function ChatSettings({
                 </button>
               </Group>
 
-              <Group title="Notifications">
+              <Group title="Notifications" dataTour="settings-chat-notifications">
                 <Row label="New private messages" checked={settings.notifications.chatMessage !== false} onChange={(v) => notif("chatMessage", v)} />
                 <Row label="Connection requests" checked={settings.notifications.chatRequest !== false} onChange={(v) => notif("chatRequest", v)} />
                 <Row label="Request accepted" checked={settings.notifications.chatAccepted !== false} onChange={(v) => notif("chatAccepted", v)} />
                 <Row label="Chat sounds" sub="Message and request tones" checked={settings.chatSounds !== false} onChange={(v) => onChange({ chatSounds: v })} />
               </Group>
 
-              <Group title="Messages">
+              <Group title="Messages" dataTour="settings-chat-messages">
                 <Row label="Enter to send" sub="On keyboards; Shift+Enter adds a new line" checked={settings.chatEnterToSend !== false} onChange={(v) => onChange({ chatEnterToSend: v })} />
                 <Row label="Tappable links" sub="Open links and domains in messages" checked={settings.chatLinkPreview !== false} onChange={(v) => onChange({ chatLinkPreview: v })} />
               </Group>
 
-              <Group title="Clear chat data">
+              <Group title="Clear chat data" dataTour="settings-chat-history">
                 <p className="text-[12px] leading-relaxed text-ink-soft">
                   Reset chat preferences on this device (sounds, enter-to-send, link preview, chat notification toggles).
                   Clear all Private Chat history hides messages from your account in the backend while keeping connections and the other participant's copy. Erase Data is the separate full account deletion process.
@@ -174,9 +174,9 @@ export function ChatSettings({
   );
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ title, children, dataTour }: { title: string; children: React.ReactNode; dataTour?: string }) {
   return (
-    <section className="space-y-3 rounded-2xl border border-line p-3.5">
+    <section {...(dataTour ? { "data-tour": dataTour } : {})} className="space-y-3 rounded-2xl border border-line p-3.5">
       <h3 className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">{title}</h3>
       {children}
     </section>
