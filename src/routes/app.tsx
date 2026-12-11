@@ -1475,9 +1475,11 @@ function Workspace() {
       return path.some((node) => node instanceof Element && (
         node.matches('[data-ec-menu-scroll="true"]') ||
         node.matches('[data-tour="menu"]') ||
+        node.matches('[data-ec-guided-tour="true"]') ||
         !!node.closest('[data-ec-menu-scroll="true"]') ||
-        !!node.closest('[data-tour="menu"]')
-      )) || !!target?.closest('[data-ec-menu-scroll="true"], [data-tour="menu"]');
+        !!node.closest('[data-tour="menu"]') ||
+        !!node.closest('[data-ec-guided-tour="true"]')
+      )) || !!target?.closest('[data-ec-menu-scroll="true"], [data-tour="menu"], [data-ec-guided-tour="true"]');
     };
     const closeFromOutside = (event: Event) => {
       if (isInsideMenuOrTrigger(event)) return;
