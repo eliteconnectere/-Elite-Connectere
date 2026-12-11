@@ -32,7 +32,8 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "validate", target: "validate", title: "4. Validate your list", body: "Validate & Clean List checks the recipient list before a campaign. Review invalid, duplicate or risky addresses before continuing." },
   { id: "pace", target: "pace", title: "5. Set your sending pace", body: "Choose the delay between messages. The available pace and sending rules depend on your selected mode and account limits.", modes: ["elite", "group", "both"] },
   { id: "profiles", target: "gmail-selector", title: "Open your Gmail profiles", body: "Tap the current Gmail account row or its chevron to expand the list of connected accounts. You can switch the active sending profile from this list.", modes: ["elite", "group", "both"], when: "gmail-connected" },
-  { id: "gmail-add", target: "gmail-add", title: "Add another Gmail account", body: "After expanding the Gmail list, use the + Connect Gmail profile button at the bottom to connect another account.", modes: ["elite", "group", "both"], when: "gmail-connected" },
+  { id: "gmail-add", target: "gmail-add", title: "Connect another Gmail account", body: "After expanding your Gmail profile list, use Connect Gmail profile to add another authorised sending account. Each account has its own daily sending target.", modes: ["elite", "group", "both"], when: "gmail-connected" },
+  { id: "gmail-target", target: "gmail-target", title: "Set your Gmail daily sending target", body: "Each connected Gmail profile has a daily target. Where your current plan allows custom targets, use the target control beside that profile to adjust its daily amount. The available maximum depends on your plan; if the control is locked, the app will show the eligible upgrade. Changing the target does not increase Gmail's own sending limits.", modes: ["elite", "group", "both"], when: "gmail-connected" },
   { id: "connect", target: "connect", title: "Connect your Gmail account", body: "Tap Connect Gmail profile, choose the correct Google account, and approve the permissions requested by Google. Return here and check that the profile appears.", modes: ["elite", "group", "both"], when: "gmail-not-connected" },
   { id: "execute", target: "execute", title: "7. Start a campaign", body: "Execute Campaign begins the campaign after the required checks and confirmations. Review the recipient count and message before confirming.", modes: ["elite", "group", "both"] },
   { id: "progress", target: "progress", title: "8. Monitor campaign progress", body: "Follow sent, pending and campaign status here. Pause or resume when the controls allow it; do not restart a campaign just because progress is taking time.", modes: ["elite", "group", "both"] },
@@ -61,18 +62,13 @@ export const ELITE_TIPS: TourStep[] = [
 ];
 
 
-type TourCategoryId = "workspace" | "gmail" | "tools" | "settings" | "worker" | "chat" | "hotspot" | "account" | "appearance" | "support";
-const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: string; ids: string[]; page: "workspace" | "root" | "settings"; mode?: "elite"}> = [
+type TourCategoryId = "workspace" | "gmail" | "tools" | "settings" | "chat";
+const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: string; ids: string[]; page: "workspace" | "root" | "settings" | "private-chat"; mode?: "elite"}> = [
   { id: "workspace", title: "Workspace", description: "Learn the main workspace, sending modes, recipients, messages and campaign controls.", ids: ["workspace-intro","standard-mode","elite-mode","group-mode","recipients","smart-fill","message","validate","pace","execute","progress"], page: "workspace" },
-  { id: "gmail", title: "Gmail & Connections", description: "Learn the real steps for opening your Gmail profile list and connecting an account.", ids: ["profiles","gmail-add","connect"], page: "workspace", mode: "elite" },
+  { id: "gmail", title: "Gmail & Connections", description: "Learn how to connect Gmail, manage profiles and set daily sending targets.", ids: ["profiles","gmail-add","gmail-target","connect"], page: "workspace", mode: "elite" },
   { id: "tools", title: "Workspace Tools", description: "Explore Recipient Quarantine, Activity History and Planner.", ids: ["menu-quarantine","menu-activity","menu-planner"], page: "root" },
-  { id: "settings", title: "Settings", description: "Understand the available settings and workspace preferences.", ids: ELITE_TIPS.filter(s => s.id.startsWith("settings-") && !["settings-entry","settings-intro"].includes(s.id)).map(s => s.id), page: "settings" },
-  { id: "worker", title: "Background Worker", description: "Learn how the optional background campaign worker is controlled.", ids: ["settings-worker"], page: "settings" },
-  { id: "chat", title: "Private Chat", description: "Explore Private Chat preferences and controls.", ids: ["settings-chat"], page: "settings" },
-  { id: "hotspot", title: "Hotspot", description: "Learn subscription sharing, invitations and access management.", ids: ["settings-hotspot"], page: "settings" },
-  { id: "account", title: "Account & Subscription", description: "Explore plans, account management, data export and account controls.", ids: ["settings-subscription","settings-export","settings-erase","settings-account"], page: "settings" },
-  { id: "appearance", title: "Appearance Studio", description: "Learn the appearance and visual customisation controls.", ids: ["settings-appearance","settings-ambient"], page: "settings" },
-  { id: "support", title: "Help & Support", description: "Find support, appeals and assistance options.", ids: ["settings-support"], page: "settings" },
+  { id: "settings", title: "Settings", description: "One guided tour of Settings and its options, including Background Worker, Chat Settings, Hotspot, appearance, subscription and account controls.", ids: ELITE_TIPS.filter(s => s.id.startsWith("settings-") && !["settings-entry","settings-intro"].includes(s.id)).map(s => s.id), page: "settings" },
+  { id: "chat", title: "Private Chat", description: "Open the actual Private Chat feature and learn its profile, connections, conversations and message controls.", ids: ["private-chat-home"], page: "private-chat" },
 ];
 
 function readDismissed(): string[] {
