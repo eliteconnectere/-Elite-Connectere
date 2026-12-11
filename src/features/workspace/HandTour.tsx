@@ -24,7 +24,7 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "validate", target: "validate", title: "4. Validate your list", body: "Validate & Clean List checks the recipient list before a campaign. Review invalid, duplicate or risky addresses before continuing." },
   { id: "pace", target: "pace", title: "5. Set your sending pace", body: "Choose the delay between messages. The available pace and sending rules depend on your selected mode and account limits.", modes: ["elite", "group", "both"] },
   { id: "profiles", target: "profiles", title: "6. Connected Gmail profiles", body: "These are the Gmail accounts authorised for Elite Engine. Check which profile is active, on standby, or exhausted.", modes: ["elite", "group", "both"] },
-  { id: "connect", target: "connect", title: "Connect a Gmail account", body: "Use Connect with Google, choose the correct account, and approve the permissions requested by Google. Return here and check that the profile appears.", modes: ["elite", "group", "both"] },
+  { id: "connect", target: "profiles", title: "Connect a Gmail account", body: "Use Connect with Google, choose the correct account, and approve the permissions requested by Google. Return here and check that the profile appears.", modes: ["elite", "group", "both"] },
   { id: "execute", target: "execute", title: "7. Start a campaign", body: "Execute Campaign begins the campaign after the required checks and confirmations. Review the recipient count and message before confirming.", modes: ["elite", "group", "both"] },
   { id: "progress", target: "progress", title: "8. Monitor campaign progress", body: "Follow sent, pending and campaign status here. Pause or resume when the controls allow it; do not restart a campaign just because progress is taking time.", modes: ["elite", "group", "both"] },
   { id: "menu", target: "menu", title: "Workspace menu", body: "The menu contains your Settings, tools, subscription and account options. Continue and the tour will open it for you.", open: "root" },
@@ -96,10 +96,13 @@ export function EliteTips({ mode, active }: { mode: "standard" | "elite" | "grou
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
 
-  const available = useMemo(() => ELITE_TIPS.filter(step =>
-    (!step.modes || step.modes.includes(mode) || step.modes.includes("both")) &&
-    (typeof document === "undefined" || step.id.startsWith("settings-") || step.id === "menu" || step.id === "settings-entry" || !!getRect(step.target))
-  ), [mode]);
+  // Build the ordered step list from configuration only. DOM targets are measured
+  // after React commits the page; querying them during render caused first-run steps
+  // to disappear before their elements had mounted.
+  const available = useMemo(
+    () => ELITE_TIPS.filter(step => !step.modes || step.modes.includes(mode) || step.modes.includes("both")),
+    [mode],
+  );
 
   const current = forced ? ELITE_TIPS.find(s => s.id === forced) ?? null : available[index] ?? null;
 
