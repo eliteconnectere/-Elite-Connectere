@@ -162,14 +162,17 @@ export function EliteTips({
       setRect(null);
       setRectStepId(null);
     };
-    const onPicker = () => { setPickerOpen(true); setForced(null); setRect(null); setOff(false); };\n    const onForced = (e: Event) => {
+    const onPicker = () => { setPickerOpen(true); setForced(null); setRect(null); setOff(false); };
+    const onForced = (e: Event) => {
       setForced((e as CustomEvent<string>).detail);
       setOff(false);
     };
-    window.addEventListener("ec:tour-picker-open", onPicker);\n    window.addEventListener("ec:tips-reset", sync);
+    window.addEventListener("ec:tour-picker-open", onPicker);
+    window.addEventListener("ec:tips-reset", sync);
     window.addEventListener("ec:show-tip", onForced);
     return () => {
-      window.removeEventListener("ec:tour-picker-open", onPicker);\n      window.removeEventListener("ec:tips-reset", sync);
+      window.removeEventListener("ec:tour-picker-open", onPicker);
+      window.removeEventListener("ec:tips-reset", sync);
       window.removeEventListener("ec:show-tip", onForced);
     };
   }, []);
@@ -212,7 +215,16 @@ export function EliteTips({
     };
   }, [active, off, section, current?.id, forced, available.length]);
 
-  if (!active || off) return null;\n  if (pickerOpen) return (\n    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/45 p-4">\n      <div role="dialog" aria-modal="true" aria-label="Choose a Guided Tour category" className="max-h-[82vh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-white p-4 shadow-2xl">\n        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-brand">Guided Tour</p><h2 className="mt-1 text-lg font-bold text-ink">What would you like to explore?</h2><p className="mt-1 text-xs text-ink-soft">Choose one category. Only explanations from that area will appear.</p></div><button type="button" aria-label="Close" onClick={() => setPickerOpen(false)} className="rounded-full border border-line px-3 py-1 text-sm">×</button></div>\n        <div className="mt-4 grid gap-2">{TOUR_CATEGORIES.map(category => <button key={category.id} type="button" onClick={() => { setSelectedCategory(category.id); setProgress(previous => ({...previous, workspace: 0, menu: 0, settings: 0})); setPickerOpen(false); window.dispatchEvent(new CustomEvent("ec:tour-open", {detail: category.page})); }} className="rounded-xl border border-line p-3 text-left transition hover:border-brand hover:bg-soft"><span className="block text-sm font-bold text-ink">{category.title}</span><span className="mt-0.5 block text-xs leading-relaxed text-ink-soft">{category.description}</span></button>)}</div>\n      </div>\n    </div>\n  );\n  if (section === "hidden" || !current || !rect || rectStepId !== current.id) return null;
+  if (!active || off) return null;
+  if (pickerOpen) return (
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/45 p-4">
+      <div role="dialog" aria-modal="true" aria-label="Choose a Guided Tour category" className="max-h-[82vh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-white p-4 shadow-2xl">
+        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-brand">Guided Tour</p><h2 className="mt-1 text-lg font-bold text-ink">What would you like to explore?</h2><p className="mt-1 text-xs text-ink-soft">Choose one category. Only explanations from that area will appear.</p></div><button type="button" aria-label="Close" onClick={() => setPickerOpen(false)} className="rounded-full border border-line px-3 py-1 text-sm">×</button></div>
+        <div className="mt-4 grid gap-2">{TOUR_CATEGORIES.map(category => <button key={category.id} type="button" onClick={() => { setSelectedCategory(category.id); setProgress(previous => ({...previous, workspace: 0, menu: 0, settings: 0})); setPickerOpen(false); window.dispatchEvent(new CustomEvent("ec:tour-open", {detail: category.page})); }} className="rounded-xl border border-line p-3 text-left transition hover:border-brand hover:bg-soft"><span className="block text-sm font-bold text-ink">{category.title}</span><span className="mt-0.5 block text-xs leading-relaxed text-ink-soft">{category.description}</span></button>)}</div>
+      </div>
+    </div>
+  );
+  if (section === "hidden" || !current || !rect || rectStepId !== current.id) return null;
 
   const next = () => {
     if (forced) { setForced(null); return; }
