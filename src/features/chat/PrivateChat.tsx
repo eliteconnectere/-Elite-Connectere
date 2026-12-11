@@ -1150,8 +1150,8 @@ function ActionSheet({
   const editable = canEdit(m, me);
   const mine = m.sender_id === me;
   const left = Math.max(0, Math.ceil((EDIT_WINDOW_MS - (Date.now() - new Date(m.created_at).getTime())) / 60000));
-  const Item = ({ icon, label, sub, onClick, danger }: { icon: React.ReactNode; label: string; sub?: string; onClick: () => void; danger?: boolean }) => (
-    <button type="button" onClick={onClick} className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted ${danger ? "text-destructive" : "text-ink"}`}>
+  const Item = ({ icon, label, sub, onClick, danger, dataTour }: { icon: React.ReactNode; label: string; sub?: string; onClick: () => void; danger?: boolean; dataTour?: string }) => (
+    <button type="button" {...(dataTour ? { "data-tour": dataTour } : {})} onClick={onClick} className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted ${danger ? "text-destructive" : "text-ink"}`}>
       {icon}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-medium">{label}</span>
@@ -1166,7 +1166,7 @@ function ActionSheet({
         {m.body && !m.deleted_at && <p className="line-clamp-2 border-b border-line px-4 pb-2 text-[12.5px] text-ink-soft">{m.body}</p>}
         {!confirm ? (
           <>
-            {!m.deleted_at && <Item icon={<Reply className="size-4" />} label="Reply" onClick={onReply} />}
+            {!m.deleted_at && <Item dataTour="chat-reply-action" icon={<Reply className="size-4" />} label="Reply" onClick={onReply} />}
             {m.body && !m.deleted_at && (
               <Item icon={<Copy className="size-4" />} label="Copy text" onClick={() => { void copyText(m.body!); onClose(); }} />
             )}
@@ -1175,7 +1175,7 @@ function ActionSheet({
             ))}
             {mine && m.kind === "text" && !m.deleted_at && (
               editable ? (
-                <Item icon={<Pencil className="size-4" />} label="Edit" sub={`Available for ${left} more min`} onClick={onEdit} />
+                <Item dataTour="chat-edit-action" icon={<Pencil className="size-4" />} label="Edit" sub={`Available for ${left} more min`} onClick={onEdit} />
               ) : (
                 <div className="flex items-center gap-3 px-4 py-3 text-ink-soft opacity-60">
                   <Pencil className="size-4" />
@@ -1183,7 +1183,7 @@ function ActionSheet({
                 </div>
               )
             )}
-            <Item icon={<Trash2 className="size-4" />} label="Delete" danger onClick={() => setConfirm(true)} />
+            <Item dataTour="chat-delete-action" icon={<Trash2 className="size-4" />} label="Delete" danger onClick={() => setConfirm(true)} />
           </>
         ) : (
           <>
@@ -1294,6 +1294,7 @@ function Bubble({
         </span>
       )}
       <div
+        data-tour="chat-message-bubble"
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={end}
