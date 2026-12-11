@@ -77,7 +77,7 @@ export function AccountDetailsPanel({ email, profileName, profileAvatarUrl, enti
   return (
     <div className="fixed inset-0 z-[60] flex min-h-[100dvh] w-full flex-col overflow-y-auto bg-white text-ink animate-fade-in">
       <header className="sticky top-0 z-10 flex min-h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-4">
-        <button type="button" onClick={page === "overview" ? onBack : () => setPage("overview")} aria-label="Go back" className="flex size-10 shrink-0 items-center justify-center rounded-full active:bg-soft">
+        <button data-tour="settings-subpage-back" type="button" onClick={page === "overview" ? onBack : () => setPage("overview")} aria-label="Go back" className="flex size-10 shrink-0 items-center justify-center rounded-full active:bg-soft">
           <ChevronLeft className="size-5 text-brand" />
         </button>
         <h1 className="text-base font-bold text-ink">{heading}</h1>
