@@ -261,7 +261,7 @@ export function EliteTips({
         <div aria-hidden className="pointer-events-none fixed z-[65] rounded-xl ring-2 ring-brand ring-offset-2 transition-all" style={{ left: Math.max(4, rect.left - 4), top: Math.max(4, rect.top - 4), width: Math.min(rect.width + 8, window.innerWidth - Math.max(4, rect.left - 4)), height: rect.height + 8 }} />
         <div aria-hidden className="pointer-events-none fixed z-[66] animate-bounce text-3xl" style={{ left: Math.min(window.innerWidth - 42, Math.max(8, rect.left + rect.width / 2 - 14)), top: rect.bottom + 2 < window.innerHeight ? rect.bottom - 4 : Math.max(4, rect.top - 34) }}>👆</div>
       </>}
-      <div role="dialog" aria-modal="false" aria-label={current.title} className="fixed left-1/2 z-[75] w-[min(350px,calc(100vw-24px))] -translate-x-1/2 rounded-2xl border border-line bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,0.24)]" style={{ top }}>
+      <div data-ec-guided-tour="true" role="dialog" aria-modal="false" aria-label={current.title} className="fixed left-1/2 z-[75] w-[min(350px,calc(100vw-24px))] -translate-x-1/2 rounded-2xl border border-line bg-white p-4 shadow-[0_18px_50px_rgba(15,23,42,0.24)]" style={{ top }}>
         <div className="flex items-center justify-between gap-3">
           <span className="text-[10px] font-bold uppercase tracking-wider text-brand">Elite Connectere · Guided Tour</span>
           <span className="text-[10px] font-semibold text-ink-soft">{index + 1} / {available.length}</span>
