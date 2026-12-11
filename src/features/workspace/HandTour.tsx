@@ -41,6 +41,15 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "menu-quarantine", target: "menu-quarantine", title: "Recipient Quarantine", body: "Review excluded, risky or invalid leads here. Quarantined recipients are kept separate from the active sending list." },
   { id: "menu-activity", target: "menu-activity", title: "Activity History", body: "Review recorded workspace events. Clearing this activity feed is separate from deleting campaign records." },
   { id: "menu-planner", target: "menu-planner", title: "Planner & Notes", body: "Keep campaign notes and plans here so you can organise your outreach work." },
+  { id: "chat-search", target: "chat-search", title: "Find another member", body: "Search by a member's display name or username. Search results only include members eligible for Private Chat." },
+  { id: "chat-connect-member", target: "chat-connect-member", title: "Send a connection request", body: "Choose Connect to send a request. You can cancel outgoing requests, and you cannot message someone until a connection is accepted." },
+  { id: "chat-accept-request", target: "chat-accept-request", title: "Review connection requests", body: "Accept a request to create a private connection, or decline it if you do not want to connect." },
+  { id: "chat-open-conversation", target: "chat-open-conversation", title: "Open a conversation", body: "Choose a conversation to open its message history. Unread indicators show conversations with new messages." },
+  { id: "chat-message-input", target: "chat-message-input", title: "Write a private message", body: "Type your message here. Enter-to-send follows your Chat Settings; on phones, use the Send button." },
+  { id: "chat-image-attach", target: "chat-image-attach", title: "Attach an image", body: "Choose an image to preview it before sending. You can add an optional caption; images must meet the app's file type and size limits." },
+  { id: "chat-send-message", target: "chat-send-message", title: "Send or save your edit", body: "Tap this button to send a text or image. When editing one of your eligible text messages, this same button saves the edit." },
+  { id: "chat-message-bubble", target: "chat-message-bubble", title: "Open message options", body: "Long-press a message (or right-click on desktop) to open its actions. You can reply, copy text, edit your own eligible message, or delete a message." },
+  { id: "chat-message-actions", target: "chat-message-actions", title: "Manage a message", body: "The action sheet shows the actions available for that message. Reply quotes it in your composer; Edit is available for your own text messages within the edit window; Delete lets you remove it for yourself, and for everyone when permitted." },
   { id: "settings-protection", target: "settings-protection", title: "Duplicate-Send Protection", body: "Review the protection rules that help prevent the same recipient from receiving duplicate campaign messages." },
   { id: "settings-worker", target: "settings-worker", title: "Background Worker", body: "The optional Background Worker can continue eligible campaigns outside the open app when your account has the required add-on and the worker is enabled." },
   { id: "settings-lists", target: "settings-lists", title: "Saved Recipient Lists", body: "Find the recipient sets you have saved and load one when preparing another campaign." },
@@ -62,13 +71,12 @@ export const ELITE_TIPS: TourStep[] = [
 ];
 
 
-type TourCategoryId = "workspace" | "gmail" | "tools" | "settings" | "chat";
+type TourCategoryId = "workspace" | "gmail" | "settings" | "chat";
 const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: string; ids: string[]; page: "workspace" | "root" | "settings" | "private-chat" | "gmail"; mode?: "elite"}> = [
   { id: "workspace", title: "Workspace", description: "Learn the main workspace, sending modes, recipients, messages and campaign controls.", ids: ["workspace-intro","standard-mode","elite-mode","group-mode","recipients","smart-fill","message","validate","pace","execute","progress"], page: "workspace" },
   { id: "gmail", title: "Gmail & Connections", description: "Learn how to connect Gmail, manage profiles and set daily sending targets.", ids: ["profiles","gmail-add","gmail-target","connect"], page: "gmail", mode: "elite" },
-  { id: "tools", title: "Workspace Tools", description: "Explore Recipient Quarantine, Activity History and Planner.", ids: ["menu-quarantine","menu-activity","menu-planner"], page: "root" },
   { id: "settings", title: "Settings", description: "One guided tour of Settings and its options, including Background Worker, Chat Settings, Hotspot, appearance, subscription and account controls.", ids: ELITE_TIPS.filter(s => s.id.startsWith("settings-") && !["settings-entry","settings-intro"].includes(s.id)).map(s => s.id), page: "settings" },
-  { id: "chat", title: "Private Chat", description: "Open the actual Private Chat feature and learn its profile, connections, conversations and message controls.", ids: ["private-chat-home"], page: "private-chat" },
+  { id: "chat", title: "Private Chat", description: "Learn to find members, connect, open conversations, send messages, attach images and manage messages.", ids: ["chat-search","chat-connect-member","chat-accept-request","chat-open-conversation","chat-message-input","chat-image-attach","chat-send-message","chat-message-bubble","chat-message-actions"], page: "private-chat" },
 ];
 
 function readDismissed(): string[] {
@@ -247,9 +255,9 @@ export function EliteTips({
     if (!locate()) {
       timer = window.setInterval(() => {
         attempts += 1;
-        if (locate() || attempts >= 20) {
+        if (locate() || attempts >= 12) {
           window.clearInterval(timer);
-          if (attempts >= 20 && !forced) {
+          if (attempts >= 12 && !forced) {
             setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
           }
         }
