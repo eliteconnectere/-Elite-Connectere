@@ -5444,10 +5444,9 @@ function removeCategory(kind: "duplicate" | "risky") {
                           setTourEnabled(turnOn);
                           setTipsOff(!turnOn);
                           if (turnOn) {
-                            setPanel("none");
-                            setMenuView("root");
+                            window.dispatchEvent(new Event("ec:tour-picker-open"));
                           }
-                          toast.info(turnOn ? "Guided Tour restarted from the beginning" : "Guided Tour turned off");
+                          toast.info(turnOn ? "Choose a Guided Tour category" : "Guided Tour turned off");
                         }}
                       />
                       <MenuRow
