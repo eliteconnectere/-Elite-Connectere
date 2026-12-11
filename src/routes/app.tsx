@@ -4472,24 +4472,28 @@ function removeCategory(kind: "duplicate" | "risky") {
                       <MenuToggle
                         icon={Shuffle}
                         label="2-Way rotation"
+                        dataTour="menu-rotation"
                         on={twoWay}
                         onClick={() => updateTwoWayRotation(!twoWay)}
                       />
                       <MenuRow
                         icon={Database}
                         label="Recipient Quarantine"
+                        dataTour="menu-quarantine"
                         sub={`${quarantineVault.length} excluded/risky leads saved`}
                         onClick={() => { setVaultOpen(true); setPanel("none"); }}
                       />
                       <MenuRow
                         icon={ScrollText}
                         label="Activity History"
+                        dataTour="menu-activity"
                         sub={`${notes.length} recorded events`}
                         onClick={() => { openFeatureStudio("activity"); setPanel("none"); }}
                       />
                       <MenuRow
                         icon={NotebookPen}
                         label="Planner & Notes"
+                        dataTour="menu-planner"
                         sub={`${planner.length} saved notes & plans`}
                         onClick={() => openFeatureStudio("planner")}
                       />
