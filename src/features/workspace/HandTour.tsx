@@ -170,12 +170,19 @@ export function showTip(id: string) {
 export const PANEL_TIPS: Record<string, string> = {};
 export function showPanelTip(_panel: string) {}
 
-function getRect(target: string): DOMRect | null {
+function getTourTarget(target: string): HTMLElement | null {
   if (typeof document === "undefined") return null;
-  const el = document.querySelector<HTMLElement>(`[data-tour="${target}"]`);
-  if (!el) return null;
-  const r = el.getBoundingClientRect();
-  return r.width > 0 && r.height > 0 ? r : null;
+  const elements = document.querySelectorAll<HTMLElement>(`[data-tour="${CSS.escape(target)}"]`);
+  for (const el of elements) {
+    const style = window.getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    if (style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0) return el;
+  }
+  return null;
+}
+
+function getRect(target: string): DOMRect | null {
+  return getTourTarget(target)?.getBoundingClientRect() ?? null;
 }
 
 export function EliteTips({
@@ -323,7 +330,7 @@ export function EliteTips({
     let attempts = 0;
     let timer = 0;
     const locate = () => {
-      const el = document.querySelector<HTMLElement>(`[data-tour="${current.target}"]`);
+      const el = getTourTarget(current.target);
       const next = getRect(current.target);
       if (!next) { setRect(null); return false; }
       setRect(next);
