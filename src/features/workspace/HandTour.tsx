@@ -57,7 +57,7 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "settings-worker-explanation", target: "settings-worker-explanation", title: "When the worker is running", body: "Once a campaign is handed to the worker, it can continue while your browser or phone is offline. You can return to check sent and remaining counts, pause, continue or stop the campaign." },
   { id: "settings-worker-control", target: "settings-worker-control", title: "Enable or purchase the worker", body: "If your add-on is active, this switch turns background sending on or off. If it is not included in your current plan, this button takes you to the add-on purchase options instead." },
   { id: "settings-lists", target: "settings-lists", title: "Saved Recipient Lists", body: "The app keeps your most recent validated recipient sets here. Open this section to see a saved list and load it back into the workspace." },
-  { id: "settings-lists-content", target: "settings-lists-content", title: "Load a saved list", body: "Choose a saved set to put those addresses back into the recipient editor. Loading a list replaces the current unsent recipient draft, so review it before validating." },
+  { id: "settings-lists-content", target: "settings-lists-content", title: "Load a saved list", body: "Choose a saved set to put those addresses back into the recipient editor. Loading a list replaces the current unsent recipient draft, so review it before validating. Use Next to continue without loading a list.", advanceOnClick: false },
   { id: "settings-notifications", target: "settings-notifications", title: "Notifications & Sounds", body: "Control which app events can notify you, and configure phone alerts and sounds. Open the section to review the available notification controls." },
   { id: "settings-notifications-phone", target: "settings-notifications-phone", title: "Enable phone alerts", body: "Use Enable to request notification permission. If iOS or your browser asks, allow notifications and also keep them enabled in your device settings." },
   { id: "settings-notifications-options", target: "settings-notifications-options", title: "Choose notification events", body: "These switches control which workspace events can alert you. Turning one off only silences that event; it does not stop the underlying campaign or feature." },
@@ -100,7 +100,7 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "settings-ambient-colours", target: "settings-ambient-colours", title: "Choose the colour palette", body: "Select a palette or choose a custom colour. Colour selection does not change the animation type." },
   { id: "settings-ambient-speed", target: "settings-ambient-speed", title: "Adjust animation speed", body: "Choose Slow, Medium or Fast to control how quickly the edge animation moves." },
   { id: "settings-ambient-intensity", target: "settings-ambient-intensity", title: "Adjust edge coverage", body: "Use the slider to set how subtle or strong the edge light appears." },
-  { id: "settings-controls-tool", target: "settings-controls-tool", title: "Inside a Feature Studio", body: "Each selected tool opens its own workspace for managing saved information or preferences. Use Back to return to Feature Controls." },
+  { id: "settings-controls-tool", target: "settings-controls-tool", title: "Inside a Feature Studio", body: "Each selected tool opens its own workspace for managing saved information or preferences. Use Back to return to Feature Controls; use Next to continue the tour without changing anything.", advanceOnClick: false },
   { id: "settings-guided-tour", target: "settings-guided-tour", title: "Control this Guided Tour", body: "This switch turns the tour ON or OFF. Turn it OFF to stop the walkthrough; turn it ON later to choose a category and replay it. The tour also turns itself off after five minutes without activity.", advanceOnClick: false },
   { id: "settings-history", target: "settings-history", title: "Clear Activity History", body: "This clears the recorded activity feed only. It does not delete campaign records, sent messages or saved recipient lists. You can use Next to continue without clearing anything.", advanceOnClick: false },
   { id: "settings-erase", target: "settings-erase", title: "Erase Data", body: "This is a consequential data-erasure action. Read its warning carefully; it is separate from clearing activity history and should only be used when you intend to erase account data. Use Next to continue without opening it.", advanceOnClick: false },
@@ -112,7 +112,7 @@ type TourCategoryId = "workspace" | "gmail" | "settings" | "chat";
 const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: string; ids: string[]; page: "workspace" | "root" | "settings" | "private-chat" | "gmail"; mode?: "elite"}> = [
   { id: "workspace", title: "Workspace", description: "Learn the main workspace, sending modes, recipients, messages and campaign controls.", ids: ["workspace-intro","standard-mode","elite-mode","group-mode","recipients","smart-fill","message","validate","pace","execute","progress"], page: "workspace" },
   { id: "gmail", title: "Gmail & Connections", description: "Learn how to connect Gmail, manage profiles and set daily sending targets.", ids: ["profiles","gmail-add","gmail-target","connect"], page: "gmail", mode: "elite" },
-  { id: "settings", title: "Settings", description: "Learn what each setting does and how to use its actual controls, including Worker, Hotspot, Chat Settings, notifications, appearance and account options.", ids: ELITE_TIPS.filter(step => step.id.startsWith("settings-")).map(step => step.id), page: "settings" },
+  { id: "settings", title: "Settings", description: "Learn what each setting does and how to use its actual controls, including Worker, Hotspot, Chat Settings, notifications, appearance and account options.", ids: ["settings-protection","settings-protection-details","settings-worker","settings-worker-explanation","settings-worker-control","settings-lists","settings-lists-content","settings-notifications","settings-notifications-phone","settings-notifications-options","settings-ambient","settings-ambient-controls","settings-ambient-animation","settings-ambient-colours","settings-ambient-speed","settings-ambient-intensity","settings-rex","settings-rex-automation","settings-rex-automation-switch","settings-rex-memory","settings-chat","settings-chat-profile","settings-chat-notifications","settings-chat-messages","settings-chat-history","settings-hotspot","settings-hotspot-invite","settings-hotspot-allocation","settings-hotspot-share","settings-hotspot-members","settings-range","settings-range-default","settings-range-current","settings-support","settings-support-type","settings-support-message","settings-support-submit","settings-controls","settings-controls-list","settings-controls-tool","settings-appearance","settings-appearance-presets","settings-appearance-colours","settings-appearance-layout","settings-subscription","settings-subscription-current","settings-subscription-back","settings-export","settings-history","settings-erase","settings-account","settings-account-details","settings-guided-tour"], page: "settings" },
   { id: "chat", title: "Private Chat", description: "Learn to find members, connect, open conversations, send messages, attach images and manage messages.", ids: ["chat-search","chat-connect-member","chat-accept-request","chat-open-conversation","chat-message-input","chat-image-attach","chat-send-message","chat-message-bubble","chat-message-actions"], page: "private-chat" },
 ];
 
@@ -206,15 +206,17 @@ export function EliteTips({
   // Build the ordered step list from configuration only. DOM targets are measured
   // after React commits the page; querying them during render caused first-run steps
   // to disappear before their elements had mounted.
-  const available = useMemo(
-    () => ELITE_TIPS.filter(step =>
+  const available = useMemo(() => {
+    const category = TOUR_CATEGORIES.find(item => item.id === selectedCategory);
+    const orderedSteps = category
+      ? category.ids.map(id => ELITE_TIPS.find(step => step.id === id)).filter((step): step is TourStep => Boolean(step))
+      : ELITE_TIPS;
+    return orderedSteps.filter(step =>
       activeSection !== "hidden" &&
-      (!selectedCategory || TOUR_CATEGORIES.find(c => c.id === selectedCategory)?.ids.includes(step.id)) &&
       sectionForStep(step) === activeSection &&
       (!step.when || (step.when === "gmail-connected" ? gmailConnected : !gmailConnected))
-    ),
-    [mode, activeSection, gmailConnected, selectedCategory],
-  );
+    );
+  }, [activeSection, gmailConnected, selectedCategory]);
 
   const current = forced ? ELITE_TIPS.find(s => s.id === forced) ?? null : available[index] ?? null;
 
