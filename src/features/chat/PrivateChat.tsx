@@ -1252,13 +1252,18 @@ function Bubble({
   const [visibleBodyLength, setVisibleBodyLength] = useState(1800);
   const g = useRef<{ x: number; y: number; timer: number | null; swiping: boolean; long: boolean; id: number } | null>(null);
 
+  function openMenu() {
+    openMenu();
+    window.dispatchEvent(new Event("ec:chat-message-menu-open"));
+  }
+
   function down(e: React.PointerEvent) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     const timer = window.setTimeout(() => {
       if (!g.current || g.current.swiping) return;
       g.current.long = true;
       navigator.vibrate?.(20);
-      onMenu();
+      openMenu();
     }, 480);
     g.current = { x: e.clientX, y: e.clientY, timer, swiping: false, long: false, id: e.pointerId };
   }
@@ -1301,7 +1306,7 @@ function Bubble({
         onPointerCancel={end}
         onContextMenu={(e) => {
           e.preventDefault();
-          onMenu();
+          openMenu();
         }}
         style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dx ? "none" : "transform 180ms ease-out", touchAction: "pan-y", WebkitTouchCallout: "none" }}
         className={`max-w-[78%] select-none overflow-hidden rounded-2xl ${m.kind === "image" && !m.deleted_at ? "p-1" : "px-3 py-1.5"} ${
