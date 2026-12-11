@@ -230,8 +230,13 @@ export function EliteTips({
         autoAdvancePending.current = false;
       }, 0);
     };
+    const onTargetContextMenu = (event: MouseEvent) => onTargetClick(event);
     document.addEventListener("click", onTargetClick, true);
-    return () => document.removeEventListener("click", onTargetClick, true);
+    document.addEventListener("contextmenu", onTargetContextMenu, true);
+    return () => {
+      document.removeEventListener("click", onTargetClick, true);
+      document.removeEventListener("contextmenu", onTargetContextMenu, true);
+    };
   }, [active, off, section, current?.id, current?.target, index, available.length]);
 
   // Keep Next as an alternative for users who only want to read explanations.
