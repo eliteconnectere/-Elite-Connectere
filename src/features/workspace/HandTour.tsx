@@ -8,6 +8,7 @@ type TourStep = {
   modes?: Array<"standard" | "elite" | "group" | "both">;
   open?: string;
   when?: "gmail-connected" | "gmail-not-connected";
+  advanceOnClick?: boolean;
 };
 type TourSection = "workspace" | "menu" | "settings" | "hidden";
 
@@ -93,6 +94,16 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "settings-export", target: "settings-export", title: "Export Campaign Data", body: "This action downloads the campaign log data available to your account. It does not delete or modify your campaigns." },
   { id: "settings-account", target: "settings-account", title: "Account Management", body: "Open this area to manage your account details and password security. Account deletion is a separate, deliberate process with its own warning." },
   { id: "settings-account-details", target: "settings-account-details", title: "Review account details", body: "Use the account panel to review your account information and update supported security details. Check carefully before making account-level changes." },
+  { id: "settings-ambient", target: "settings-ambient", title: "Ambient Effects", body: "Ambient Effects controls the optional animated edge lighting around the workspace. Open it to choose the effect, colour palette, speed and intensity." },
+  { id: "settings-ambient-controls", target: "settings-ambient-controls", title: "Turn Ambient Effects on or off", body: "This switch controls whether the edge light is active. It is separate from choosing the animation and colours." },
+  { id: "settings-ambient-animation", target: "settings-ambient-animation", title: "Choose the animation", body: "Select the motion style you prefer. Each option previews a different animated effect." },
+  { id: "settings-ambient-colours", target: "settings-ambient-colours", title: "Choose the colour palette", body: "Select a palette or choose a custom colour. Colour selection does not change the animation type." },
+  { id: "settings-ambient-speed", target: "settings-ambient-speed", title: "Adjust animation speed", body: "Choose Slow, Medium or Fast to control how quickly the edge animation moves." },
+  { id: "settings-ambient-intensity", target: "settings-ambient-intensity", title: "Adjust edge coverage", body: "Use the slider to set how subtle or strong the edge light appears." },
+  { id: "settings-controls-tool", target: "settings-controls-tool", title: "Inside a Feature Studio", body: "Each selected tool opens its own workspace for managing saved information or preferences. Use Back to return to Feature Controls." },
+  { id: "settings-guided-tour", target: "settings-guided-tour", title: "Control this Guided Tour", body: "This switch turns the tour ON or OFF. Turn it OFF to stop the walkthrough; turn it ON later to choose a category and replay it. The tour also turns itself off after five minutes without activity.", advanceOnClick: false },
+  { id: "settings-history", target: "settings-history", title: "Clear Activity History", body: "This clears the recorded activity feed only. It does not delete campaign records, sent messages or saved recipient lists. You can use Next to continue without clearing anything.", advanceOnClick: false },
+  { id: "settings-erase", target: "settings-erase", title: "Erase Data", body: "This is a consequential data-erasure action. Read its warning carefully; it is separate from clearing activity history and should only be used when you intend to erase account data. Use Next to continue without opening it.", advanceOnClick: false },
 
 ];
 
@@ -101,7 +112,7 @@ type TourCategoryId = "workspace" | "gmail" | "settings" | "chat";
 const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: string; ids: string[]; page: "workspace" | "root" | "settings" | "private-chat" | "gmail"; mode?: "elite"}> = [
   { id: "workspace", title: "Workspace", description: "Learn the main workspace, sending modes, recipients, messages and campaign controls.", ids: ["workspace-intro","standard-mode","elite-mode","group-mode","recipients","smart-fill","message","validate","pace","execute","progress"], page: "workspace" },
   { id: "gmail", title: "Gmail & Connections", description: "Learn how to connect Gmail, manage profiles and set daily sending targets.", ids: ["profiles","gmail-add","gmail-target","connect"], page: "gmail", mode: "elite" },
-  { id: "settings", title: "Settings", description: "Learn what each setting does and how to use its actual controls, including Worker, Hotspot, Chat Settings, notifications, appearance and account options.", ids: [settings-protection,settings-protection-details,settings-worker,settings-worker-explanation,settings-worker-control,settings-lists,settings-lists-content,settings-notifications,settings-notifications-phone,settings-notifications-options,settings-rex,settings-rex-automation,settings-rex-automation-switch,settings-rex-memory,settings-chat,settings-chat-profile,settings-chat-notifications,settings-chat-messages,settings-chat-history,settings-hotspot,settings-hotspot-invite,settings-hotspot-allocation,settings-hotspot-share,settings-hotspot-members,settings-range,settings-range-default,settings-range-current,settings-support,settings-support-type,settings-support-message,settings-support-submit,settings-controls,settings-controls-list,settings-appearance,settings-appearance-presets,settings-appearance-colours,settings-appearance-layout,settings-subscription,settings-subscription-current,settings-subscription-manage,settings-export,settings-account,settings-account-details], page: "settings" },
+  { id: "settings", title: "Settings", description: "Learn what each setting does and how to use its actual controls, including Worker, Hotspot, Chat Settings, notifications, appearance and account options.", ids: ELITE_TIPS.filter(step => step.id.startsWith("settings-")).map(step => step.id), page: "settings" },
   { id: "chat", title: "Private Chat", description: "Learn to find members, connect, open conversations, send messages, attach images and manage messages.", ids: ["chat-search","chat-connect-member","chat-accept-request","chat-open-conversation","chat-message-input","chat-image-attach","chat-send-message","chat-message-bubble","chat-message-actions"], page: "private-chat" },
 ];
 
@@ -200,7 +211,6 @@ export function EliteTips({
       activeSection !== "hidden" &&
       (!selectedCategory || TOUR_CATEGORIES.find(c => c.id === selectedCategory)?.ids.includes(step.id)) &&
       sectionForStep(step) === activeSection &&
-      (selectedCategory !== "workspace" || !step.modes || step.modes.includes(mode) || step.modes.includes("both")) &&
       (!step.when || (step.when === "gmail-connected" ? gmailConnected : !gmailConnected))
     ),
     [mode, activeSection, gmailConnected, selectedCategory],
@@ -240,6 +250,7 @@ export function EliteTips({
     const targetSelector = `[data-tour="${CSS.escape(current.target)}"]`;
     const onTargetClick = (event: MouseEvent) => {
       const clicked = event.target;
+      if (current.advanceOnClick === false) return;
       if (!(clicked instanceof Element) || !clicked.closest(targetSelector)) return;
       if (autoAdvancePending.current) return;
       autoAdvancePending.current = true;
@@ -358,7 +369,7 @@ export function EliteTips({
         </div>
         <h2 className="mt-2 text-[15px] font-bold text-ink">{current.title}</h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">{current.body}</p>
-        <p className="mt-2 text-[11px] font-semibold text-brand">Tap the highlighted item to continue, or use Next.</p>
+        <p className="mt-2 text-[11px] font-semibold text-brand">{current.advanceOnClick === false ? "Use Next to continue without activating this control." : "Tap the highlighted item to continue, or use Next."}</p>
         {!rect && <p className="mt-2 text-[11px] text-ink-soft">Preparing this part of the workspace…</p>}
         <div className="mt-4 flex items-center justify-between gap-3">
           <button type="button" onClick={skip} className="rounded-full border border-line px-4 py-2 text-[12px] font-semibold text-ink">Skip Tour</button>
