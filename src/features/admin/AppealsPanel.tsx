@@ -52,7 +52,7 @@ export function AppealsPanel({ onClose }: { onClose: () => void }) {
         <div className="flex items-center gap-2 font-semibold">
           <LifeBuoy className="size-5 text-brand" /> Appeals & Support
         </div>
-        <button aria-label="Close" onClick={onClose} className="rounded-full p-2 hover:bg-muted">
+        <button data-tour="settings-subpage-back" aria-label="Close" onClick={onClose} className="rounded-full p-2 hover:bg-muted">
           <X className="size-5" />
         </button>
       </div>
