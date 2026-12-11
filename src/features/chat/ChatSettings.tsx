@@ -176,8 +176,8 @@ export function ChatSettings({
 
 function Group({ title, children, dataTour }: { title: string; children: React.ReactNode; dataTour?: string }) {
   return (
-    <section {...(dataTour ? { "data-tour": dataTour } : {})} className="space-y-3 rounded-2xl border border-line p-3.5">
-      <h3 className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">{title}</h3>
+    <section className="space-y-3 rounded-2xl border border-line p-3.5">
+      <h3 {...(dataTour ? { "data-tour": dataTour } : {})} className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">{title}</h3>
       {children}
     </section>
   );
