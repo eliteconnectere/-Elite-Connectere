@@ -175,27 +175,8 @@ export function EliteTips({
     };
   }, []);
 
-  // If the user taps the highlighted control, treat that as completing the
-  // current instruction. Do not make them tap Next after doing the action.
-  useEffect(() => {
-    if (!active || off || pickerOpen || section === "hidden" || !current || forced) return;
-    const handleTargetClick = (event: MouseEvent) => {
-      if (!event.isTrusted) return;
-      const clicked = event.target instanceof Element
-        ? event.target.closest<HTMLElement>(`[data-tour="${current.target}"]`)
-        : null;
-      if (!clicked) return;
-      if (current.open) {
-        window.dispatchEvent(new CustomEvent("ec:tour-open", { detail: current.open }));
-      }
-      window.setTimeout(() => {
-        setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
-      }, 0);
-    };
-    document.addEventListener("click", handleTargetClick, true);
-    return () => document.removeEventListener("click", handleTargetClick, true);
-  }, [active, off, pickerOpen, section, current?.id, current?.target, current?.open, forced]);
-
+  // Tour steps are explanatory, not mandatory tasks. Only the Next button
+  // advances the walkthrough; users never have to operate the highlighted UI.
   useEffect(() => {
     if (!active || off || section === "hidden" || !current) { setRect(null); setRectStepId(null); return; }
     setRect(null);
@@ -245,22 +226,30 @@ export function EliteTips({
   );
   if (section === "hidden" || !current || !rect || rectStepId !== current.id) return null;
 
-  const next = () => {
-    if (forced) { setForced(null); return; }
-    if (current.open) window.dispatchEvent(new CustomEvent("ec:tour-open", { detail: current.open }));
-    if (index >= available.length - 1 && section === "settings") {
-      localStorage.setItem(OFF_KEY, "1");
-      setOff(true);
-      window.dispatchEvent(new Event("ec:tour-off"));
-      return;
-    }
-    setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
-  };
-  const skip = () => {
+  const finishTour = () => {
     localStorage.setItem(OFF_KEY, "1");
     setForced(null);
     setOff(true);
     window.dispatchEvent(new Event("ec:tour-off"));
+  };
+  const next = (event?: React.MouseEvent<HTMLButtonElement>) => {
+    // Prevent the tour control from bubbling into the highlighted page beneath it.
+    event?.preventDefault();
+    event?.stopPropagation();
+    if (forced) { setForced(null); return; }
+    if (index >= available.length - 1) {
+      finishTour();
+      return;
+    }
+    // Move to the next explanation without requiring the user to click,
+    // open, or test the feature being described.
+    setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
+  };
+  const skip = (event?: React.MouseEvent<HTMLButtonElement>) => {
+    event?.preventDefault();
+    event?.stopPropagation();
+    // Skip means dismiss the entire Guided Tour, not just one step.
+    finishTour();
   };
   const top = rect
     ? (rect.bottom + 176 < window.innerHeight ? rect.bottom + 12 : Math.max(12, rect.top - 194))
@@ -282,7 +271,7 @@ export function EliteTips({
         {!rect && <p className="mt-2 text-[11px] text-ink-soft">Preparing this part of the workspace…</p>}
         <div className="mt-4 flex items-center justify-between gap-3">
           <button type="button" onClick={skip} className="rounded-full border border-line px-4 py-2 text-[12px] font-semibold text-ink">Skip Tour</button>
-          <button type="button" onClick={next} className="rounded-full bg-brand px-5 py-2 text-[12px] font-bold text-white">{index >= available.length - 1 && section === "settings" ? "Finish" : "Next"}</button>
+          <button type="button" onClick={next} className="rounded-full bg-brand px-5 py-2 text-[12px] font-bold text-white">{index >= available.length - 1 ? "Finish" : "Next"}</button>
         </div>
       </div>
     </>
