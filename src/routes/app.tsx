@@ -6251,7 +6251,7 @@ function removeCategory(kind: "duplicate" | "risky") {
         {/* hero */}
         <Card className="!py-2.5" tourId="workspace-intro">
           <div className="animate-fade-in">
-            <h2 className="text-[17px] font-bold leading-tight text-ink">
+            <h2 data-tour="workspace-intro" className="text-[17px] font-bold leading-tight text-ink">
               {mode === "standard" ? "Fast Mail Send" : mode === "group" ? "Multi-Recipient Sending Workspace" : "Elite Engine Workspace"}
             </h2>
             <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
