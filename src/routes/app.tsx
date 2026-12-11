@@ -1124,6 +1124,12 @@ function Workspace() {
       if (destination === "workspace") {
         setPanel("none");
         setMenuView("root");
+        setChatOpen(false);
+        return;
+      }
+      if (destination === "private-chat") {
+        setPanel("none");
+        setChatOpen(true);
         return;
       }
       if (destination !== "root" && destination !== "settings") return;
@@ -6667,6 +6673,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                             <span className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-ink">
                               {p.email}
                             </span>
+                            <div data-tour="gmail-target" className="contents">
                             <TargetValue
                               used={p.used}
                               limit={p.limit}
@@ -6684,6 +6691,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                                 }
                               }}
                             />
+                            </div>
                           </div>
                           <div
                             className={`mt-1 w-full overflow-hidden rounded-full bg-line ${
@@ -7828,13 +7836,14 @@ Please explain this feature and help me with it. Keep this as a discussion first
       />
       <EliteTips
         mode={mode}
-        active={accepted && signedIn && !chatOpen && !radarOpen && !oneSecAsk}
+        active={accepted && signedIn && !radarOpen && !oneSecAsk}
         section={
-          featureStudio || studioOpen || rexStudioOpen || assistOpen || vaultOpen || radarOpen || panel === "bell"
-            ? "hidden"
-            : panel === "menu"
-              ? menuView === "root" ? "menu" : menuView === "settings" ? "settings" : "hidden"
-              : panel === "none" ? "workspace" : "hidden"
+          chatOpen ? "workspace"
+            : featureStudio || studioOpen || rexStudioOpen || assistOpen || vaultOpen || radarOpen || panel === "bell"
+              ? "hidden"
+              : panel === "menu"
+                ? menuView === "root" ? "menu" : menuView === "settings" ? "settings" : "hidden"
+                : panel === "none" ? "workspace" : "hidden"
         }
         gmailConnected={profiles.length > 0}
       />
