@@ -4962,6 +4962,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                             </span>
                             <div className="mt-2 flex flex-wrap items-center gap-2">
                               <button
+                                data-tour="settings-notifications-phone"
                                 type="button"
                                 onClick={async () => {
                                   const permission = await requestNotificationPermission();
