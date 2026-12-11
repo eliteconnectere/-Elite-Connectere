@@ -301,8 +301,8 @@ export function EliteTips({
     autoAdvancePending.current = false;
     if (!active || off || activeSection === "hidden" || !current) return;
     const targetSelector = `[data-tour="${CSS.escape(current.target)}"]`;
-    const advance = () => {
-      if (current.advanceOnClick === false || autoAdvancePending.current) return;
+    const advance = (force = false) => {
+      if ((!force && current.advanceOnClick === false) || autoAdvancePending.current) return;
       autoAdvancePending.current = true;
       window.setTimeout(() => {
         setProgress(previous => {
@@ -323,15 +323,26 @@ export function EliteTips({
       if (!(clicked instanceof Element) || !clicked.closest(targetSelector)) return;
       advance();
     };
-    const onTargetContextMenu = (event: MouseEvent) => onTargetClick(event);
+    const onTargetChange = (event: Event) => {
+      const changed = event.target;
+      if (current.advanceOnChange && changed instanceof Element && changed.closest(targetSelector)) advance(true);
+    };
+    const onTargetContextMenu = (event: MouseEvent) => {
+      const clicked = event.target;
+      if (!(clicked instanceof Element) || !clicked.closest(targetSelector)) return;
+      if (current.advanceOnContextMenu) advance(true);
+      else advance();
+    };
     const onChatMessageMenuOpen = () => {
-      if (current.target === "chat-message-bubble") advance();
+      if (current.target === "chat-message-bubble") advance(true);
     };
     document.addEventListener("click", onTargetClick, true);
+    document.addEventListener("change", onTargetChange, true);
     document.addEventListener("contextmenu", onTargetContextMenu, true);
     window.addEventListener("ec:chat-message-menu-open", onChatMessageMenuOpen);
     return () => {
       document.removeEventListener("click", onTargetClick, true);
+      document.removeEventListener("change", onTargetChange, true);
       document.removeEventListener("contextmenu", onTargetContextMenu, true);
       window.removeEventListener("ec:chat-message-menu-open", onChatMessageMenuOpen);
     };
