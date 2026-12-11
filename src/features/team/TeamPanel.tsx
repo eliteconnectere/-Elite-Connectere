@@ -247,7 +247,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
           </p>
         </div>
         {onClose && (
-          <button type="button" onClick={onClose} className="text-[12px] font-semibold text-brand">
+          <button data-tour="settings-subpage-back" type="button" onClick={onClose} className="text-[12px] font-semibold text-brand">
             Close
           </button>
         )}
