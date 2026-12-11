@@ -17,7 +17,7 @@ type TourSection = "workspace" | "menu" | "settings" | "hidden";
 
 function sectionForStep(step: TourStep): Exclude<TourSection, "hidden"> {
   if (step.id.startsWith("settings-")) return "settings";
-  if (step.id === "settings-entry" || step.id.startsWith("menu-")) return "menu";
+  if (step.id === "settings-entry" || step.id.startsWith("menu-") || step.id.startsWith("tools-")) return "menu";
   return "workspace";
 }
 
@@ -48,6 +48,26 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "chat-profile-name", target: "chat-profile-name", title: "Choose your chat display name", body: "Enter the name other members will see. Your email address is not shown. Finish typing, then move to the next field.", advanceOnClick: false, advanceOnChange: true, skipIfMissing: true },
   { id: "chat-profile-username", target: "chat-profile-username", title: "Choose your unique username", body: "Enter a username other members can search for. Check the spelling before continuing.", advanceOnClick: false, advanceOnChange: true, skipIfMissing: true },
   { id: "chat-profile-save", target: "chat-profile-save", title: "Save your chat profile", body: "Continue saves your display name and username so other eligible members can find you.", skipIfMissing: true },
+  { id: "tools-menu", target: "menu", title: "Open the workspace menu", body: "The workspace menu contains supporting tools as well as Settings. Open it to explore Quarantine, Activity History and Planner." },
+  { id: "tools-quarantine", target: "menu-quarantine", title: "Recipient Quarantine", body: "Quarantine keeps excluded or risky addresses separate from your active recipient list. Open it to review the leads and understand why they were excluded." },
+  { id: "tools-quarantine-overview", target: "tools-quarantine-overview", title: "Why leads are quarantined", body: "Elite Engine preserves unverified or excluded addresses here to protect your Google account reputation from hard bounces. They are not silently thrown away." },
+  { id: "tools-quarantine-copy", target: "tools-quarantine-copy", title: "Copy quarantined addresses", body: "Copy Emails places the saved addresses on your clipboard so you can review or use them elsewhere." },
+  { id: "tools-quarantine-export", target: "tools-quarantine-export", title: "Export the quarantine", body: "Export CSV downloads the quarantined leads with their status and exclusion reason. It does not change the vault.", advanceOnClick: false },
+  { id: "tools-quarantine-load", target: "tools-quarantine-load", title: "Load leads into Standard Mode", body: "This moves the quarantined addresses into the Standard Mode workspace for manual review and sending through your mail app. It changes the current workspace recipient list, so use Next during the tour unless you intend to load them.", advanceOnClick: false },
+  { id: "tools-quarantine-list", target: "tools-quarantine-list", title: "Review each lead", body: "Each row shows the address and the reason or status that caused it to be excluded. Review these details before using an address again.", advanceOnClick: false },
+  { id: "tools-quarantine-close", target: "tools-quarantine-close", title: "Return to the menu", body: "Close the vault to return to the workspace menu and explore the next tool." },
+  { id: "tools-activity", target: "menu-activity", title: "Activity History", body: "Activity History brings campaign execution records and workspace events together. Open it to inspect what happened and filter the records." },
+  { id: "tools-activity-overview", target: "tools-activity-overview", title: "Activity overview", body: "The overview summarises successful sends, skipped and failed recipients, campaign executions and recorded workspace events." },
+  { id: "tools-activity-campaigns", target: "tools-activity-campaigns", title: "Campaign tracking", body: "Choose Campaign tracking to inspect recent executions, their statuses and recipient outcomes such as sent, skipped or failed." },
+  { id: "tools-activity-activity", target: "tools-activity-activity", title: "Workspace activity", body: "Choose Workspace activity to review recorded events. This feed is separate from detailed campaign recipient records." },
+  { id: "tools-activity-back", target: "settings-subpage-back", title: "Return to the menu", body: "Use Back to leave the Activity Centre and return to the workspace menu." },
+  { id: "tools-planner", target: "menu-planner", title: "Planner & Notes", body: "Planner lets you keep up to five working notes inside the app. Open it to create, update and manage your notes." },
+  { id: "tools-planner-create", target: "tools-planner-create", title: "Create a note", body: "Use this section to create a new note or edit the note you selected. The app keeps up to five notes." },
+  { id: "tools-planner-title", target: "tools-planner-title", title: "Give your note a title", body: "Enter a short title so you can identify this note later." },
+  { id: "tools-planner-body", target: "tools-planner-body", title: "Write the note", body: "Add the details, reminders or plan you want to keep. The note stays in your workspace until you update or delete it." },
+  { id: "tools-planner-save", target: "tools-planner-save", title: "Save the note", body: "This creates or updates a real saved note. Use Next to continue the tour without saving a sample note.", advanceOnClick: false },
+  { id: "tools-planner-list", target: "tools-planner-list", title: "Manage saved notes", body: "Your saved notes appear here. Use Edit to load a note into the editor or Delete to remove it. Use Next to continue without changing your notes.", advanceOnClick: false },
+  { id: "tools-planner-back", target: "settings-subpage-back", title: "Return to the menu", body: "Use Back to return to the workspace menu." },
   { id: "chat-search", target: "chat-search", title: "Find another member", body: "Search by a member's display name or username. Type at least two characters; results only include members eligible for Private Chat.", advanceOnClick: false, advanceOnChange: true },
   { id: "chat-connect-member", target: "chat-connect-member", title: "Send a connection request", body: "Choose Connect to send a request. You can cancel outgoing requests, and you cannot message someone until a connection is accepted." },
   { id: "chat-accept-request", target: "chat-accept-request", title: "Review connection requests", body: "Accept a request to create a private connection, or decline it if you do not want to connect." },
@@ -130,10 +150,11 @@ export const ELITE_TIPS: TourStep[] = [
 ];
 
 
-type TourCategoryId = "workspace" | "gmail" | "settings" | "chat";
+type TourCategoryId = "workspace" | "gmail" | "tools" | "settings" | "chat";
 const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: string; ids: string[]; page: "workspace" | "root" | "settings" | "private-chat" | "gmail"; mode?: "elite"}> = [
   { id: "workspace", title: "Workspace", description: "Learn the main workspace, sending modes, recipients, messages and campaign controls.", ids: ["workspace-intro","standard-mode","elite-mode","group-mode","recipients","smart-fill","message","validate","pace","execute","progress"], page: "workspace" },
   { id: "gmail", title: "Gmail & Connections", description: "Learn how to connect Gmail, manage profiles and set daily sending targets.", ids: ["profiles","gmail-add","gmail-target","connect"], page: "gmail", mode: "elite" },
+  { id: "tools", title: "Workspace Tools", description: "Learn how to review quarantined leads, inspect activity records and manage Planner notes.", ids: ["tools-menu","tools-quarantine","tools-quarantine-overview","tools-quarantine-copy","tools-quarantine-export","tools-quarantine-load","tools-quarantine-list","tools-quarantine-close","tools-activity","tools-activity-overview","tools-activity-campaigns","tools-activity-activity","tools-activity-back","tools-planner","tools-planner-create","tools-planner-title","tools-planner-body","tools-planner-save","tools-planner-list","tools-planner-back"], page: "root" },
   { id: "settings", title: "Settings", description: "Learn what each setting does, use its real controls, and return to Settings between sections.", ids: ["settings-protection","settings-protection-details","settings-protection-back","settings-worker","settings-worker-explanation","settings-worker-control","settings-worker-back","settings-lists","settings-lists-content","settings-lists-back","settings-notifications","settings-notifications-phone","settings-notifications-options","settings-notifications-back","settings-ambient","settings-ambient-controls","settings-ambient-animation","settings-ambient-colours","settings-ambient-speed","settings-ambient-intensity","settings-ambient-back","settings-rex","settings-rex-automation","settings-rex-automation-switch","settings-rex-memory","settings-rex-back","settings-chat","settings-chat-profile","settings-chat-notifications","settings-chat-messages","settings-chat-history","settings-chat-back","settings-hotspot","settings-hotspot-invite","settings-hotspot-allocation","settings-hotspot-share","settings-hotspot-members","settings-hotspot-back","settings-range","settings-range-default","settings-range-current","settings-range-back","settings-support","settings-support-type","settings-support-message","settings-support-submit","settings-support-back","settings-controls","settings-controls-list","settings-controls-tool","settings-controls-back","settings-appearance","settings-appearance-presets","settings-appearance-colours","settings-appearance-layout","settings-appearance-back","settings-subscription","settings-subscription-current","settings-subscription-manage","settings-subscription-back","settings-export","settings-history","settings-erase","settings-guided-tour","settings-account","settings-account-details"], page: "settings" },
   { id: "chat", title: "Private Chat", description: "Learn to find members, connect, open conversations, send messages, attach images and manage messages.", ids: ["chat-profile-name","chat-profile-username","chat-profile-save","chat-search","chat-connect-member","chat-accept-request","chat-open-conversation","chat-message-input","chat-image-attach","chat-send-message","chat-message-bubble","chat-message-actions","chat-reply-action","chat-edit-action","chat-delete-action"], page: "private-chat" },
 ];
@@ -205,7 +226,7 @@ export function EliteTips({
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [rectStepId, setRectStepId] = useState<string | null>(null);
   const autoAdvancePending = useRef(false);
-  const activeSection: TourSection = selectedCategory === "settings" ? "settings" : section;
+  const activeSection: TourSection = selectedCategory === "settings" ? "settings" : selectedCategory === "tools" ? "menu" : section;
   const index = activeSection === "hidden" ? 0 : progress[activeSection];
 
   // Automatically dismiss the walkthrough after five minutes without user
