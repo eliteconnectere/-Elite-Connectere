@@ -7,7 +7,15 @@ type TourStep = {
   body: string;
   modes?: Array<"standard" | "elite" | "group" | "both">;
   open?: string;
+  when?: "gmail-connected" | "gmail-not-connected";
 };
+type TourSection = "workspace" | "menu" | "settings" | "hidden";
+
+function sectionForStep(step: TourStep): Exclude<TourSection, "hidden"> {
+  if (step.id.startsWith("settings-")) return "settings";
+  if (step.id === "settings-entry" || step.id.startsWith("menu-")) return "menu";
+  return "workspace";
+}
 
 const DISMISS_KEY = "ec.guided-tour.dismissed.v6";
 const OFF_KEY = "ec.guided-tour.off.v6";
@@ -24,7 +32,7 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "validate", target: "validate", title: "4. Validate your list", body: "Validate & Clean List checks the recipient list before a campaign. Review invalid, duplicate or risky addresses before continuing." },
   { id: "pace", target: "pace", title: "5. Set your sending pace", body: "Choose the delay between messages. The available pace and sending rules depend on your selected mode and account limits.", modes: ["elite", "group", "both"] },
   { id: "profiles", target: "profiles", title: "6. Connected Gmail profiles", body: "These are the Gmail accounts authorised for Elite Engine. Check which profile is active, on standby, or exhausted.", modes: ["elite", "group", "both"] },
-  { id: "connect", target: "profiles", title: "Connect a Gmail account", body: "Use Connect with Google, choose the correct account, and approve the permissions requested by Google. Return here and check that the profile appears.", modes: ["elite", "group", "both"] },
+  { id: "connect", target: "connect", title: "Connect a Gmail account", body: "Use Connect Gmail profile, choose the correct Google account, and approve the permissions requested by Google. Return here and check that the profile appears.", modes: ["elite", "group", "both"], when: "gmail-not-connected" },
   { id: "execute", target: "execute", title: "7. Start a campaign", body: "Execute Campaign begins the campaign after the required checks and confirmations. Review the recipient count and message before confirming.", modes: ["elite", "group", "both"] },
   { id: "progress", target: "progress", title: "8. Monitor campaign progress", body: "Follow sent, pending and campaign status here. Pause or resume when the controls allow it; do not restart a campaign just because progress is taking time.", modes: ["elite", "group", "both"] },
   { id: "menu", target: "menu", title: "Workspace menu", body: "The menu contains your workspace tools, Settings, subscription and account options. Continue and the tour will open it for you.", open: "root" },
@@ -33,6 +41,7 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "menu-activity", target: "menu-activity", title: "Activity History", body: "Review recorded workspace events. Clearing this activity feed is separate from deleting campaign records." },
   { id: "menu-planner", target: "menu-planner", title: "Planner & Notes", body: "Keep campaign notes and plans here so you can organise your outreach work." },
   { id: "settings-entry", target: "settings-entry", title: "Open Settings", body: "Settings contains the controls that customise and manage your workspace. Continue to explore them one by one.", open: "settings" },
+  { id: "settings-intro", target: "settings-heading", title: "Your Settings area", body: "This section contains account, campaign protection, notifications, connected services and workspace preferences. The tour will only show these explanations while Settings is open." },
   { id: "settings-protection", target: "settings-protection", title: "Duplicate-Send Protection", body: "Review the protection rules that help prevent the same recipient from receiving duplicate campaign messages." },
   { id: "settings-worker", target: "settings-worker", title: "Background Worker", body: "The optional Background Worker can continue eligible campaigns outside the open app when your account has the required add-on and the worker is enabled." },
   { id: "settings-lists", target: "settings-lists", title: "Saved Recipient Lists", body: "Find the recipient sets you have saved and load one when preparing another campaign." },
@@ -94,18 +103,35 @@ function getRect(target: string): DOMRect | null {
   return r.width > 0 && r.height > 0 ? r : null;
 }
 
-export function EliteTips({ mode, active }: { mode: "standard" | "elite" | "group" | "both"; active: boolean }) {
+export function EliteTips({
+  mode,
+  active,
+  section,
+  gmailConnected,
+}: {
+  mode: "standard" | "elite" | "group" | "both";
+  active: boolean;
+  section: TourSection;
+  gmailConnected: boolean;
+}) {
   const [off, setOff] = useState(() => typeof window !== "undefined" ? tourDismissed() : false);
   const [forced, setForced] = useState<string | null>(null);
-  const [index, setIndex] = useState(0);
+  const [progress, setProgress] = useState<Record<Exclude<TourSection, "hidden">, number>>({ workspace: 0, menu: 0, settings: 0 });
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const [rectStepId, setRectStepId] = useState<string | null>(null);
+  const index = section === "hidden" ? 0 : progress[section];
 
   // Build the ordered step list from configuration only. DOM targets are measured
   // after React commits the page; querying them during render caused first-run steps
   // to disappear before their elements had mounted.
   const available = useMemo(
-    () => ELITE_TIPS.filter(step => !step.modes || step.modes.includes(mode) || step.modes.includes("both")),
-    [mode],
+    () => ELITE_TIPS.filter(step =>
+      section !== "hidden" &&
+      sectionForStep(step) === section &&
+      (!step.modes || step.modes.includes(mode) || step.modes.includes("both")) &&
+      (!step.when || (step.when === "gmail-connected" ? gmailConnected : !gmailConnected))
+    ),
+    [mode, section, gmailConnected],
   );
 
   const current = forced ? ELITE_TIPS.find(s => s.id === forced) ?? null : available[index] ?? null;
@@ -114,7 +140,9 @@ export function EliteTips({ mode, active }: { mode: "standard" | "elite" | "grou
     const sync = () => {
       setOff(tourDismissed());
       setForced(null);
-      setIndex(0);
+      setProgress({ workspace: 0, menu: 0, settings: 0 });
+      setRect(null);
+      setRectStepId(null);
     };
     const onForced = (e: Event) => {
       setForced((e as CustomEvent<string>).detail);
@@ -129,7 +157,9 @@ export function EliteTips({ mode, active }: { mode: "standard" | "elite" | "grou
   }, []);
 
   useEffect(() => {
-    if (!active || off || !current) { setRect(null); return; }
+    if (!active || off || section === "hidden" || !current) { setRect(null); setRectStepId(null); return; }
+    setRect(null);
+    setRectStepId(null);
     let attempts = 0;
     let timer = 0;
     const locate = () => {
@@ -137,6 +167,7 @@ export function EliteTips({ mode, active }: { mode: "standard" | "elite" | "grou
       const next = getRect(current.target);
       if (!next) { setRect(null); return false; }
       setRect(next);
+      setRectStepId(current.id);
       if (el && (next.top < 70 || next.bottom > window.innerHeight - 80)) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
       }
@@ -147,7 +178,9 @@ export function EliteTips({ mode, active }: { mode: "standard" | "elite" | "grou
         attempts += 1;
         if (locate() || attempts >= 20) {
           window.clearInterval(timer);
-          if (attempts >= 20 && !forced) setIndex(i => Math.min(i + 1, available.length - 1));
+          if (attempts >= 20 && !forced && section !== "hidden") {
+            setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
+          }
         }
       }, 250);
     }
@@ -159,20 +192,22 @@ export function EliteTips({ mode, active }: { mode: "standard" | "elite" | "grou
       window.removeEventListener("scroll", update, true);
       window.removeEventListener("resize", update);
     };
-  }, [active, off, current?.id, forced, available.length]);
+  }, [active, off, section, current?.id, forced, available.length]);
 
-  if (!active || off || !current) return null;
+  if (!active || off || section === "hidden" || !current || !rect || rectStepId !== current.id) return null;
 
   const next = () => {
     if (forced) { setForced(null); return; }
     if (current.open) window.dispatchEvent(new CustomEvent("ec:tour-open", { detail: current.open }));
-    if (index >= available.length - 1) {
+    if (index >= available.length - 1 && section === "settings") {
       localStorage.setItem(OFF_KEY, "1");
       setOff(true);
       window.dispatchEvent(new Event("ec:tour-off"));
       return;
     }
-    setIndex(i => i + 1);
+    if (section !== "hidden") {
+      setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
+    }
   };
   const skip = () => {
     localStorage.setItem(OFF_KEY, "1");
@@ -200,7 +235,7 @@ export function EliteTips({ mode, active }: { mode: "standard" | "elite" | "grou
         {!rect && <p className="mt-2 text-[11px] text-ink-soft">Preparing this part of the workspace…</p>}
         <div className="mt-4 flex items-center justify-between gap-3">
           <button type="button" onClick={skip} className="rounded-full border border-line px-4 py-2 text-[12px] font-semibold text-ink">Skip Tour</button>
-          <button type="button" onClick={next} className="rounded-full bg-brand px-5 py-2 text-[12px] font-bold text-white">{index >= available.length - 1 ? "Finish" : "Next"}</button>
+          <button type="button" onClick={next} className="rounded-full bg-brand px-5 py-2 text-[12px] font-bold text-white">{index >= available.length - 1 && section === "settings" ? "Finish" : "Next"}</button>
         </div>
       </div>
     </>
