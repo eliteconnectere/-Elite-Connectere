@@ -225,7 +225,7 @@ export function PrivateChat({
   useEffect(() => () => onActiveChange(null), [onActiveChange]);
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col overflow-hidden bg-background">
+    <div data-tour="private-chat-home" className="fixed inset-0 z-[70] flex flex-col overflow-hidden bg-background">
       <RexChatFab visible onOpen={onOpenRex} />
       {!meInfo ? (
         <div className="grid flex-1 place-items-center">
