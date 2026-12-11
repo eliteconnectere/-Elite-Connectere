@@ -136,6 +136,30 @@ export function EliteTips({
   const [rectStepId, setRectStepId] = useState<string | null>(null);
   const index = section === "hidden" ? 0 : progress[section];
 
+  // Automatically dismiss the walkthrough after five minutes without user
+  // activity. A deliberate click, key press, scroll or touch restarts the timer.
+  useEffect(() => {
+    if (!active || off) return;
+    let idleTimer = 0;
+    const dismissForIdle = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        localStorage.setItem(OFF_KEY, "1");
+        setForced(null);
+        setPickerOpen(false);
+        setOff(true);
+        window.dispatchEvent(new Event("ec:tour-off"));
+      }, 5 * 60 * 1000);
+    };
+    const activityEvents: Array<keyof WindowEventMap> = ["pointerdown", "pointermove", "keydown", "touchstart", "wheel"];
+    dismissForIdle();
+    activityEvents.forEach(type => window.addEventListener(type, dismissForIdle, { passive: true }));
+    return () => {
+      window.clearTimeout(idleTimer);
+      activityEvents.forEach(type => window.removeEventListener(type, dismissForIdle));
+    };
+  }, [active, off]);
+
   // Build the ordered step list from configuration only. DOM targets are measured
   // after React commits the page; querying them during render caused first-run steps
   // to disappear before their elements had mounted.
