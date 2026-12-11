@@ -49,7 +49,7 @@ function Shell({ title, onBack, children }: { title: string; onBack: () => void;
   return <div className="fixed inset-0 z-50 overflow-y-auto bg-background animate-fade-in">
     <header className="sticky top-0 z-10 border-b border-line bg-background/95 px-4 py-3 backdrop-blur">
       <div className="mx-auto flex max-w-xl items-center gap-2">
-        <button onClick={onBack} className="flex min-h-11 items-center gap-1 rounded-full border border-white/50 bg-white/35 px-3 text-[12.5px] font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_4px_14px_rgba(15,23,42,0.08)] backdrop-blur-xl"><ArrowLeft className="size-4 text-brand" /> Back</button>
+        <button data-tour="settings-subpage-back" onClick={onBack} className="flex min-h-11 items-center gap-1 rounded-full border border-white/50 bg-white/35 px-3 text-[12.5px] font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_4px_14px_rgba(15,23,42,0.08)] backdrop-blur-xl"><ArrowLeft className="size-4 text-brand" /> Back</button>
         <span className="label-caps ml-auto">Feature Studio</span>
       </div>
     </header>
