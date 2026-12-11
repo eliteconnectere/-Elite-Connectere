@@ -1111,6 +1111,11 @@ function Workspace() {
   useEffect(() => {
     const openTourPage = (event: Event) => {
       const destination = (event as CustomEvent<string>).detail;
+      if (destination === "workspace") {
+        setPanel("none");
+        setMenuView("root");
+        return;
+      }
       if (destination !== "root" && destination !== "settings") return;
       setPanel("menu");
       setMenuView(destination);
@@ -4696,20 +4701,15 @@ function removeCategory(kind: "duplicate" | "risky") {
                           setPanel("none");
                         }}
                       />
-                      <MenuToggle
+                      <MenuRow
                         icon={RouteIcon}
                         label="Guided Tour"
                         dataTour="settings-guided-tour"
-                        on={!tipsOff}
+                        sub="Choose a category to explore step by step"
                         onClick={() => {
-                          const turnOn = tipsOff;
-                          setTourEnabled(turnOn);
-                          setTipsOff(!turnOn);
-                          if (turnOn) {
-                            setPanel("none");
-                            setMenuView("root");
-                          }
-                          toast.info(turnOn ? "Guided Tour restarted from the beginning" : "Guided Tour turned off");
+                          setTourEnabled(true);
+                          setTipsOff(false);
+                          window.dispatchEvent(new Event("ec:tour-picker-open"));
                         }}
                       />
                       <MenuRow
