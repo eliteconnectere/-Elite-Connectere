@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from "react";
 
 type TourStep = {
   id: string;
@@ -232,7 +232,7 @@ export function EliteTips({
     setOff(true);
     window.dispatchEvent(new Event("ec:tour-off"));
   };
-  const next = (event?: React.MouseEvent<HTMLButtonElement>) => {
+  const next = (event?: ReactMouseEvent<HTMLButtonElement>) => {
     // Prevent the tour control from bubbling into the highlighted page beneath it.
     event?.preventDefault();
     event?.stopPropagation();
@@ -245,7 +245,7 @@ export function EliteTips({
     // open, or test the feature being described.
     setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
   };
-  const skip = (event?: React.MouseEvent<HTMLButtonElement>) => {
+  const skip = (event?: ReactMouseEvent<HTMLButtonElement>) => {
     event?.preventDefault();
     event?.stopPropagation();
     // Skip means dismiss the entire Guided Tour, not just one step.
