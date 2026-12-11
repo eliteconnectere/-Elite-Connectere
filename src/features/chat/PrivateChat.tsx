@@ -576,7 +576,7 @@ function Home({
             {quiet.map((c) => {
               const p = nameOf(partnerOf(c));
               return (
-                <button data-tour="chat-open-connection" key={c.id} type="button" onClick={() => onOpen(c.id, p)} onContextMenu={(event) => { event.preventDefault(); setMenu({ connection: c, profile: p }); }} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-muted">
+                <button data-tour="chat-open-conversation" key={c.id} type="button" onClick={() => onOpen(c.id, p)} onContextMenu={(event) => { event.preventDefault(); setMenu({ connection: c, profile: p }); }} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-muted">
                   <Avatar name={p.display_name} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-semibold text-ink">{p.display_name}</p>
