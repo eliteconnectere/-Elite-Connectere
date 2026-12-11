@@ -307,13 +307,13 @@ function Setup({ onClose, onDone }: { onClose: () => void; onDone: (p: { display
       <Header title="Set up Private Chat" onBack={onClose} />
       <div className="mx-auto w-full max-w-sm space-y-3 p-5">
         <p className="text-[13px] text-ink-soft">Choose how other Premium & Elite Studio ProMaxx members find you. Your email is never shown.</p>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className="w-full rounded-xl border border-line bg-background px-3 py-2.5 text-[14px] text-ink outline-none focus:border-brand" />
+        <input data-tour="chat-profile-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className="w-full rounded-xl border border-line bg-background px-3 py-2.5 text-[14px] text-ink outline-none focus:border-brand" />
         <div className="flex items-center rounded-xl border border-line px-3 focus-within:border-brand">
           <span className="text-ink-soft">@</span>
-          <input value={user} onChange={(e) => setUser(e.target.value)} placeholder="username" autoCapitalize="none" className="w-full bg-transparent px-1 py-2.5 text-[14px] text-ink outline-none" />
+          <input data-tour="chat-profile-username" value={user} onChange={(e) => setUser(e.target.value)} placeholder="username" autoCapitalize="none" className="w-full bg-transparent px-1 py-2.5 text-[14px] text-ink outline-none" />
         </div>
         {err && <p className="text-[12.5px] text-brand">{err}</p>}
-        <button type="button" disabled={busy} onClick={() => void save()} className="w-full rounded-full bg-brand py-2.5 text-[14px] font-semibold text-primary-foreground disabled:opacity-60">
+        <button data-tour="chat-profile-save" type="button" disabled={busy} onClick={() => void save()} className="w-full rounded-full bg-brand py-2.5 text-[14px] font-semibold text-primary-foreground disabled:opacity-60">
           {busy ? "Saving…" : "Continue"}
         </button>
       </div>
@@ -495,7 +495,7 @@ function Home({
         <div className="mx-auto w-full max-w-xl space-y-5 px-4 py-4">
           <div className="flex items-center gap-2 rounded-xl border border-line px-3 focus-within:border-brand">
             <Search className="size-4 shrink-0 text-ink-soft" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name…" className="w-full min-w-0 bg-transparent py-2.5 text-[14px] text-ink outline-none" />
+            <input data-tour="chat-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name…" className="w-full min-w-0 bg-transparent py-2.5 text-[14px] text-ink outline-none" />
             {searching && <Loader2 className="size-4 animate-spin text-ink-soft" />}
           </div>
 
@@ -513,7 +513,7 @@ function Home({
                     ) : state === "incoming" ? (
                       <Pill>Wants to connect</Pill>
                     ) : (
-                      <button type="button" disabled={busy === p.user_id} onClick={() => void connect(p)} className="flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[12px] font-semibold text-primary-foreground disabled:opacity-60">
+                      <button data-tour="chat-connect-member" type="button" disabled={busy === p.user_id} onClick={() => void connect(p)} className="flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[12px] font-semibold text-primary-foreground disabled:opacity-60">
                         <UserPlus className="size-3.5" /> Connect
                       </button>
                     )}
@@ -528,7 +528,7 @@ function Home({
               {incoming.map((r) => (
                 <Row key={r.id} p={nameOf(r.sender_id)}>
                   <div className="flex gap-1.5">
-                    <button type="button" disabled={busy === r.id} onClick={() => void respond(r, true)} className="rounded-full bg-brand px-3 py-1.5 text-[12px] font-semibold text-primary-foreground disabled:opacity-60">Accept</button>
+                    <button data-tour="chat-accept-request" type="button" disabled={busy === r.id} onClick={() => void respond(r, true)} className="rounded-full bg-brand px-3 py-1.5 text-[12px] font-semibold text-primary-foreground disabled:opacity-60">Accept</button>
                     <button type="button" disabled={busy === r.id} onClick={() => void respond(r, false)} className="rounded-full border border-line px-3 py-1.5 text-[12px] font-semibold text-ink disabled:opacity-60">Decline</button>
                   </div>
                 </Row>
@@ -553,7 +553,7 @@ function Home({
               const m = last[c.id]!;
               const n = hub.unread[c.id] ?? 0;
               return (
-                <button key={c.id} type="button" onClick={() => onOpen(c.id, p)} onContextMenu={(event) => { event.preventDefault(); setMenu({ connection: c, profile: p }); }} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-muted">
+                <button data-tour="chat-open-conversation" key={c.id} type="button" onClick={() => onOpen(c.id, p)} onContextMenu={(event) => { event.preventDefault(); setMenu({ connection: c, profile: p }); }} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-muted">
                   <Avatar name={p.display_name} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
@@ -576,7 +576,7 @@ function Home({
             {quiet.map((c) => {
               const p = nameOf(partnerOf(c));
               return (
-                <button key={c.id} type="button" onClick={() => onOpen(c.id, p)} onContextMenu={(event) => { event.preventDefault(); setMenu({ connection: c, profile: p }); }} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-muted">
+                <button data-tour="chat-open-connection" key={c.id} type="button" onClick={() => onOpen(c.id, p)} onContextMenu={(event) => { event.preventDefault(); setMenu({ connection: c, profile: p }); }} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-muted">
                   <Avatar name={p.display_name} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-semibold text-ink">{p.display_name}</p>
@@ -985,7 +985,7 @@ function Conversation({
         <p className="mt-1 text-[10px] text-ink-soft">Chat energy · {energy == null ? "Syncing…" : `${Math.round(energy)}%`}</p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-muted/40">
-        <div className="mx-auto flex w-full max-w-xl flex-col gap-1 px-3 py-3">
+        <div data-tour="chat-message-list" className="mx-auto flex w-full max-w-xl flex-col gap-1 px-3 py-3">
           {loaded && visible.length === 0 && uploads.length === 0 && (
             <p className="py-8 text-center text-[12.5px] text-ink-soft">You're connected. Say hello to {partner.display_name}.</p>
           )}
@@ -1053,14 +1053,15 @@ function Conversation({
           )}
           <div className="flex items-end gap-2">
             {!editing && (
-              <button type="button" aria-label="Add image" onClick={() => fileRef.current?.click()} className="grid size-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-muted">
+              <button data-tour="chat-image-attach" type="button" aria-label="Add image" onClick={() => fileRef.current?.click()} className="grid size-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-muted">
                 <ImagePlus className="size-5" />
               </button>
             )}
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={pick} />
             {!draft && (
               <textarea
-                ref={taRef}
+                data-tour="chat-message-input"
+                ref={taRef>
                 value={text}
                 rows={1}
                 onChange={(e) => setText(e.target.value)}
@@ -1077,6 +1078,7 @@ function Conversation({
             )}
             {draft && <div className="flex-1" />}
             <button
+              data-tour="chat-send-message"
               type="button"
               aria-label={editing ? "Save edit" : "Send"}
               onPointerDown={(e) => e.preventDefault()}
@@ -1159,7 +1161,7 @@ function ActionSheet({
   );
   return (
     <div className="fixed inset-0 z-[85] flex items-end justify-center bg-ink/40" onClick={onClose}>
-      <div role="menu" aria-label="Message actions" className="w-full max-w-md overflow-hidden rounded-t-2xl bg-background pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div data-tour="chat-message-actions" role="menu" aria-label="Message actions" className="w-full max-w-md overflow-hidden rounded-t-2xl bg-background pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto my-2 h-1 w-10 rounded-full bg-line" />
         {m.body && !m.deleted_at && <p className="line-clamp-2 border-b border-line px-4 pb-2 text-[12.5px] text-ink-soft">{m.body}</p>}
         {!confirm ? (
