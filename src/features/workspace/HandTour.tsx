@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 
 type TourStep = {
   id: string;
@@ -130,6 +130,7 @@ export function EliteTips({
   const [progress, setProgress] = useState<Record<Exclude<TourSection, "hidden">, number>>({ workspace: 0, menu: 0, settings: 0 });
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [rectStepId, setRectStepId] = useState<string | null>(null);
+  const autoAdvancePending = useRef(false);
   const index = section === "hidden" ? 0 : progress[section];
 
   // Automatically dismiss the walkthrough after five minutes without user
@@ -195,8 +196,37 @@ export function EliteTips({
     };
   }, []);
 
-  // Tour steps are explanatory, not mandatory tasks. Only the Next button
-  // advances the walkthrough; users never have to operate the highlighted UI.
+  // Clicking or tapping the highlighted control advances the walkthrough
+  // automatically. Capture phase ensures this still works when app controls
+  // stop propagation or update their own state during the click.
+  useEffect(() => {
+    autoAdvancePending.current = false;
+    if (!active || off || section === "hidden" || !current) return;
+    const targetSelector = `[data-tour="${CSS.escape(current.target)}"]`;
+    const onTargetClick = (event: MouseEvent) => {
+      const clicked = event.target;
+      if (!(clicked instanceof Element) || !clicked.closest(targetSelector)) return;
+      if (autoAdvancePending.current) return;
+      autoAdvancePending.current = true;
+      window.setTimeout(() => {
+        setProgress(previous => {
+          if (previous[section] !== index) return previous;
+          if (index >= available.length - 1) {
+            localStorage.setItem(OFF_KEY, "1");
+            setOff(true);
+            window.dispatchEvent(new Event("ec:tour-off"));
+            return previous;
+          }
+          return { ...previous, [section]: previous[section] + 1 };
+        });
+        autoAdvancePending.current = false;
+      }, 0);
+    };
+    document.addEventListener("click", onTargetClick, true);
+    return () => document.removeEventListener("click", onTargetClick, true);
+  }, [active, off, section, current?.id, current?.target, index, available.length]);
+
+  // Keep Next as an alternative for users who only want to read explanations.
   useEffect(() => {
     if (!active || off || section === "hidden" || !current) { setRect(null); setRectStepId(null); return; }
     setRect(null);
@@ -288,6 +318,7 @@ export function EliteTips({
         </div>
         <h2 className="mt-2 text-[15px] font-bold text-ink">{current.title}</h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">{current.body}</p>
+        <p className="mt-2 text-[11px] font-semibold text-brand">Tap the highlighted item to continue, or use Next.</p>
         {!rect && <p className="mt-2 text-[11px] text-ink-soft">Preparing this part of the workspace…</p>}
         <div className="mt-4 flex items-center justify-between gap-3">
           <button type="button" onClick={skip} className="rounded-full border border-line px-4 py-2 text-[12px] font-semibold text-ink">Skip Tour</button>
