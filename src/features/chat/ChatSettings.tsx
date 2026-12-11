@@ -76,7 +76,7 @@ export function ChatSettings({
   return (
     <div className="fixed inset-0 z-[75] flex flex-col bg-background">
       <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2.5">
-        <button type="button" onClick={onClose} aria-label="Back" className="grid size-9 place-items-center rounded-full hover:bg-muted">
+        <button data-tour="settings-subpage-back" type="button" onClick={onClose} aria-label="Back" className="grid size-9 place-items-center rounded-full hover:bg-muted">
           <ArrowLeft className="size-5 text-ink" />
         </button>
         <p className="text-[15px] font-semibold text-ink">Chat Settings</p>
