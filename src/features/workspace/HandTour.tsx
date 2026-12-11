@@ -279,7 +279,7 @@ export function EliteTips({
     if (!active || off || activeSection === "hidden" || !current) return;
     const targetSelector = `[data-tour="${CSS.escape(current.target)}"]`;
     const advance = () => {
-      if (autoAdvancePending.current) return;
+      if (current.advanceOnClick === false || autoAdvancePending.current) return;
       autoAdvancePending.current = true;
       window.setTimeout(() => {
         setProgress(previous => {
@@ -297,28 +297,20 @@ export function EliteTips({
     };
     const onTargetClick = (event: MouseEvent) => {
       const clicked = event.target;
-      if (current.advanceOnClick === false) return;
       if (!(clicked instanceof Element) || !clicked.closest(targetSelector)) return;
       advance();
     };
-    const onTargetChange = (event: Event) => {
-      const changed = event.target;
-      if (!current.advanceOnChange || !(changed instanceof Element) || !changed.closest(targetSelector)) return;
-      advance();
-    };
-    const onTargetContextMenu = (event: MouseEvent) => {
-      const clicked = event.target;
-      if (current.advanceOnContextMenu !== true && current.advanceOnClick === false) return;
-      if (!(clicked instanceof Element) || !clicked.closest(targetSelector)) return;
-      advance();
+    const onTargetContextMenu = (event: MouseEvent) => onTargetClick(event);
+    const onChatMessageMenuOpen = () => {
+      if (current.target === "chat-message-bubble") advance();
     };
     document.addEventListener("click", onTargetClick, true);
-    document.addEventListener("change", onTargetChange, true);
     document.addEventListener("contextmenu", onTargetContextMenu, true);
+    window.addEventListener("ec:chat-message-menu-open", onChatMessageMenuOpen);
     return () => {
       document.removeEventListener("click", onTargetClick, true);
-      document.removeEventListener("change", onTargetChange, true);
       document.removeEventListener("contextmenu", onTargetContextMenu, true);
+      window.removeEventListener("ec:chat-message-menu-open", onChatMessageMenuOpen);
     };
   }, [active, off, activeSection, current?.id, current?.target, index, available.length]);
 
