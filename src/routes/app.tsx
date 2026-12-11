@@ -6171,6 +6171,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                 {menuView === "subscription" && (
                   <div className="min-h-full animate-fade-in bg-white">
                     <button
+                      data-tour="settings-subscription-back"
                       onClick={() => setMenuView(subscriptionReturnTo)}
                       className="flex min-h-14 w-full items-center gap-3 border-b border-line px-4 py-3 text-left"
                     >
