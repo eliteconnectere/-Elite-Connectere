@@ -66,12 +66,13 @@ export function AppealsPanel({ onClose }: { onClose: () => void }) {
           </div>
         )}
         <div className="space-y-2 rounded-xl border border-line bg-card p-3">
-          <select value={type} onChange={(e) => setType(e.target.value)} className="w-full rounded-lg border border-line bg-background p-2">
+          <select data-tour="settings-support-type" value={type} onChange={(e) => setType(e.target.value)} className="w-full rounded-lg border border-line bg-background p-2">
             <option value="appeal">Appeal a decision</option>
             <option value="complaint">Complaint</option>
             <option value="report">Report a problem</option>
           </select>
           <textarea
+            data-tour="settings-support-message"
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={4}
@@ -80,6 +81,7 @@ export function AppealsPanel({ onClose }: { onClose: () => void }) {
             className="w-full rounded-lg border border-line bg-background p-2"
           />
           <button
+            data-tour="settings-support-submit"
             disabled={busy || !body.trim()}
             onClick={send}
             className="rounded-lg bg-brand px-4 py-2 font-medium text-primary-foreground disabled:opacity-50"
