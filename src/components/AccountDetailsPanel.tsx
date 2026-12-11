@@ -84,7 +84,7 @@ export function AccountDetailsPanel({ email, profileName, profileAvatarUrl, enti
       </header>
 
       {page === "overview" && (
-        <main className="mx-auto w-full max-w-xl flex-1 space-y-4 p-4 pb-10">
+        <main data-tour="settings-account-details" className="mx-auto w-full max-w-xl flex-1 space-y-4 p-4 pb-10">
           <section className="flex items-center gap-3 rounded-2xl border border-line bg-soft/40 p-4">
             <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-soft shadow-sm" aria-label="Your account profile">
               {profileAvatarUrl ? (
