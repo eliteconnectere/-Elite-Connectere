@@ -1061,7 +1061,7 @@ function Conversation({
             {!draft && (
               <textarea
                 data-tour="chat-message-input"
-                ref={taRef>
+                ref={taRef}
                 value={text}
                 rows={1}
                 onChange={(e) => setText(e.target.value)}
