@@ -1253,7 +1253,7 @@ function Bubble({
   const g = useRef<{ x: number; y: number; timer: number | null; swiping: boolean; long: boolean; id: number } | null>(null);
 
   function openMenu() {
-    openMenu();
+    onMenu();
     window.dispatchEvent(new Event("ec:chat-message-menu-open"));
   }
 
