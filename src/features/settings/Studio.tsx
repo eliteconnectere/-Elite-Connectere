@@ -192,7 +192,7 @@ export function Studio({
           </div>
         )}
 
-        <section id="settings-presets" className="card-shell scroll-mt-24 rounded-2xl border border-line">
+        <section data-tour="settings-appearance-presets" id="settings-presets" className="card-shell scroll-mt-24 rounded-2xl border border-line">
           <p className="label-caps">Quick presets</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {PRESETS.map((p) => (
@@ -209,7 +209,7 @@ export function Studio({
           </div>
         </section>
 
-        <section id="settings-colours" className="card-shell scroll-mt-24 rounded-2xl border border-line">
+        <section data-tour="settings-appearance-colours" id="settings-colours" className="card-shell scroll-mt-24 rounded-2xl border border-line">
           <p className="label-caps">Colours</p>
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             {COLOR_TARGETS.map((c) => (
@@ -270,7 +270,7 @@ export function Studio({
           </label>
         </section>
 
-        <section id="settings-layout" className="card-shell scroll-mt-24 space-y-3 rounded-2xl border border-line">
+        <section data-tour="settings-appearance-layout" id="settings-layout" className="card-shell scroll-mt-24 space-y-3 rounded-2xl border border-line">
           <p className="label-caps">Cards, buttons & spacing</p>
           {range("Corner roundness", "radius", 0, 2, 0.1)}
           {range("Shadow depth", "shadow", 0, 8, 1)}
