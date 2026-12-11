@@ -50,24 +50,50 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "chat-send-message", target: "chat-send-message", title: "Send or save your edit", body: "Tap this button to send a text or image. When editing one of your eligible text messages, this same button saves the edit." },
   { id: "chat-message-bubble", target: "chat-message-bubble", title: "Open message options", body: "Long-press a message (or right-click on desktop) to open its actions. You can reply, copy text, edit your own eligible message, or delete a message." },
   { id: "chat-message-actions", target: "chat-message-actions", title: "Manage a message", body: "The action sheet shows the actions available for that message. Reply quotes it in your composer; Edit is available for your own text messages within the edit window; Delete lets you remove it for yourself, and for everyone when permitted." },
-  { id: "settings-protection", target: "settings-protection", title: "Duplicate-Send Protection", body: "Review the protection rules that help prevent the same recipient from receiving duplicate campaign messages." },
-  { id: "settings-worker", target: "settings-worker", title: "Background Worker", body: "The optional Background Worker can continue eligible campaigns outside the open app when your account has the required add-on and the worker is enabled." },
-  { id: "settings-lists", target: "settings-lists", title: "Saved Recipient Lists", body: "Find the recipient sets you have saved and load one when preparing another campaign." },
-  { id: "settings-notifications", target: "settings-notifications", title: "Notifications & Sounds", body: "Choose which events can notify you and configure available sounds, vibration and phone alerts." },
-  { id: "settings-ambient", target: "settings-ambient", title: "Ambient Effects", body: "Customise supported visual effects. Availability depends on your plan." },
-  { id: "settings-rex", target: "settings-rex", title: "Rex Studio", body: "Where available, Rex Studio contains Rex automation preferences and device-local conversation memory." },
-  { id: "settings-chat", target: "settings-chat", title: "Chat Settings", body: "Manage Private Chat preferences when Private Chat is included in your plan." },
-  { id: "settings-hotspot", target: "settings-hotspot", title: "Hotspot", body: "Manage subscription sharing and invitations from Hotspot. Review who has access before approving invitations." },
-  { id: "settings-guided-tour", target: "settings-guided-tour", title: "Guided Tour", body: "You can turn the walkthrough off or restart it whenever you need a refresher." },
-  { id: "settings-range", target: "settings-range", title: "Campaign Range Size", body: "Set the default recipient range for new campaigns and adjust the range for the current campaign." },
-  { id: "settings-support", target: "settings-support", title: "Support & Appeals", body: "Use this area to contact support, ask a question or submit an appeal." },
-  { id: "settings-controls", target: "settings-controls", title: "Feature Controls", body: "Open the available workspace feature controls, such as Smart Fill, tracker and planner options." },
-  { id: "settings-appearance", target: "settings-appearance", title: "Appearance Studio", body: "Customise the supported appearance options for your workspace. Some options require an eligible plan." },
-  { id: "settings-subscription", target: "settings-subscription", title: "Subscription", body: "Review your current plan, renewal status, upgrades and available add-ons." },
-  { id: "settings-export", target: "settings-export", title: "Export Campaign Data", body: "Download the campaign log data available to your account." },
-  { id: "settings-history", target: "settings-history", title: "Clear Activity History", body: "Clear the recorded activity feed. This is separate from campaign records and does not delete your campaigns." },
-  { id: "settings-erase", target: "settings-erase", title: "Erase Data", body: "This starts the account data-erasure process. Read the warning carefully and only continue if you intend to remove your data." },
-  { id: "settings-account", target: "settings-account", title: "Account Management", body: "Manage account details, password security and account removal options here." },
+  { id: "settings-protection", target: "settings-protection", title: "Duplicate-Send Protection", body: "This setting protects recipients from receiving the same recipient, subject and message again, including when sending rotates between Gmail profiles. Open it to see how the protection works." },
+  { id: "settings-protection-details", target: "settings-protection-details", title: "How duplicate protection works", body: "The unique send record is shared across the campaign and Gmail rotation. Revalidating does not reset completed sends; the campaign resumes with pending recipients." },
+  { id: "settings-worker", target: "settings-worker", title: "Background Worker", body: "The optional worker continues an eligible campaign when you leave the app. Open this setting to check the worker connection, campaign status and enable switch." },
+  { id: "settings-worker-explanation", target: "settings-worker-explanation", title: "When the worker is running", body: "Once a campaign is handed to the worker, it can continue while your browser or phone is offline. You can return to check sent and remaining counts, pause, continue or stop the campaign." },
+  { id: "settings-worker-control", target: "settings-worker-control", title: "Enable or purchase the worker", body: "If your add-on is active, this switch turns background sending on or off. If it is not included in your current plan, this button takes you to the add-on purchase options instead." },
+  { id: "settings-lists", target: "settings-lists", title: "Saved Recipient Lists", body: "The app keeps your most recent validated recipient sets here. Open this section to see a saved list and load it back into the workspace." },
+  { id: "settings-lists-content", target: "settings-lists-content", title: "Load a saved list", body: "Choose a saved set to put those addresses back into the recipient editor. Loading a list replaces the current unsent recipient draft, so review it before validating." },
+  { id: "settings-notifications", target: "settings-notifications", title: "Notifications & Sounds", body: "Control which app events can notify you, and configure phone alerts and sounds. Open the section to review the available notification controls." },
+  { id: "settings-notifications-phone", target: "settings-notifications-phone", title: "Enable phone alerts", body: "Use Enable to request notification permission. If iOS or your browser asks, allow notifications and also keep them enabled in your device settings." },
+  { id: "settings-notifications-options", target: "settings-notifications-options", title: "Choose notification events", body: "These switches control which workspace events can alert you. Turning one off only silences that event; it does not stop the underlying campaign or feature." },
+  { id: "settings-rex", target: "settings-rex", title: "Rex Studio", body: "Rex Studio contains Rex's device-local preferences and saved conversation memory. Open it to manage automation and memory settings." },
+  { id: "settings-rex-automation", target: "settings-rex-automation", title: "Open Rex Automation settings", body: "This card opens the separate Automation page. It controls whether Rex can independently complete supported routine tasks; sending campaigns and private messages still require your approval." },
+  { id: "settings-rex-automation-switch", target: "settings-rex-automation-switch", title: "Control Rex automation", body: "Turn this on only if you want Rex to complete supported routine tasks independently. You still approve email campaign sends and Private Chat messages." },
+  { id: "settings-rex-memory", target: "settings-rex-memory", title: "Rex memory and conversations", body: "This section stores Rex conversation history and memory on this device. You can review individual conversations or clear local Rex memory without deleting your campaigns or account." },
+  { id: "settings-chat", target: "settings-chat", title: "Chat Settings", body: "These are preferences for Private Chat, not the chat feature itself. Open them to manage your chat identity, notifications, sounds and message behaviour." },
+  { id: "settings-chat-profile", target: "settings-chat-profile", title: "Set your chat identity", body: "Your display name and username identify you to other Private Chat members. Save changes after editing; your username must follow the displayed format." },
+  { id: "settings-chat-notifications", target: "settings-chat-notifications", title: "Private Chat notifications", body: "Choose whether new messages, connection requests, accepted requests and chat sounds should alert you." },
+  { id: "settings-chat-messages", target: "settings-chat-messages", title: "Message behaviour", body: "Enter to send controls keyboard sending; Shift+Enter still adds a new line. Tappable links controls whether links in messages open when selected." },
+  { id: "settings-chat-history", target: "settings-chat-history", title: "Clear Private Chat history", body: "This hides your message history from your account while keeping your connections and the other participant's own copy. It is not the same as erasing your full account." },
+  { id: "settings-hotspot", target: "settings-hotspot", title: "Hotspot sharing", body: "Hotspot is part of Settings. It lets an eligible subscription owner share allocated Gmail access with another registered account. Each person keeps their own login, campaigns and private data." },
+  { id: "settings-hotspot-invite", target: "settings-hotspot-invite", title: "Invite a registered member", body: "Enter the member's verified Gmail address. The app checks that the person has an active Elite Connectere account before allowing an invitation." },
+  { id: "settings-hotspot-allocation", target: "settings-hotspot-allocation", title: "Set their Gmail allowance", body: "Choose the maximum number of Gmail profiles this member may connect. These slots are reserved from your plan's shared Gmail allocation." },
+  { id: "settings-hotspot-share", target: "settings-hotspot-share", title: "Share Hotspot access", body: "Tap Share access only after confirming the Gmail address and allowance. The invitation is sent to that registered account; it does not share your password or campaigns." },
+  { id: "settings-hotspot-members", target: "settings-hotspot-members", title: "Manage shared access", body: "Review each member's status and Gmail allocation. You can edit their limit, copy a pending invitation link, or remove their access. A member can disconnect their own shared Hotspot." },
+  { id: "settings-range", target: "settings-range", title: "Campaign Range Size", body: "This setting controls the default recipient-count limit for campaigns and the limit for the current campaign. It is different from the start/end positions selected in the workspace." },
+  { id: "settings-range-default", target: "settings-range-default", title: "Set the default range", body: "New campaigns start with this recipient-count limit. Change it to set the default for future campaigns." },
+  { id: "settings-range-current", target: "settings-range-current", title: "Set the current campaign range", body: "This changes the limit for the campaign you are preparing now. Use the default button if you want to restore the saved default." },
+  { id: "settings-support", target: "settings-support", title: "Support & Appeals", body: "Use this area to submit an appeal, complaint or problem report and review previous submissions. Open it to see the form." },
+  { id: "settings-support-type", target: "settings-support-type", title: "Choose the request type", body: "Select Appeal, Complaint or Report a problem so the support team knows how to route your message." },
+  { id: "settings-support-message", target: "settings-support-message", title: "Explain what happened", body: "Describe the issue clearly and include the details needed to review it. Do not include your password or other secret sign-in information." },
+  { id: "settings-support-submit", target: "settings-support-submit", title: "Send your request", body: "Submit the form to the Elite Connectere team. The panel says reviews usually take 2–3 days; you can check the status of earlier submissions below." },
+  { id: "settings-controls", target: "settings-controls", title: "Feature Controls", body: "This page controls which optional workspace tools are available, such as Smart Fill, Tracker, Planner, Activity Recording, sending modes and Ambient Effects." },
+  { id: "settings-controls-list", target: "settings-controls-list", title: "Choose a workspace tool", body: "Open a tool to manage its own settings or saved information. These controls change feature availability; they do not send campaigns by themselves." },
+  { id: "settings-appearance", target: "settings-appearance", title: "Appearance Studio", body: "Customise the workspace's colours, typography, spacing, shape and visual density. Open the studio to see the actual controls and live preview." },
+  { id: "settings-appearance-presets", target: "settings-appearance-presets", title: "Apply an appearance preset", body: "Presets apply a group of visual choices at once. You can still adjust individual colours, fonts and layout afterwards." },
+  { id: "settings-appearance-colours", target: "settings-appearance-colours", title: "Customise colours", body: "Choose which interface colour to edit, then use the colour wheel, sliders or preset swatches. The Default button restores the selected colour." },
+  { id: "settings-appearance-layout", target: "settings-appearance-layout", title: "Adjust layout and spacing", body: "Typography controls text appearance; the layout section adjusts corner roundness, shadows and spacing. The live preview shows how your choices affect the interface." },
+  { id: "settings-subscription", target: "settings-subscription", title: "Subscription", body: "Review your current plan, its status and end date, then open plan management to compare upgrades and optional add-ons." },
+  { id: "settings-subscription-current", target: "settings-subscription-current", title: "Review your current plan", body: "This section shows your active plan, status and renewal or expiry information. Background Worker is listed separately when applicable." },
+  { id: "settings-subscription-manage", target: "settings-subscription-manage", title: "Manage plans and add-ons", body: "Use this action to review plan changes and optional add-ons. You can upgrade without purchasing your current plan again." },
+  { id: "settings-export", target: "settings-export", title: "Export Campaign Data", body: "This action downloads the campaign log data available to your account. It does not delete or modify your campaigns." },
+  { id: "settings-account", target: "settings-account", title: "Account Management", body: "Open this area to manage your account details and password security. Account deletion is a separate, deliberate process with its own warning." },
+  { id: "settings-account-details", target: "settings-account-details", title: "Review account details", body: "Use the account panel to review your account information and update supported security details. Check carefully before making account-level changes." },
+
 ];
 
 
@@ -75,7 +101,7 @@ type TourCategoryId = "workspace" | "gmail" | "settings" | "chat";
 const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: string; ids: string[]; page: "workspace" | "root" | "settings" | "private-chat" | "gmail"; mode?: "elite"}> = [
   { id: "workspace", title: "Workspace", description: "Learn the main workspace, sending modes, recipients, messages and campaign controls.", ids: ["workspace-intro","standard-mode","elite-mode","group-mode","recipients","smart-fill","message","validate","pace","execute","progress"], page: "workspace" },
   { id: "gmail", title: "Gmail & Connections", description: "Learn how to connect Gmail, manage profiles and set daily sending targets.", ids: ["profiles","gmail-add","gmail-target","connect"], page: "gmail", mode: "elite" },
-  { id: "settings", title: "Settings", description: "One guided tour of Settings and its options, including Background Worker, Chat Settings, Hotspot, appearance, subscription and account controls.", ids: ELITE_TIPS.filter(s => s.id.startsWith("settings-") && !["settings-entry","settings-intro"].includes(s.id)).map(s => s.id), page: "settings" },
+  { id: "settings", title: "Settings", description: "Learn what each setting does and how to use its actual controls, including Worker, Hotspot, Chat Settings, notifications, appearance and account options.", ids: [settings-protection,settings-protection-details,settings-worker,settings-worker-explanation,settings-worker-control,settings-lists,settings-lists-content,settings-notifications,settings-notifications-phone,settings-notifications-options,settings-rex,settings-rex-automation,settings-rex-automation-switch,settings-rex-memory,settings-chat,settings-chat-profile,settings-chat-notifications,settings-chat-messages,settings-chat-history,settings-hotspot,settings-hotspot-invite,settings-hotspot-allocation,settings-hotspot-share,settings-hotspot-members,settings-range,settings-range-default,settings-range-current,settings-support,settings-support-type,settings-support-message,settings-support-submit,settings-controls,settings-controls-list,settings-appearance,settings-appearance-presets,settings-appearance-colours,settings-appearance-layout,settings-subscription,settings-subscription-current,settings-subscription-manage,settings-export,settings-account,settings-account-details], page: "settings" },
   { id: "chat", title: "Private Chat", description: "Learn to find members, connect, open conversations, send messages, attach images and manage messages.", ids: ["chat-search","chat-connect-member","chat-accept-request","chat-open-conversation","chat-message-input","chat-image-attach","chat-send-message","chat-message-bubble","chat-message-actions"], page: "private-chat" },
 ];
 
@@ -134,12 +160,13 @@ export function EliteTips({
   const [off, setOff] = useState(() => typeof window !== "undefined" ? tourDismissed() : false);
   const [forced, setForced] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<TourCategoryId | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<TourCategoryId | null>("workspace");
   const [progress, setProgress] = useState<Record<Exclude<TourSection, "hidden">, number>>({ workspace: 0, menu: 0, settings: 0 });
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [rectStepId, setRectStepId] = useState<string | null>(null);
   const autoAdvancePending = useRef(false);
-  const index = section === "hidden" ? 0 : progress[section];
+  const activeSection: TourSection = selectedCategory === "settings" ? "settings" : section;
+  const index = activeSection === "hidden" ? 0 : progress[activeSection];
 
   // Automatically dismiss the walkthrough after five minutes without user
   // activity. A deliberate click, key press, scroll or touch restarts the timer.
@@ -170,13 +197,13 @@ export function EliteTips({
   // to disappear before their elements had mounted.
   const available = useMemo(
     () => ELITE_TIPS.filter(step =>
-      section !== "hidden" &&
+      activeSection !== "hidden" &&
       (!selectedCategory || TOUR_CATEGORIES.find(c => c.id === selectedCategory)?.ids.includes(step.id)) &&
-      sectionForStep(step) === section &&
-      (!step.modes || step.modes.includes(mode) || step.modes.includes("both")) &&
+      sectionForStep(step) === activeSection &&
+      (selectedCategory !== "workspace" || !step.modes || step.modes.includes(mode) || step.modes.includes("both")) &&
       (!step.when || (step.when === "gmail-connected" ? gmailConnected : !gmailConnected))
     ),
-    [mode, section, gmailConnected, selectedCategory],
+    [mode, activeSection, gmailConnected, selectedCategory],
   );
 
   const current = forced ? ELITE_TIPS.find(s => s.id === forced) ?? null : available[index] ?? null;
@@ -209,7 +236,7 @@ export function EliteTips({
   // stop propagation or update their own state during the click.
   useEffect(() => {
     autoAdvancePending.current = false;
-    if (!active || off || section === "hidden" || !current) return;
+    if (!active || off || activeSection === "hidden" || !current) return;
     const targetSelector = `[data-tour="${CSS.escape(current.target)}"]`;
     const onTargetClick = (event: MouseEvent) => {
       const clicked = event.target;
@@ -218,14 +245,14 @@ export function EliteTips({
       autoAdvancePending.current = true;
       window.setTimeout(() => {
         setProgress(previous => {
-          if (previous[section] !== index) return previous;
+          if (previous[activeSection] !== index) return previous;
           if (index >= available.length - 1) {
             localStorage.setItem(OFF_KEY, "1");
             setOff(true);
             window.dispatchEvent(new Event("ec:tour-off"));
             return previous;
           }
-          return { ...previous, [section]: previous[section] + 1 };
+          return { ...previous, [activeSection]: previous[activeSection] + 1 };
         });
         autoAdvancePending.current = false;
       }, 0);
@@ -237,11 +264,11 @@ export function EliteTips({
       document.removeEventListener("click", onTargetClick, true);
       document.removeEventListener("contextmenu", onTargetContextMenu, true);
     };
-  }, [active, off, section, current?.id, current?.target, index, available.length]);
+  }, [active, off, activeSection, current?.id, current?.target, index, available.length]);
 
   // Keep Next as an alternative for users who only want to read explanations.
   useEffect(() => {
-    if (!active || off || section === "hidden" || !current) { setRect(null); setRectStepId(null); return; }
+    if (!active || off || activeSection === "hidden" || !current) { setRect(null); setRectStepId(null); return; }
     setRect(null);
     setRectStepId(null);
     let attempts = 0;
@@ -263,7 +290,7 @@ export function EliteTips({
         if (locate() || attempts >= 12) {
           window.clearInterval(timer);
           if (attempts >= 12 && !forced) {
-            setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
+            setProgress(previous => ({ ...previous, [activeSection]: previous[activeSection] + 1 }));
           }
         }
       }, 250);
@@ -276,7 +303,7 @@ export function EliteTips({
       window.removeEventListener("scroll", update, true);
       window.removeEventListener("resize", update);
     };
-  }, [active, off, section, current?.id, forced, available.length]);
+  }, [active, off, activeSection, current?.id, forced, available.length]);
 
   if (!active || off) return null;
   if (pickerOpen) return (
@@ -287,7 +314,7 @@ export function EliteTips({
       </div>
     </div>
   );
-  if (section === "hidden" || !current || !rect || rectStepId !== current.id) return null;
+  if (activeSection === "hidden" || !current || !rect || rectStepId !== current.id) return null;
 
   const finishTour = () => {
     localStorage.setItem(OFF_KEY, "1");
@@ -306,7 +333,7 @@ export function EliteTips({
     }
     // Move to the next explanation without requiring the user to click,
     // open, or test the feature being described.
-    setProgress(previous => ({ ...previous, [section]: previous[section] + 1 }));
+    setProgress(previous => ({ ...previous, [activeSection]: previous[activeSection] + 1 }));
   };
   const skip = (event?: ReactMouseEvent<HTMLButtonElement>) => {
     event?.preventDefault();
