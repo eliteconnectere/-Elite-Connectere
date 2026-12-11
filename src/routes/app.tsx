@@ -1107,6 +1107,16 @@ function Workspace() {
     setPanel("menu");
     setMenuView(destination);
   };
+  // Gmail connection walkthrough needs the Elite Engine profile controls visible.
+  useEffect(() => {
+    const setTourMode = (event: Event) => {
+      const requested = (event as CustomEvent<string>).detail;
+      if (requested === "elite" && mode !== "elite") switchMode("elite");
+    };
+    window.addEventListener("ec:tour-mode", setTourMode);
+    return () => window.removeEventListener("ec:tour-mode", setTourMode);
+  }, [mode]);
+
   // Guided Tour navigation: reveal the real menu page before the next step is measured.
   useEffect(() => {
     const openTourPage = (event: Event) => {
@@ -6584,7 +6594,7 @@ function removeCategory(kind: "duplicate" | "risky") {
               ) : (
                 <>
                   <button
-      data-tour={current && !current.exhausted ? "active-profile" : "profile-row"}
+                    data-tour="gmail-selector"
                     onClick={() => setSelectorOpen((o) => !o)}
                     aria-expanded={selectorOpen}
                     className="mt-2 flex w-full items-center gap-2 rounded-2xl bg-soft px-3 py-2 text-left"
@@ -6624,6 +6634,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                         ))}
                       </div>
                       <button
+                        data-tour="gmail-add"
                         onClick={() => setConnectMethodOpen(true)}
                         disabled={gmailBusy}
                         className="flex w-full items-center gap-1.5 border-t border-line px-3 py-2 text-[12.5px] font-semibold text-brand disabled:opacity-40"
