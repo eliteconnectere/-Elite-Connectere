@@ -62,6 +62,21 @@ export const ELITE_TIPS: TourStep[] = [
   { id: "settings-account", target: "settings-account", title: "Account Management", body: "Manage account details, password security and account removal options here." },
 ];
 
+
+type TourCategoryId = "workspace" | "gmail" | "tools" | "settings" | "worker" | "chat" | "hotspot" | "account" | "appearance" | "support";
+const TOUR_CATEGORIES: Array<{id: TourCategoryId; title: string; description: string; ids: string[]; page: "workspace" | "root" | "settings"}> = [
+  { id: "workspace", title: "Workspace", description: "Learn the main workspace, sending modes, recipients, messages and campaign controls.", ids: ["workspace-intro","standard-mode","elite-mode","group-mode","recipients","smart-fill","message","validate","pace","profiles","execute","progress"], page: "workspace" },
+  { id: "gmail", title: "Gmail & Connections", description: "Learn how to connect Gmail and manage connected profiles.", ids: ["profiles","connect"], page: "workspace" },
+  { id: "tools", title: "Workspace Tools", description: "Explore Rotation, Quarantine, Activity History and Planner.", ids: ["menu","menu-rotation","menu-quarantine","menu-activity","menu-planner"], page: "root" },
+  { id: "settings", title: "Settings", description: "Understand the available settings and workspace preferences.", ids: ELITE_TIPS.filter(s => s.id.startsWith("settings-")).map(s => s.id), page: "settings" },
+  { id: "worker", title: "Background Worker", description: "Learn how the optional background campaign worker is controlled.", ids: ["settings-worker"], page: "settings" },
+  { id: "chat", title: "Private Chat", description: "Explore Private Chat preferences and controls.", ids: ["settings-chat"], page: "settings" },
+  { id: "hotspot", title: "Hotspot", description: "Learn subscription sharing, invitations and access management.", ids: ["settings-hotspot"], page: "settings" },
+  { id: "account", title: "Account & Subscription", description: "Explore plans, account management, data export and account controls.", ids: ["settings-subscription","settings-export","settings-erase","settings-account"], page: "settings" },
+  { id: "appearance", title: "Appearance Studio", description: "Learn the appearance and visual customisation controls.", ids: ["settings-appearance","settings-ambient"], page: "settings" },
+  { id: "support", title: "Help & Support", description: "Find support, appeals and assistance options.", ids: ["settings-support"], page: "settings" },
+];
+
 function readDismissed(): string[] {
   try { return JSON.parse(localStorage.getItem(DISMISS_KEY) ?? "[]"); } catch { return []; }
 }
@@ -116,6 +131,8 @@ export function EliteTips({
 }) {
   const [off, setOff] = useState(() => typeof window !== "undefined" ? tourDismissed() : false);
   const [forced, setForced] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<TourCategoryId | null>(null);
   const [progress, setProgress] = useState<Record<Exclude<TourSection, "hidden">, number>>({ workspace: 0, menu: 0, settings: 0 });
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [rectStepId, setRectStepId] = useState<string | null>(null);
@@ -127,11 +144,12 @@ export function EliteTips({
   const available = useMemo(
     () => ELITE_TIPS.filter(step =>
       section !== "hidden" &&
+      (!selectedCategory || TOUR_CATEGORIES.find(c => c.id === selectedCategory)?.ids.includes(step.id)) &&
       sectionForStep(step) === section &&
       (!step.modes || step.modes.includes(mode) || step.modes.includes("both")) &&
       (!step.when || (step.when === "gmail-connected" ? gmailConnected : !gmailConnected))
     ),
-    [mode, section, gmailConnected],
+    [mode, section, gmailConnected, selectedCategory],
   );
 
   const current = forced ? ELITE_TIPS.find(s => s.id === forced) ?? null : available[index] ?? null;
@@ -144,14 +162,14 @@ export function EliteTips({
       setRect(null);
       setRectStepId(null);
     };
-    const onForced = (e: Event) => {
+    const onPicker = () => { setPickerOpen(true); setForced(null); setRect(null); setOff(false); };\n    const onForced = (e: Event) => {
       setForced((e as CustomEvent<string>).detail);
       setOff(false);
     };
-    window.addEventListener("ec:tips-reset", sync);
+    window.addEventListener("ec:tour-picker-open", onPicker);\n    window.addEventListener("ec:tips-reset", sync);
     window.addEventListener("ec:show-tip", onForced);
     return () => {
-      window.removeEventListener("ec:tips-reset", sync);
+      window.removeEventListener("ec:tour-picker-open", onPicker);\n      window.removeEventListener("ec:tips-reset", sync);
       window.removeEventListener("ec:show-tip", onForced);
     };
   }, []);
@@ -194,7 +212,7 @@ export function EliteTips({
     };
   }, [active, off, section, current?.id, forced, available.length]);
 
-  if (!active || off || section === "hidden" || !current || !rect || rectStepId !== current.id) return null;
+  if (!active || off) return null;\n  if (pickerOpen) return (\n    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/45 p-4">\n      <div role="dialog" aria-modal="true" aria-label="Choose a Guided Tour category" className="max-h-[82vh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-white p-4 shadow-2xl">\n        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-brand">Guided Tour</p><h2 className="mt-1 text-lg font-bold text-ink">What would you like to explore?</h2><p className="mt-1 text-xs text-ink-soft">Choose one category. Only explanations from that area will appear.</p></div><button type="button" aria-label="Close" onClick={() => setPickerOpen(false)} className="rounded-full border border-line px-3 py-1 text-sm">×</button></div>\n        <div className="mt-4 grid gap-2">{TOUR_CATEGORIES.map(category => <button key={category.id} type="button" onClick={() => { setSelectedCategory(category.id); setProgress(previous => ({...previous, workspace: 0, menu: 0, settings: 0})); setPickerOpen(false); window.dispatchEvent(new CustomEvent("ec:tour-open", {detail: category.page})); }} className="rounded-xl border border-line p-3 text-left transition hover:border-brand hover:bg-soft"><span className="block text-sm font-bold text-ink">{category.title}</span><span className="mt-0.5 block text-xs leading-relaxed text-ink-soft">{category.description}</span></button>)}</div>\n      </div>\n    </div>\n  );\n  if (section === "hidden" || !current || !rect || rectStepId !== current.id) return null;
 
   const next = () => {
     if (forced) { setForced(null); return; }
