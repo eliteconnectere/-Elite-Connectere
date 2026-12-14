@@ -12,6 +12,7 @@ export const Route = createFileRoute("/reset-password")({
       { property: "og:description", content: "Set a new password for your Master Login." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: ResetPassword,
