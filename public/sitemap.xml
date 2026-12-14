@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://eliteconnectere.site/</loc><priority>1.0</priority></url>
-  <url><loc>https://eliteconnectere.site/privacy</loc><priority>0.5</priority></url>
-  <url><loc>https://eliteconnectere.site/terms</loc><priority>0.5</priority></url>
-  <url><loc>https://eliteconnectere.site/learn-more</loc><priority>0.6</priority></url>
+  <url><loc>https://eliteconnectere.site/learn-more</loc><priority>0.8</priority></url>
+  <url><loc>https://eliteconnectere.site/rex</loc><priority>0.8</priority></url>
+  <url><loc>https://eliteconnectere.site/support</loc><priority>0.6</priority></url>
+  <url><loc>https://eliteconnectere.site/privacy</loc><priority>0.4</priority></url>
+  <url><loc>https://eliteconnectere.site/terms</loc><priority>0.4</priority></url>
 </urlset>
