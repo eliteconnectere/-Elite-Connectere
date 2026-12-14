@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { GOOGLE_REVIEW_MODE } from "@/lib/reviewMode";
 import { REVIEW_HEAD, ReviewLanding } from "@/features/review/ReviewPages";
 import { getWorkspaceDisplaySession } from "@/features/workspace/offline-session";
@@ -100,34 +100,27 @@ const STEPS = [
 /** If already signed in, open workspace — homepage is only for logged-out / after logout. */
 function HomeEntry() {
   const navigate = useNavigate();
-  const [ready, setReady] = useState(false);
-  const [authed, setAuthed] = useState(false);
 
+  // Render the public landing page immediately, including during server rendering.
+  // A signed-in visitor is redirected after the client restores their workspace
+  // session; crawlers and logged-out visitors receive the actual page content
+  // without waiting for browser storage or a session lookup.
   useEffect(() => {
     let cancelled = false;
-    void getWorkspaceDisplaySession().then((session) => {
-      if (cancelled) return;
-      if (session) {
-        setAuthed(true);
-        void navigate({ to: "/app" });
-      } else {
-        setReady(true);
-      }
-    }).catch(() => {
-      if (!cancelled) setReady(true);
-    });
+    void getWorkspaceDisplaySession()
+      .then((session) => {
+        if (!cancelled && session) {
+          void navigate({ to: "/app" });
+        }
+      })
+      .catch(() => {
+        // Keep the public landing page available if session restoration fails.
+      });
     return () => {
       cancelled = true;
     };
   }, [navigate]);
 
-  if (authed || !ready) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-[13px] text-ink-soft">
-        Opening workspace…
-      </div>
-    );
-  }
   return <Landing />;
 }
 
