@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Mail, MessageSquare, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
-import { normalizeGmailAddress, isValidGmailAddress } from "@/lib/gmail-email";
 
 const URL = "https://eliteconnectere.site/support";
 const TITLE = "Support · Elite Connectere";
@@ -30,15 +29,19 @@ function SupportPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const normalizedEmail = normalizeGmailAddress(email);
-    if (!name.trim() || !normalizedEmail || !message.trim()) {
+    const senderName = name.trim();
+    const senderEmail = email.trim();
+    const inquiry = message.trim();
+    if (!senderName || !senderEmail || !inquiry) {
       toast.error("Please fill in name, email, and message.");
       return;
     }
-    if (!isValidGmailAddress(normalizedEmail)) { toast.error("Enter a Gmail username or a valid @gmail.com address."); return; }
-    toast.error("The Elite Connectere support inbox has not been configured yet. Please contact support through the app.");
-    return;
+    const subject = encodeURIComponent("Elite Connectere support request");
+    const body = encodeURIComponent(
+      `Name: ${senderName}\nReply email: ${senderEmail}\n\nMessage:\n${inquiry}`,
+    );
     toast.success("Opening your email app…");
+    window.location.href = `mailto:eliteconnectere@gmail.com?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -62,7 +65,7 @@ function SupportPage() {
           <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
             <Mail className="size-4 text-brand" /> Direct email
           </p>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">Use the inquiry form below to contact the Elite Connectere support team.</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">Email eliteconnectere@gmail.com directly, or use the inquiry form below to prepare a message in your email app.</p>
         </div>
 
         <form onSubmit={submit} className="mt-6 space-y-3 rounded-2xl border border-line bg-card p-4">
@@ -79,8 +82,7 @@ function SupportPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            onBlur={() => setEmail((value) => normalizeGmailAddress(value))}
-            placeholder="Your Gmail username or address"
+            placeholder="Your email address"
             className="w-full rounded-xl border border-line px-3 py-2.5 text-[13px] outline-none focus:border-ink/30"
           />
           <textarea
@@ -97,7 +99,7 @@ function SupportPage() {
             Send inquiry
           </button>
           <p className="text-center text-[11px] text-ink-soft">
-            Your inquiry is validated. The support inbox will be enabled soon.
+            Your email app will open with your inquiry ready to send.
           </p>
         </form>
 
