@@ -22,7 +22,7 @@ import {
 const URL = "https://eliteconnectere.site/";
 const TITLE = GOOGLE_REVIEW_MODE ? REVIEW_HEAD.home.title : "Elite Connectere — AI-Powered Campaign Workspace with Rex";
 const DESC = GOOGLE_REVIEW_MODE ? REVIEW_HEAD.home.desc :
-  "Elite Connectere is an AI-powered outreach workspace with Rex, an AI Workspace Agent designed to reason, create, and operate connected app features with approval for consequential actions.";
+  "Elite Connectere is an AI-powered email outreach, campaign management and automation workspace built for professionals and businesses. It features Rex, an intelligent AI Workspace Agent designed to reason, understand instructions, create content and operate connected workspace features, with user approval required for consequential actions. Beyond AI assistance, Elite Connectere provides personalised bulk email campaigns, connected Gmail delivery and Cloud Background Workers that allow successfully handed-off campaigns to continue processing on dedicated cloud infrastructure, independently of an open browser, phone or personal internet connection. By bringing intelligent assistance, campaign automation and independent cloud execution together, Elite Connectere provides a smarter, more connected environment for managing and running email outreach operations.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
