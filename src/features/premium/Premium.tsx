@@ -250,7 +250,11 @@ export function PremiumUnlock({
           </section>
         )}
         {entitlements.backgroundWorker && (
-          <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-800">Background Worker add-on is active on this account.</p>
+          <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-800">
+            {entitlements.communityPromo
+              ? "Background Worker is included in your 15-day Bloodline Welcome Promo (up to 3,000 recipient emails per rolling 24 hours)."
+              : "Background Worker add-on is active on this account."}
+          </p>
         )}
         <div className="mt-3 space-y-2">
           {options.length > 0 ? options.map((id) => (
