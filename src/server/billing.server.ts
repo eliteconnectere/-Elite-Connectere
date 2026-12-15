@@ -6,6 +6,7 @@
 export const TRIAL_DAYS = 5;
 export const PROMO_DAYS = 15;
 export const TRIAL_PROFILES_PER_DAY = 5;
+export const COMMUNITY_PROMO_DAILY_SEND_LIMIT = 3_000;
 
 export type BillingRow = {
   user_id: string;
@@ -100,8 +101,8 @@ export type Entitlements = {
  * Background Worker is an optional subscription add-on. Company owners and
  * Company Admins retain it as part of their Company tier.
  */
-export function backgroundWorkerAllowed(ent: { plan: Entitlements["plan"]; company: boolean; companyAdmin?: boolean | undefined; workerAddon?: boolean | undefined }): boolean {
-  return ent.company === true || ent.companyAdmin === true || (ent.workerAddon === true &&
+export function backgroundWorkerAllowed(ent: { plan: Entitlements["plan"]; company: boolean; companyAdmin?: boolean | undefined; workerAddon?: boolean | undefined; communityPromo?: boolean | undefined }): boolean {
+  return ent.communityPromo === true || ent.company === true || ent.companyAdmin === true || (ent.workerAddon === true &&
     (ent.plan === "starter" || ent.plan === "standard" || ent.plan === "premium" || ent.plan === "promaxx"));
 }
 
@@ -192,18 +193,24 @@ export async function reserveSendAllowance(
 ) {
   const count = Math.floor(Number(recipientCount));
   if (!Number.isSafeInteger(count) || count < 1 || count > 500) throw new Error("Invalid account allowance reservation count.");
-  if (entitlement.allowance == null) return { reserved: true, reservationId: null as string | null };
+  const promoDailyAllowance = entitlement.communityPromo === true ? COMMUNITY_PROMO_DAILY_SEND_LIMIT : null;
+  const effectiveAllowance = promoDailyAllowance ?? entitlement.allowance;
+  if (effectiveAllowance == null) return { reserved: true, reservationId: null as string | null };
   const { teamUserIdsFor } = await import("@/server/team.server");
   const team = await teamUserIdsFor(userId, masterEmail);
   const ownerUserId = team?.ownerUserId ?? userId;
   const userIds = team?.userIds?.length ? team.userIds : [userId];
-  const periodStart = billingRow.plan_started_at ??
-    (billingRow.subscribed_until ? new Date(new Date(billingRow.subscribed_until).getTime() - PLAN_DAYS * 86_400_000).toISOString() : billingRow.registered_at);
+  // The Welcome Promo has a rolling 24-hour allowance. Paid plans retain their
+  // existing subscription-period allowance and Company remains unlimited.
+  const periodStart = promoDailyAllowance != null
+    ? new Date(Date.now() - 86_400_000).toISOString()
+    : billingRow.plan_started_at ??
+      (billingRow.subscribed_until ? new Date(new Date(billingRow.subscribed_until).getTime() - PLAN_DAYS * 86_400_000).toISOString() : billingRow.registered_at);
   const reservationId = crypto.randomUUID();
   const db = await admin() as any;
   const { data, error } = await db.rpc("reserve_workspace_send_allowance", {
     p_reservation_id: reservationId, p_owner_user_id: ownerUserId, p_actor_user_id: userId,
-    p_user_ids: userIds, p_period_start: periodStart, p_allowance: entitlement.allowance,
+    p_user_ids: userIds, p_period_start: periodStart, p_allowance: effectiveAllowance,
     p_recipient_count: count, p_lease_seconds: 300,
   });
   if (error) throw error;
@@ -341,7 +348,7 @@ export async function entitlementsFor(
   // connected Gmail profiles. The promo is anchored to registered_at.
   const promoActive = !company && !companyAdmin && !paid &&
     new Date(promoEndsAt).getTime() > now;
-  const launchAccess = promoActive;
+  const launchAccess = promoActive && !isAssistant;
   return {
     premium: companyTier || paid || launchAccess || GOOGLE_REVIEW_MODE,
     trialActive: trialActive && !launchAccess,
@@ -363,7 +370,7 @@ export async function entitlementsFor(
     isAssistant,
     assistantGmailCap: launchAccess ? 25 : assistantGmailCap,
     communityPromo: launchAccess,
-    backgroundWorker: backgroundWorkerAllowed({ plan, company, companyAdmin, workerAddon: row.background_worker_enabled === true }),
+    backgroundWorker: backgroundWorkerAllowed({ plan, company, companyAdmin, workerAddon: row.background_worker_enabled === true, communityPromo: launchAccess }),
     sharingBlocked: launchAccess ? false : sharingBlocked,
     sharingBlockReason: launchAccess ? null : sharingBlockReason,
   };
