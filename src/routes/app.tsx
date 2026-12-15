@@ -5180,7 +5180,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                         </p>
                         {entitlements?.communityPromo && (
                           <p className="mt-3 rounded-xl border border-brand/25 bg-brand/5 px-3 py-2.5 text-[11px] font-semibold leading-relaxed text-ink">
-                            Your 15-day Bloodline Welcome Promo includes Background Worker access with up to 3,000 recipient emails per rolling 24 hours. No separate worker add-on is required.
+                            Background Worker is included during your first 5 trial days, with up to 3,000 recipient emails per rolling 24 hours. After day 5, a qualifying subscription or worker add-on is required.
                           </p>
                         )}
                         {entitlements?.backgroundWorker ? (
@@ -5912,7 +5912,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                         </p>
                         {entitlements?.communityPromo && (
                           <p className="mt-3 rounded-xl border border-brand/25 bg-brand/5 px-3 py-2.5 text-[11px] font-semibold leading-relaxed text-ink">
-                            Your 15-day Bloodline Welcome Promo includes Background Worker access with up to 3,000 recipient emails per rolling 24 hours. No separate worker add-on is required.
+                            Background Worker is included during your first 5 trial days, with up to 3,000 recipient emails per rolling 24 hours. After day 5, a qualifying subscription or worker add-on is required.
                           </p>
                         )}
                         {entitlements?.backgroundWorker ? (
