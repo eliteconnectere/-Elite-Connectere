@@ -38,7 +38,7 @@ async function hasRexAccess(userId: string): Promise<boolean> {
   if (error || !data?.user) throw new Error("Rex could not verify your workspace access.");
   const billing = await ensureBilling(userId, data.user.created_at);
   const entitlements = await entitlementsFor(billing, data.user.email);
-  return entitlements.communityPromo === true ||
+  return entitlements.earlyAccessActive === true ||
     entitlements.company === true ||
     entitlements.companyAdmin === true ||
     entitlements.plan === "promaxx";
@@ -372,7 +372,7 @@ export const askEliteAssist = createServerFn({
 
   .handler(async ({ data, context }) => {
     if (!(await hasRexAccess(context.userId))) {
-      throw new Error("Rex AI is available during the 15-day Bloodline promotion and with Elite Connectere ProMaxx or Company access.");
+      throw new Error("Rex AI is included during the first 5 days of your free trial and with Elite Connectere ProMaxx or Company access.");
     }
 
     const suppliedRexConfig = data.account?.["rexConfig"];
