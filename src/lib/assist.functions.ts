@@ -20,7 +20,7 @@ export type RexClientAction =
   | { type: "create_planner"; kind: "Note" | "Plan" | "Template"; title: string; body: string }
   | { type: "create_snippet"; title: string; subject: string; body: string; category: "direct" | "friendly" | "partnership" | "followup" | "value" }
   | { type: "validate_recipients" }
-  | { type: "control_campaign"; action: "pause" | "resume" | "stop" }
+  | { type: "control_campaign"; action: "pause" | "resume" | "stop" | "cancel_schedule"; campaignId?: string }
   | { type: "prepare_campaign" }
   | { type: "send_private_chat"; recipient: string; body: string }
   | { type: "save_memory"; category: string; content: string }
@@ -1493,6 +1493,13 @@ do not invent it.
       if (validateCall) toolTags.push("[[REX_VALIDATE_RECIPIENTS]]");
       if (prepareCall) toolTags.push("[[REX_PREPARE_CAMPAIGN]]");
       if (controlAction === "pause" || controlAction === "resume" || controlAction === "stop") toolTags.push("[[REX_CONTROL_CAMPAIGN:" + controlAction + "]]");
+      if (controlAction === "cancel_schedule") {
+        const campaignId = String(controlCall?.args?.campaign_id ?? "").trim();
+        if (!/^[0-9a-f-]{36}$/i.test(campaignId)) {
+          return (reply ? sanitizeAssistantReply(reply) + "\n\n" : "") + "I need to identify the exact scheduled campaign before cancelling it. I will not change any campaign or worker setting.";
+        }
+        toolTags.push("[[REX_CONTROL_CAMPAIGN:cancel_schedule:" + campaignId + "]]");
+      }
 
       if (updateWorkspaceSettingCall) {
         const settingKey = String(updateWorkspaceSettingCall.args?.setting_key ?? "");
