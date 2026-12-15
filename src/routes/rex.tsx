@@ -3,15 +3,20 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/rex")({
   head: () => ({
     meta: [
-      { title: "Rex AI — Elite Connectere Workspace Agent" },
+      { title: "Rex AI Workspace Agent | Elite Connectere" },
       {
         name: "description",
         content:
-          "Meet Rex AI, Elite Connectere's workspace agent. Learn how Rex assists with campaigns and connected workspace tools, and how cloud campaign execution works.",
+          "Discover Rex AI, the intelligent workspace agent in Elite Connectere. Explore AI-assisted campaign workflows, connected tools, and cloud background workers.",
       },
       { property: "og:title", content: "Rex AI — Elite Connectere" },
       { property: "og:description", content: "Rex AI helps you work across Elite Connectere. The Background Worker executes eligible campaigns in the cloud." },
       { property: "og:url", content: "https://eliteconnectere.site/rex" },
+      { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://eliteconnectere.site/icon-512.png" },
+      { property: "og:image:alt", content: "Rex AI workspace agent by Elite Connectere" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://eliteconnectere.site/icon-512.png" },
     ],
     links: [{ rel: "canonical", href: "https://eliteconnectere.site/rex" }],
   }),
