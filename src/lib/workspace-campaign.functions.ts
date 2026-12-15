@@ -423,7 +423,11 @@ export const scheduleWorkspaceCampaign = createServerFn({ method: "POST" })
     return { campaignId, scheduledAt: due.toISOString() };
   })
   .handler(async ({ data, context }) => {
-    await requireWorker(context.userId, context.claims);
+    const { loadWorkerAccess, assertBackgroundWorkerAllowed } = await import("@/server/workerAccess.server");
+    const access = await loadWorkerAccess(context.userId, (context.claims as { email?: string } | undefined)?.email);
+    // Approval of a scheduled campaign also authorizes activating its required
+    // cloud execution service. Entitlement is still checked on the server.
+    assertBackgroundWorkerAllowed(access.ent);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
     const campaign = await ownedCampaign(db, context.userId, data.campaignId);
@@ -442,13 +446,43 @@ export const scheduleWorkspaceCampaign = createServerFn({ method: "POST" })
       .select("id,status,scheduled_at,subject,recipient_count").maybeSingle();
     if (error) throw error;
     if (!updated) throw new Error("The campaign changed state before it could be scheduled. Refresh the workspace and try again.");
+
+    // Enable the owner toggle only after the campaign is safely scheduled.
+    // Do not call setBackgroundWorkerEnabled here: that control may resume an
+    // unrelated paused campaign. This path only activates the worker for the
+    // newly approved future schedule.
+    if (!access.enabled) {
+      const { error: enableError } = await db.from("workspace_worker_settings").upsert({
+        user_id: context.userId,
+        enabled: true,
+        live_status: "starting",
+        live_message: "Background Worker is starting for your approved scheduled campaign.",
+        last_seen_at: now,
+        updated_at: now,
+      }, { onConflict: "user_id" });
+      if (enableError) {
+        await db.from("workspace_campaigns").update({
+          status: "ready", scheduled_at: null, updated_at: new Date().toISOString(),
+          last_error: "Background Worker could not be enabled. The schedule was not retained.",
+        }).eq("id", campaign.id).eq("user_id", context.userId)
+          .eq("status", "scheduled").eq("scheduled_at", updated.scheduled_at);
+        throw new Error("The campaign was not left scheduled because Background Worker could not be enabled. Please try again.");
+      }
+      await db.from("workspace_worker_events").insert({
+        user_id: context.userId, campaign_id: campaign.id, event_type: "worker_enabled",
+        message: "Background Worker was automatically enabled after you approved this scheduled campaign.",
+        metadata: { scheduledAt: updated.scheduled_at },
+        created_at: now,
+      });
+    }
+
     await db.from("workspace_worker_events").insert({
       user_id: context.userId, campaign_id: campaign.id, event_type: "campaign_scheduled",
-      message: "Campaign scheduled. The Background Worker will start it at the selected time.",
+      message: "Campaign scheduled. Background Worker is enabled and will start it at the selected time.",
       metadata: { scheduledAt: updated.scheduled_at, recipientCount: Number(updated.recipient_count ?? rows.length) },
       created_at: now,
     });
-    return { ok: true as const, campaignId: updated.id, status: updated.status, scheduledAt: updated.scheduled_at, recipientCount: Number(updated.recipient_count ?? rows.length) };
+    return { ok: true as const, campaignId: updated.id, status: updated.status, scheduledAt: updated.scheduled_at, recipientCount: Number(updated.recipient_count ?? rows.length), workerEnabled: true as const };
   });
 
 /** Cancel only the future start; preserve the campaign row and all recipient records. */
