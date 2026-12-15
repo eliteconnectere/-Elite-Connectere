@@ -3,10 +3,11 @@
 // restart on refresh, logout or reinstall.
 
 /** Elite Engine free trial, anchored to the server-side account creation time. */
-export const TRIAL_DAYS = 5;
-export const PROMO_DAYS = 15;
+export const TRIAL_DAYS = 15;
+export const EARLY_TRIAL_ACCESS_DAYS = 5;
+export const PROMO_DAYS = TRIAL_DAYS;
 export const TRIAL_PROFILES_PER_DAY = 5;
-export const COMMUNITY_PROMO_DAILY_SEND_LIMIT = 3_000;
+export const TRIAL_EARLY_ACCESS_DAILY_SEND_LIMIT = 3_000;
 
 export type BillingRow = {
   user_id: string;
@@ -89,8 +90,11 @@ export type Entitlements = {
   companyAdmin?: boolean;
   isAssistant?: boolean;
   assistantGmailCap?: number | null;
-  /** Time-limited Bloodline promotional access */
+  /** Legacy internal flag for the 15-day free-trial workspace entitlement. */
   communityPromo?: boolean;
+  /** Rex AI and Background Worker are included only during the first 5 trial days. */
+  earlyAccessActive?: boolean;
+  earlyAccessEndsAt?: string;
   /** Railway Background Worker: separately purchased add-on or Company tier. */
   backgroundWorker: boolean;
   sharingBlocked: boolean;
@@ -193,7 +197,7 @@ export async function reserveSendAllowance(
 ) {
   const count = Math.floor(Number(recipientCount));
   if (!Number.isSafeInteger(count) || count < 1 || count > 500) throw new Error("Invalid account allowance reservation count.");
-  const promoDailyAllowance = entitlement.communityPromo === true ? COMMUNITY_PROMO_DAILY_SEND_LIMIT : null;
+  const promoDailyAllowance = entitlement.earlyAccessActive === true ? TRIAL_EARLY_ACCESS_DAILY_SEND_LIMIT : null;
   const effectiveAllowance = promoDailyAllowance ?? entitlement.allowance;
   if (effectiveAllowance == null) return { reserved: true, reservationId: null as string | null };
   const { teamUserIdsFor } = await import("@/server/team.server");
@@ -243,7 +247,9 @@ export async function entitlementsFor(
   const company = (masterEmail ?? "").trim().toLowerCase() === COMPANY_MASTER_EMAIL;
   const companyAdmin = companyRole !== null;
   const trialEndsAt = plus(row.registered_at, TRIAL_DAYS);
-  const promoEndsAt = plus(row.registered_at, PROMO_DAYS);
+  const promoEndsAt = plus(row.registered_at, TRIAL_DAYS);
+  const earlyAccessEndsAt = plus(row.registered_at, EARLY_TRIAL_ACCESS_DAYS);
+  const earlyAccessActive = new Date(earlyAccessEndsAt).getTime() > now;
   const normalized = normalizePlan(row.plan);
   const paid =
     Boolean(row.subscribed_until && new Date(row.subscribed_until).getTime() > now) &&
@@ -351,9 +357,10 @@ export async function entitlementsFor(
   const promoActive = !company && !companyAdmin && !paid &&
     new Date(promoEndsAt).getTime() > now;
   const launchAccess = promoActive && !isAssistant;
+  const trialEarlyAccess = earlyAccessActive && !isAssistant;
   return {
     premium: companyTier || paid || launchAccess || GOOGLE_REVIEW_MODE,
-    trialActive: trialActive && !launchAccess,
+    trialActive,
     trialEndsAt,
     promoActive: launchAccess,
     promoEndsAt,
@@ -372,7 +379,9 @@ export async function entitlementsFor(
     isAssistant,
     assistantGmailCap: launchAccess ? 25 : assistantGmailCap,
     communityPromo: launchAccess,
-    backgroundWorker: backgroundWorkerAllowed({ plan, company, companyAdmin, workerAddon: row.background_worker_enabled === true, communityPromo: launchAccess }),
+    earlyAccessActive: trialEarlyAccess,
+    earlyAccessEndsAt,
+    backgroundWorker: backgroundWorkerAllowed({ plan, company, companyAdmin, workerAddon: row.background_worker_enabled === true, earlyAccessActive: trialEarlyAccess }),
     sharingBlocked: launchAccess ? false : sharingBlocked,
     sharingBlockReason: launchAccess ? null : sharingBlockReason,
   };
