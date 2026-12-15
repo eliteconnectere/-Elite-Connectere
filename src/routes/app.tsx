@@ -830,7 +830,7 @@ function Workspace() {
     };
   }, []);
   const [entitlements, setEntitlements] = useState<Entitlements | null>(null);
-  // Railway Background Worker (eligible paid plans, Company, and active Welcome Promo). Entitlement and toggle are server-verified.
+  // Railway Background Worker (eligible paid plans, Company, or the first five days of the free trial). Entitlement and toggle are server-verified.
   const [workerStatus, setWorkerStatus] = useState<BackgroundWorkerStatus | null>(null);
   const [workerStatusLoaded, setWorkerStatusLoaded] = useState(false);
   const [workerBusy, setWorkerBusy] = useState(false);
@@ -969,7 +969,7 @@ function Workspace() {
   const canCustomize = isCompany || Boolean(entitlements?.customization) || Boolean(entitlements?.companyAdmin);
   const canEditTarget = canCustomize || Boolean(entitlements?.communityPromo);
   const rexEligible = isCompany || Boolean(entitlements?.company) || Boolean(entitlements?.companyAdmin) ||
-    Boolean(entitlements?.communityPromo) || entitlements?.plan === "promaxx";
+    Boolean(entitlements?.earlyAccessActive) || entitlements?.plan === "promaxx";
   useEffect(() => {
     if (entitlements && !rexEligible) {
       setAssistOpen(false);
@@ -1196,7 +1196,7 @@ function Workspace() {
 
   const settingsSearchItems: Array<[string, string, typeof menuView, string]> = [
     ["Duplicate-send protection", "Permanent duplicate protection and Gmail rotation", "campaignProtection", "duplicate duplicate protection permanent protection gmail rotation plan 3"],
-    ["Background Worker", "Keep campaigns sending while the app is closed (eligible plans and Welcome Promo)", "backgroundWorker", "background worker railway server closed app offline promaxx keep sending"],
+    ["Background Worker", "Keep campaigns sending while the app is closed (eligible plans and the first five trial days)", "backgroundWorker", "background worker railway server closed app offline promaxx keep sending"],
     ["Sending sounds", "Feature Controls / Notifications & Sounds", "notifications", "sound sounds sending send air swish notification audio ringtone"],
     ["Saved recipient lists", "Saved email sets", "history", "history smart fill saved sets email"],
     ["Feature Controls", "Smart Fill, tracker, planner and sending modes", "tools", "tools visibility tracker planner sending modes"],
@@ -4162,7 +4162,7 @@ function removeCategory(kind: "duplicate" | "risky") {
               setAssistOpen(false);
               setRexStudioOpen(false);
               setRexReturnAvailable(false);
-              askUpgrade("Rex AI and Rex Studio are available during the 15-day Bloodline promotion and with Elite Connectere ProMaxx or Company access.", false, ["promaxx"]);
+              askUpgrade("Rex AI and Rex Studio are included during the first 5 days of your free trial, and with Elite Connectere ProMaxx or Company access.", false, ["promaxx"]);
               return;
             }
             setRexReturnAvailable(true);
@@ -6602,7 +6602,7 @@ function removeCategory(kind: "duplicate" | "risky") {
               </div>
               {entitlements?.communityPromo && (
                 <p className="mt-2 rounded-xl border border-brand/25 bg-brand/5 px-3 py-2 text-[11px] leading-relaxed text-ink-soft">
-                  December Bloodline privilege: enjoy the full workspace for 15 days from your account registration, connect up to 25 Gmail accounts, and use Elite Engine campaign features. Night Mode and interface customization remain locked.
+                  Your 15-day free trial includes workspace access, up to 25 Gmail connections, and Elite Engine campaign features. Rex AI and Background Worker are included only during your first 5 days. Night Mode and interface customization remain subscription features.
                 </p>
               )}
 
@@ -7745,7 +7745,7 @@ function removeCategory(kind: "duplicate" | "risky") {
           onOpenRex={() => {
             setChatOpen(false);
             if (rexEligible) setAssistOpen(true);
-            else askUpgrade("Rex AI is available during the 15-day Bloodline promotion and with Elite Connectere ProMaxx.", false, ["promaxx"]);
+            else askUpgrade("Rex AI is included during the first 5 days of your free trial and with Elite Connectere ProMaxx.", false, ["promaxx"]);
           }}
         />
       )}
