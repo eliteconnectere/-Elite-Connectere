@@ -19,12 +19,12 @@ describe("Plan-specific upgrade options", () => {
 });
 
 describe("Background Worker entitlements", () => {
-  it("includes active Welcome Promo users without requiring a paid add-on", () => {
-    expect(backgroundWorkerAllowed({ plan: "free", company: false, communityPromo: true })).toBe(true);
+  it("includes free-trial users during the first five days without requiring a paid add-on", () => {
+    expect(backgroundWorkerAllowed({ plan: "free", company: false, earlyAccessActive: true })).toBe(true);
   });
 
-  it("does not unlock Background Worker for ordinary free users", () => {
-    expect(backgroundWorkerAllowed({ plan: "free", company: false, communityPromo: false })).toBe(false);
+  it("locks trial-included Background Worker after day five", () => {
+    expect(backgroundWorkerAllowed({ plan: "free", company: false, earlyAccessActive: false })).toBe(false);
   });
 
   it("preserves Company access and existing paid add-on access", () => {
