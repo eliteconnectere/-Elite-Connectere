@@ -8146,6 +8146,14 @@ Please explain this feature and help me with it. Keep this as a discussion first
           resumeConversationId={rexResumeConversationId}
           onPrepareCampaign={prepareCurrentCampaignForRex}
           onScheduleCurrentCampaign={scheduleCurrentCampaign}
+          onCancelScheduledCampaign={async (campaignId) => {
+            const scheduled = workerStatus?.scheduledCampaigns?.some((campaign) => campaign.id === campaignId);
+            if (!scheduled) return false;
+            await cancelScheduledWorkspaceCampaign({ data: { campaignId } });
+            await refreshWorkerStatus();
+            await refreshWorkerEvents();
+            return true;
+          }}
 onExecuteCurrentCampaign={async () => {
             rangeConfirmedRef.current = true;
             const started = await startCampaign(true);
@@ -8441,6 +8449,13 @@ onExecuteCurrentCampaign={async () => {
             remaining: Math.max(0, generated.length - sentCount),
             gmailProfiles: profiles.map((pr: any) => `${pr?.email ?? "gmail"} · ${statusOf(pr)} · sent ${pr?.used ?? 0}/${pr?.limit ?? "?"}`),
             recentActivity: notes.slice(0, 12),
+            scheduledCampaignContext: JSON.stringify((workerStatus?.scheduledCampaigns ?? []).map((campaign) => ({
+              id: campaign.id,
+              subject: campaign.subject || "Workspace campaign",
+              scheduledAt: campaign.scheduledAt,
+              recipientCount: campaign.recipientCount,
+              status: "scheduled",
+            }))),
             campaignContext: JSON.stringify({
               workspaceOwner: "current signed-in user only",
               mode,
