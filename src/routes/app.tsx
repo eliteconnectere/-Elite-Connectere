@@ -1090,6 +1090,32 @@ function Workspace() {
 
   const [notes, setNotes] = useState<string[]>([]);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [notificationsLoadedFor, setNotificationsLoadedFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!uid) {
+      setNotes([]);
+      setUnreadNotificationCount(0);
+      setNotificationsLoadedFor(null);
+      return;
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(`ec.notifications.${uid}`) || "null");
+      setNotes(Array.isArray(saved?.notes) ? saved.notes.filter((item: unknown): item is string => typeof item === "string").slice(0, 30) : []);
+      setUnreadNotificationCount(Number.isFinite(saved?.unread) ? Math.max(0, Number(saved.unread)) : 0);
+    } catch {
+      setNotes([]);
+      setUnreadNotificationCount(0);
+    }
+    setNotificationsLoadedFor(uid);
+  }, [uid]);
+  useEffect(() => {
+    if (!uid || notificationsLoadedFor !== uid) return;
+    try {
+      localStorage.setItem(`ec.notifications.${uid}`, JSON.stringify({ notes, unread: unreadNotificationCount }));
+    } catch {
+      console.warn("[Notifications] Could not save notification history on this device.");
+    }
+  }, [uid, notificationsLoadedFor, notes, unreadNotificationCount]);
   const [panel, setPanel] = useState<"none" | "bell" | "menu">(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem("ec.refresh-ui-state") || "null");
