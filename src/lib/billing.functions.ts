@@ -21,7 +21,9 @@ export type Entitlements = {
   isAssistant?: boolean;
   assistantGmailCap?: number | null;
   communityPromo?: boolean;
-  /** Railway Background Worker access: eligible paid plans, Company, or active Welcome Promo. */
+  earlyAccessActive?: boolean;
+  earlyAccessEndsAt?: string;
+  /** Railway Background Worker access: eligible paid plans, Company, or the first 5 days of the free trial. */
   backgroundWorker: boolean;
 };
 
