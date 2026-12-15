@@ -252,7 +252,7 @@ export function PremiumUnlock({
         {entitlements.backgroundWorker && (
           <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-800">
             {entitlements.communityPromo
-              ? "Background Worker is included in your 15-day Bloodline Welcome Promo (up to 3,000 recipient emails per rolling 24 hours)."
+              ? "Background Worker is included for your first 5 trial days (up to 3,000 recipient emails per rolling 24 hours). After day 5, a qualifying subscription or worker add-on is required."
               : "Background Worker add-on is active on this account."}
           </p>
         )}
