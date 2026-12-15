@@ -1,19 +1,17 @@
 /**
- * The Bloodline community promo — December 2026.
+ * The Bloodline Welcome Promo — a registration-based 15-day offer.
  * Promotional privileges are temporary and expire 15 days after account registration.
  */
 export const COMMUNITY_PROMO = {
-  year: 2026,
-  month: 12, // December
   maxGmailProfiles: 25,
   chatDrainMinutes: 40,
   chatRefillFactor: 0.35,
   endsLabel: "15 days from your account registration date",
-  headline: "15 DAYS DECEMBER BLOODLINE PROMO 💯",
+  headline: "15 DAYS BLOODLINE WELCOME PROMO 💯",
   subheading:
     "December 2026 · 15-Day Registration Privilege · A festive welcome from The Bloodline 💯.",
-  privilegeTitle: "YOUR 15-DAY DECEMBER PRIVILEGE",
-  privilegeLead: "COMPLIMENTARY WORKSPACE ACCESS + UP TO 25 GMAIL CONNECTIONS FOR 15 DAYS",
+  privilegeTitle: "YOUR 15-DAY WELCOME PRIVILEGE",
+  privilegeLead: "COMPLIMENTARY WORKSPACE ACCESS + 25 GMAIL CONNECTIONS + BACKGROUND WORKER",
   welcomeTitle: "WELCOME TO ELITE CONNECTERE",
   welcomeBody: [
     "Welcome to Elite Connectere! We’re delighted to have you here.",
@@ -23,7 +21,7 @@ export const COMMUNITY_PROMO = {
   ],
   giftTitle: "A SPECIAL GIFT FROM THE BLOODLINE 💯",
   giftIntro:
-    "Throughout December, The Bloodline is welcoming you with 15 days of complimentary access to the full non-admin workspace, starting on your original account registration date. During this period, you can use every available Elite Engine sending-delay option (including 3 seconds, 4 seconds, and all other listed intervals), and freely adjust the Gmail sending batch size using the available size choices (for example, 350 or 400). You can also use Rex, Private Chat, campaign creation and execution, and connect up to 25 Gmail accounts. Night Mode and interface ambience/customisation remain subscription features. These extra privileges end automatically when your 15-day promotional period expires.",
+    "The Bloodline welcomes you with 15 days of complimentary access to the full non-admin workspace, starting on your original account registration date. During this period, you can use every available Elite Engine sending-delay option, adjust the Gmail sending batch size, use Rex and Private Chat, create and execute campaigns, and connect up to 25 Gmail accounts. Background Worker access is included, with up to 3,000 recipient emails per rolling 24 hours. Night Mode and interface ambience/customisation remain subscription features. These extra privileges end automatically when your 15-day promotional period expires.",
   giftItems: [
     {
       icon: "🧠",
@@ -40,7 +38,7 @@ export const COMMUNITY_PROMO = {
   promiseBody: [
     "We believe powerful tools should come with clarity, transparency, and respect for the people using them.",
     "Your workspace should remain yours. Your information should remain under your control, and you should always understand the privileges available to your account.",
-    "This December experience is our way of welcoming creators, campaign operators, and outreach professionals into the Elite Connectere ecosystem.",
+    "This welcome experience is our way of welcoming creators, campaign operators, and outreach professionals into the Elite Connectere ecosystem.",
   ],
   afterTitle: "WHAT HAPPENS AFTER YOUR 15 DAYS?",
   afterBody: [
@@ -52,7 +50,7 @@ export const COMMUNITY_PROMO = {
   closingTitle: "A FINAL WORD FROM THE BLOODLINE 💯",
   closingBody: [
     "We didn’t build Elite Connectere simply to give you another tool to use. We built it to give you a better way to work, organise your outreach, and grow your connections.",
-    "Take your time, explore the workspace, discover its capabilities, and make the most of your 15-day December privilege.",
+    "Take your time, explore the workspace, discover its capabilities, and make the most of your 15-day Welcome Promo.",
     "We’re glad to have you with us.",
     "Welcome to Elite Connectere. Welcome to a better way of working.",
   ],
