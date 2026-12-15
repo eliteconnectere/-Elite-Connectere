@@ -1,70 +1,68 @@
 /**
- * The Bloodline Welcome Promo — a registration-based 15-day offer.
- * Promotional privileges are temporary and expire 15 days after account registration.
+ * Registration-based 15-day free trial.
+ * Rex AI and Background Worker are included for the first five days only.
  */
 export const COMMUNITY_PROMO = {
   maxGmailProfiles: 25,
   chatDrainMinutes: 40,
   chatRefillFactor: 0.35,
   endsLabel: "15 days from your account registration date",
-  headline: "15 DAYS BLOODLINE WELCOME PROMO 💯",
-  subheading:
-    "15-Day Registration Privilege · A welcome from The Bloodline 💯.",
-  privilegeTitle: "YOUR 15-DAY WELCOME PRIVILEGE",
-  privilegeLead: "COMPLIMENTARY WORKSPACE ACCESS + 25 GMAIL CONNECTIONS + BACKGROUND WORKER",
+  headline: "YOUR 15-DAY FREE TRIAL",
+  subheading: "Explore the workspace for 15 days, with selected advanced features included for your first 5 days.",
+  privilegeTitle: "YOUR FREE TRIAL",
+  privilegeLead: "15 DAYS OF COMPLIMENTARY WORKSPACE ACCESS",
   welcomeTitle: "WELCOME TO ELITE CONNECTERE",
   welcomeBody: [
-    "Welcome to Elite Connectere! We’re delighted to have you here.",
-    "We built this platform with a clear vision: to make professional outreach more organised, efficient, intelligent, and less stressful.",
-    "Whether you’re managing multiple Gmail accounts, organising recipient lists, preparing campaigns, or building meaningful connections, Elite Connectere brings powerful outreach capabilities into one carefully engineered workspace.",
-    "Our goal is simple: give you the tools, flexibility, and control to focus on what matters while the platform handles the complexity behind your workflow.",
+    "Welcome to Elite Connectere! Your 15-day free trial has started.",
+    "We built this platform to make professional outreach more organised, efficient, intelligent, and less stressful.",
+    "Whether you’re managing Gmail accounts, organising recipient lists, preparing campaigns, or building meaningful connections, Elite Connectere brings powerful outreach capabilities into one workspace.",
+    "Explore the tools, create campaigns, and discover how Elite Connectere can support your everyday workflow.",
   ],
-  giftTitle: "A SPECIAL GIFT FROM THE BLOODLINE 💯",
+  giftTitle: "YOUR TRIAL BENEFITS",
   giftIntro:
-    "The Bloodline welcomes you with 15 days of complimentary access to the full non-admin workspace, starting on your original account registration date. During this period, you can use every available Elite Engine sending-delay option, adjust the Gmail sending batch size, use Rex and Private Chat, create and execute campaigns, and connect up to 25 Gmail accounts. Background Worker access is included, with up to 3,000 recipient emails per rolling 24 hours. Night Mode and interface ambience/customisation remain subscription features. These extra privileges end automatically when your 15-day promotional period expires.",
+    "Your free trial lasts 15 days from your original account registration date. You can use the complimentary workspace features throughout the trial, including up to 25 Gmail connections and campaign tools. Rex AI and Background Worker are included only during your first 5 days. During those first five days, Background Worker supports up to 3,000 recipient emails per rolling 24 hours. From day 6 through day 15, Rex AI and trial-included Background Worker access are no longer available unless your subscription includes them. Night Mode and interface ambience/customisation remain subscription features.",
   giftItems: [
     {
       icon: "🧠",
-      title: "Rex AI Assistant",
-      body: "Use Rex to ask questions, understand your workspace, organise your thinking, prepare campaigns, and get help with supported tasks.",
+      title: "Rex AI — First 5 Days",
+      body: "Use Rex to ask questions, organise your thinking, prepare campaigns, and get help with supported workspace tasks during your first five trial days. After day 5, a qualifying subscription is required.",
     },
     {
       icon: "📧",
       title: "Up to 25 Gmail Connections",
-      body: "Connect and manage up to 25 Gmail accounts under your Elite Connectere login, then prepare and execute approved campaigns through Elite Engine.",
+      body: "Connect and manage up to 25 Gmail accounts under your Elite Connectere login during your 15-day free trial.",
     },
     {
       icon: "⚙️",
-      title: "Background Worker Included",
-      body: "Run campaigns in the cloud even when you close the app, with up to 3,000 recipient emails per rolling 24 hours during your 15-day Welcome Promo. No separate worker add-on is required.",
+      title: "Background Worker — First 5 Days",
+      body: "Run campaigns in the cloud even when you close the app. Trial access includes up to 3,000 recipient emails per rolling 24 hours during your first five days. After day 5, a qualifying subscription or worker add-on is required.",
     },
   ],
   promiseTitle: "OUR PROMISE TO YOU",
   promiseBody: [
     "We believe powerful tools should come with clarity, transparency, and respect for the people using them.",
     "Your workspace should remain yours. Your information should remain under your control, and you should always understand the privileges available to your account.",
-    "This welcome experience is our way of welcoming creators, campaign operators, and outreach professionals into the Elite Connectere ecosystem.",
+    "This free trial gives you time to explore Elite Connectere and decide which tools best support your work.",
   ],
   afterTitle: "WHAT HAPPENS AFTER YOUR 15 DAYS?",
   afterBody: [
-    "Your complimentary privilege lasts 15 days from the date you registered your Elite Connectere account.",
+    "Your free trial lasts 15 days from the date you registered your Elite Connectere account.",
+    "Rex AI and trial-included Background Worker access end after the first 5 days. Other trial workspace access continues until the 15-day trial expires.",
     "When your 15 days expire, regular subscription requirements and applicable plan benefits take effect.",
-    "If you choose to become a paid member, your access will continue according to your selected subscription.",
-    "Your existing workspace data remains intact. The end of the promotional period does not mean losing your saved information.",
+    "If you subscribe, your access continues according to your selected plan and add-ons.",
+    "Your existing workspace data remains intact. The end of the free trial does not delete your saved information.",
   ],
-  closingTitle: "A FINAL WORD FROM THE BLOODLINE 💯",
+  closingTitle: "ENJOY YOUR FREE TRIAL",
   closingBody: [
-    "We didn’t build Elite Connectere simply to give you another tool to use. We built it to give you a better way to work, organise your outreach, and grow your connections.",
-    "Take your time, explore the workspace, discover its capabilities, and make the most of your 15-day Welcome Promo.",
+    "Take your time, explore the workspace, discover its capabilities, and make the most of your 15-day free trial.",
     "We’re glad to have you with us.",
     "Welcome to Elite Connectere. Welcome to a better way of working.",
   ],
   signOff: "— The Bloodline 💯",
-  // Short bullets kept for any compact surfaces
   notes: [
-    "Use every available sending-delay option and freely choose the Gmail sending batch size from the available settings, alongside the full non-admin workspace and up to 25 Gmail connections, for 15 days from registration.",
-    "Night Mode and interface ambience/customisation remain subscription features. All other non-admin workspace features, including Background Worker access with a 3,000-recipient rolling 24-hour limit, every listed sending delay and adjustable Gmail batch size, are included only during the 15-day Bloodline Welcome Promo.",
-    "Your workspace data remains intact after the 15-day privilege expires.",
+    "Enjoy complimentary non-admin workspace access for 15 days from registration, including up to 25 Gmail connections.",
+    "Rex AI and trial-included Background Worker access are available only for the first 5 days. Background Worker has a 3,000-recipient rolling 24-hour limit during that period.",
+    "Night Mode and interface ambience/customisation remain subscription features. Your workspace data remains intact after the free trial expires.",
   ],
 } as const;
 
@@ -73,7 +71,7 @@ export function communityPromoEndsAt(): string {
   return new Date().toISOString();
 }
 
-/** Whole days left until promo ends (0 on last day). */
+/** Whole days left until the 15-day free trial ends (0 on last day). */
 export function communityPromoDaysLeft(now = new Date()): number {
   const end = new Date(communityPromoEndsAt()).getTime();
   const ms = end - now.getTime();
