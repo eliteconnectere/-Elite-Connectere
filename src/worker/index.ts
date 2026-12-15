@@ -148,7 +148,7 @@ class Worker {
     }
   }
 
-  /** Paid-plan entitlement + owner toggle, re-verified server-side every minute. */
+  /** Plan entitlement or first-five-day trial access + owner toggle, re-verified server-side every minute. */
   private async gate(userId: string, forceRefresh = false): Promise<OwnerGate> {
     const cached = this.ownerGate.get(userId);
     if (!forceRefresh && cached && Date.now() - cached.checkedAt < OWNER_CACHE_MS) return cached;
@@ -158,7 +158,16 @@ class Worker {
       if (error) throw error;
       const owner = await loadOwnerContext(this.db, userId);
       if (owner.ent.backgroundWorker !== true) {
-        gate = { allowed: false, reason: "Background Worker add-on is not active for this account.", owner, checkedAt: Date.now() };
+        const trialExpired = owner.ent.plan === "free" && owner.ent.trialActive &&
+          owner.ent.earlyAccessEndsAt && new Date(owner.ent.earlyAccessEndsAt).getTime() <= Date.now();
+        gate = {
+          allowed: false,
+          reason: trialExpired
+            ? "The first 5 days of your free trial have ended. Subscribe or add Background Worker access to resume cloud campaigns."
+            : "Background Worker add-on is not active for this account.",
+          owner,
+          checkedAt: Date.now(),
+        };
       } else if (setting?.enabled !== true) {
         gate = { allowed: false, reason: "Background Worker is turned off.", owner, checkedAt: Date.now() };
       } else {
