@@ -27,7 +27,7 @@ function writeOpen(v: boolean) {
 }
 
 function trialGreetingKey(endsAt?: string) {
-  return "ec.free-trial-greeting-seen:" + (endsAt || "active");
+  return "ec.free-trial-greeting-v2-seen:" + (endsAt || "active");
 }
 
 function hasSeenTrialGreeting(endsAt?: string) {
