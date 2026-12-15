@@ -21,7 +21,7 @@ export type Entitlements = {
   isAssistant?: boolean;
   assistantGmailCap?: number | null;
   communityPromo?: boolean;
-  /** Railway Background Worker access: ProMaxx and Company tier only. */
+  /** Railway Background Worker access: eligible paid plans, Company, or active Welcome Promo. */
   backgroundWorker: boolean;
 };
 
