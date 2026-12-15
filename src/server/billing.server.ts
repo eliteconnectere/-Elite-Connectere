@@ -357,7 +357,7 @@ export async function entitlementsFor(
   const promoActive = !company && !companyAdmin && !paid &&
     new Date(promoEndsAt).getTime() > now;
   const launchAccess = promoActive && !isAssistant;
-  const trialEarlyAccess = earlyAccessActive && !isAssistant;
+  const trialEarlyAccess = earlyAccessActive && !isAssistant && !company && !companyAdmin && !paid;
   return {
     premium: companyTier || paid || launchAccess || GOOGLE_REVIEW_MODE,
     trialActive,
