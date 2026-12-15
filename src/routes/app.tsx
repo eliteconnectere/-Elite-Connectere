@@ -1532,7 +1532,7 @@ function Workspace() {
       return;
     }
     if ((next === "elite" || next === "group") && entitlements && !entitlements.premium && !entitlements.trialActive && !entitlements.communityPromo) {
-      askUpgrade("Your 5-day Elite Engine free trial has ended. Subscribe to keep using Elite Engine.");
+      askUpgrade("Your 15-day free trial has ended. Subscribe to keep using Elite Engine.");
       return;
     }
     setPhase("out");
@@ -2071,7 +2071,7 @@ function Workspace() {
         } else {
           askUpgrade(
             result.reason === "trial_expired"
-              ? "Your 5-day Elite Engine free trial has ended. Subscribe to keep using Elite Engine."
+              ? "Your 15-day free trial has ended. Subscribe to keep using Elite Engine."
               : "The free trial allows 5 Gmail profiles per day, and today's are used. Disconnecting doesn't free one up. Subscribe to connect more.",
           );
         }
@@ -2919,8 +2919,8 @@ function removeCategory(kind: "duplicate" | "risky") {
 
       if (result.reason !== "all_exhausted") recordCampaignRecipient(next.email, "failed", result.message ?? result.reason ?? "Gmail could not complete this recipient.", next.name);
       if (result.reason === "trial_expired") {
-        stop("Elite Engine free trial has ended — campaign stopped");
-        askUpgrade("Your 5-day Elite Engine free trial has ended. Subscribe to keep using Elite Engine.");
+        stop("15-day free trial has ended — campaign stopped");
+        askUpgrade("Your 15-day free trial has ended. Subscribe to keep using Elite Engine.");
         void refreshEntitlements();
         return;
       }
@@ -8174,7 +8174,7 @@ onExecuteCurrentCampaign={async () => {
             if (settingKey === "sendingPathMode") {
               if (settingValue !== "standard" && settingValue !== "elite") return false;
               if (settingValue === "elite" && entitlements && !entitlements.premium && !entitlements.trialActive && !entitlements.communityPromo) {
-                askUpgrade("Your 5-day Elite Engine free trial has ended. Subscribe to keep using Elite Engine.");
+                askUpgrade("Your 15-day free trial has ended. Subscribe to keep using Elite Engine.");
                 return false;
               }
               switchMode(settingValue);
