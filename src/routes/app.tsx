@@ -830,7 +830,7 @@ function Workspace() {
     };
   }, []);
   const [entitlements, setEntitlements] = useState<Entitlements | null>(null);
-  // Railway Background Worker (all paid plans). Entitlement and toggle are server-verified.
+  // Railway Background Worker (eligible paid plans, Company, and active Welcome Promo). Entitlement and toggle are server-verified.
   const [workerStatus, setWorkerStatus] = useState<BackgroundWorkerStatus | null>(null);
   const [workerStatusLoaded, setWorkerStatusLoaded] = useState(false);
   const [workerBusy, setWorkerBusy] = useState(false);
@@ -1196,7 +1196,7 @@ function Workspace() {
 
   const settingsSearchItems: Array<[string, string, typeof menuView, string]> = [
     ["Duplicate-send protection", "Permanent duplicate protection and Gmail rotation", "campaignProtection", "duplicate duplicate protection permanent protection gmail rotation plan 3"],
-    ["Background Worker", "Keep campaigns sending while the app is closed (all paid plans)", "backgroundWorker", "background worker railway server closed app offline promaxx keep sending"],
+    ["Background Worker", "Keep campaigns sending while the app is closed (eligible plans and Welcome Promo)", "backgroundWorker", "background worker railway server closed app offline promaxx keep sending"],
     ["Sending sounds", "Feature Controls / Notifications & Sounds", "notifications", "sound sounds sending send air swish notification audio ringtone"],
     ["Saved recipient lists", "Saved email sets", "history", "history smart fill saved sets email"],
     ["Feature Controls", "Smart Fill, tracker, planner and sending modes", "tools", "tools visibility tracker planner sending modes"],
