@@ -3757,9 +3757,8 @@ function removeCategory(kind: "duplicate" | "risky") {
     if (!Number.isFinite(due.getTime()) || due.getTime() < Date.now() + 30_000) {
       throw new Error("Choose a valid future date and time.");
     }
-    if (!workerModeRef.current || !workerStatus?.enabled) {
-      throw new Error("Turn on Background Worker before scheduling a campaign.");
-    }
+    // scheduleWorkspaceCampaign verifies the owner's server-side entitlement
+    // and enables the worker after the approved schedule is safely persisted.
     if (mode === "standard") throw new Error("Standard Mode opens email drafts manually and cannot be scheduled for automatic sending.");
     if (engine === "sending" || engine === "paused") throw new Error("Pause or finish the current run before scheduling this campaign.");
     if (!validated || generatedRef.current.length === 0) throw new Error("Validate the recipient list and prepare the campaign before scheduling.");
