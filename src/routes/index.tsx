@@ -20,14 +20,15 @@ import {
 } from "lucide-react";
 
 const URL = "https://eliteconnectere.site/";
-const TITLE = GOOGLE_REVIEW_MODE ? REVIEW_HEAD.home.title : "Elite Connectere — AI-Powered Campaign Workspace with Rex";
+const TITLE = GOOGLE_REVIEW_MODE ? REVIEW_HEAD.home.title : "Elite Connectere | AI Email Outreach & Campaign Automation";
 const DESC = GOOGLE_REVIEW_MODE ? REVIEW_HEAD.home.desc :
-  "Elite Connectere is an AI-powered email outreach, campaign management and automation workspace built for professionals and businesses. It features Rex, an intelligent AI Workspace Agent designed to reason, understand instructions, create content and operate connected workspace features, with user approval required for consequential actions. Beyond AI assistance, Elite Connectere provides personalised bulk email campaigns, connected Gmail delivery and Cloud Background Workers that allow successfully handed-off campaigns to continue processing on dedicated cloud infrastructure, independently of an open browser, phone or personal internet connection. By bringing intelligent assistance, campaign automation and independent cloud execution together, Elite Connectere provides a smarter, more connected environment for managing and running email outreach operations.";
+  "Elite Connectere is an AI-powered email outreach and campaign automation platform for businesses. Create personalised bulk email campaigns, manage connected Gmail accounts, and use Rex AI and cloud background workers to streamline campaign operations.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { property: "og:image", content: "https://eliteconnectere.site/icon-512.png" },
+      { property: "og:image:alt", content: "Elite Connectere — AI email outreach and campaign automation" },
       { title: TITLE },
       { name: "description", content: DESC },
       { name: "google-site-verification", content: "VFwjI5_OReIQtWS2Pxc7ftZ-tZCwQhHcHiQuPQgaXXM" },
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: DESC },
       { property: "og:url", content: URL },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "https://eliteconnectere.site/icon-512.png" },
     ],
     links: [{ rel: "canonical", href: URL }],
