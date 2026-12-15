@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { upgradeOptions } from "@/features/premium/Premium";\nimport { backgroundWorkerAllowed } from "@/server/billing.server";
+import { upgradeOptions } from "@/features/premium/Premium";
+import { backgroundWorkerAllowed } from "@/server/billing.server";
 
 describe("Plan-specific upgrade options", () => {
   it("does not offer paid upgrades to Company owners or invited Company Admins", () => {
