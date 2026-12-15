@@ -26,7 +26,7 @@ function writeOpen(v: boolean) {
   }
 }
 
-/** Small mark for users with an active registration-based Bloodline promotion. */
+/** Free-trial details chip for accounts in their registration-based 15-day trial. */
 export function PromoChip({
   isFreeUser,
   promoEndsAt,
@@ -160,7 +160,7 @@ export function PromoChip({
             >
               <div className="flex shrink-0 items-start justify-between gap-2 border-b border-line px-4 py-3">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-brand">The Bloodline 💯</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-brand">FREE TRIAL</p>
                   <h3 className="text-[17px] font-bold leading-snug text-ink">{COMMUNITY_PROMO.headline}</h3>
                   <p className="mt-1 text-[12px] leading-snug text-ink-soft">{COMMUNITY_PROMO.subheading}</p>
                 </div>
@@ -174,7 +174,7 @@ export function PromoChip({
                   <p className="text-[10px] font-bold uppercase tracking-wide text-brand">{COMMUNITY_PROMO.privilegeTitle}</p>
                   <p className="mt-1 text-[13px] font-bold text-ink">{COMMUNITY_PROMO.privilegeLead}</p>
                   <p className="mt-2 text-2xl font-bold text-brand">{daysLabel}</p>
-                  <p className="text-[12px] text-ink-soft">Your 15-day access ends on {promoEndsAt ? new Date(promoEndsAt).toLocaleString() : COMMUNITY_PROMO.endsLabel}.</p>
+                  <p className="text-[12px] text-ink-soft">Your free trial ends on {promoEndsAt ? new Date(promoEndsAt).toLocaleString() : COMMUNITY_PROMO.endsLabel}.</p>
                 </div>
 
                 <section className="mt-5">
@@ -259,9 +259,9 @@ export function PromoChip({
             openDialog();
           }}
           className={`inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-brand shadow-sm ${className}`}
-          aria-label={isHotspotMember ? "Hotspot mode details" : "Promo details"}
+          aria-label={isHotspotMember ? "Hotspot mode details" : "Free Trial details"}
         >
-          {isHotspotMember ? "Hotspot Mode" : `Promo · ${daysLabel}`}
+          {isHotspotMember ? "Hotspot Mode" : `Free Trial · ${daysLabel}`}
         </button>
       )}
       {isHotspotMember ? hotspotDialog : promoDialog}
