@@ -105,8 +105,8 @@ export type Entitlements = {
  * Background Worker is an optional subscription add-on. Company owners and
  * Company Admins retain it as part of their Company tier.
  */
-export function backgroundWorkerAllowed(ent: { plan: Entitlements["plan"]; company: boolean; companyAdmin?: boolean | undefined; workerAddon?: boolean | undefined; communityPromo?: boolean | undefined }): boolean {
-  return ent.communityPromo === true || ent.company === true || ent.companyAdmin === true || (ent.workerAddon === true &&
+export function backgroundWorkerAllowed(ent: { plan: Entitlements["plan"]; company: boolean; companyAdmin?: boolean | undefined; workerAddon?: boolean | undefined; earlyAccessActive?: boolean | undefined }): boolean {
+  return ent.earlyAccessActive === true || ent.company === true || ent.companyAdmin === true || (ent.workerAddon === true &&
     (ent.plan === "starter" || ent.plan === "standard" || ent.plan === "premium" || ent.plan === "promaxx"));
 }
 
@@ -197,7 +197,7 @@ export async function reserveSendAllowance(
 ) {
   const count = Math.floor(Number(recipientCount));
   if (!Number.isSafeInteger(count) || count < 1 || count > 500) throw new Error("Invalid account allowance reservation count.");
-  const promoDailyAllowance = entitlement.earlyAccessActive === true ? TRIAL_EARLY_ACCESS_DAILY_SEND_LIMIT : null;
+  const promoDailyAllowance = entitlement.communityPromo === true ? TRIAL_EARLY_ACCESS_DAILY_SEND_LIMIT : null;
   const effectiveAllowance = promoDailyAllowance ?? entitlement.allowance;
   if (effectiveAllowance == null) return { reserved: true, reservationId: null as string | null };
   const { teamUserIdsFor } = await import("@/server/team.server");
@@ -206,7 +206,7 @@ export async function reserveSendAllowance(
   // alter a Company/Team owner's shared allowance.
   const ownerUserId = promoDailyAllowance != null ? userId : team?.ownerUserId ?? userId;
   const userIds = promoDailyAllowance != null ? [userId] : team?.userIds?.length ? team.userIds : [userId];
-  // The Welcome Promo has a rolling 24-hour allowance. Paid plans retain their
+  // The free trial has a rolling 24-hour allowance. Paid plans retain their
   // existing subscription-period allowance and Company remains unlimited.
   const periodStart = promoDailyAllowance != null
     ? new Date(Date.now() - 86_400_000).toISOString()
@@ -348,7 +348,7 @@ export async function entitlementsFor(
       ? "Hotspot sharing is paused because the subscription expires within 5 days or has expired."
       : null;
 
-  // 3s/4s locked only for plain free accounts. Bloodline promo unlocks them.
+  // 3s/4s locked only for plain free accounts. The free trial unlocks them.
   const lockedDelays: number[] = premium ? [] : [3, 4];
 
   // 15-day public launch promotion. Free accounts temporarily receive the
