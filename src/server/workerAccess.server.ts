@@ -16,9 +16,32 @@ export async function loadWorkerAccess(userId: string, email: string | undefined
     import("@/server/billing.server"),
   ]);
   const ent = await billing.entitlementsFor(await billing.ensureBilling(userId), email);
-  const { data, error } = await (supabaseAdmin as any)
+  const db = supabaseAdmin as any;
+  const { data, error } = await db
     .from("workspace_worker_settings").select("enabled").eq("user_id", userId).maybeSingle();
   if (error) throw error;
   const allowed = ent.backgroundWorker === true;
+  if (!allowed && data?.enabled === true) {
+    // Expired trial access must not leave a previously enabled worker running.
+    const now = new Date().toISOString();
+    const { error: disableError } = await db.from("workspace_worker_settings").upsert({
+      user_id: userId,
+      enabled: false,
+      live_status: "disabled",
+      live_message: "The first 5 days of your free trial have ended. Subscribe or add Background Worker access to resume cloud campaigns.",
+      updated_at: now,
+      last_seen_at: now,
+    }, { onConflict: "user_id" });
+    if (disableError) throw disableError;
+    const { error: pauseError } = await db.from("workspace_campaigns")
+      .update({
+        status: "paused",
+        paused_at: now,
+        last_error: "Background Worker trial access has ended. Subscribe or add the worker entitlement to resume.",
+        updated_at: now,
+      })
+      .eq("user_id", userId).eq("status", "running").not("started_at", "is", null);
+    if (pauseError) throw pauseError;
+  }
   return { ent, allowed, enabled: allowed && data?.enabled === true };
 }
