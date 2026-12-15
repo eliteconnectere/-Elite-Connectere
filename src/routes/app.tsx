@@ -1088,7 +1088,8 @@ function Workspace() {
     });
   }, []);
 
-  const [notes, setNotes] = useState<string[]>(["Workspace ready — no campaign running"]);
+  const [notes, setNotes] = useState<string[]>([]);
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const [panel, setPanel] = useState<"none" | "bell" | "menu">(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem("ec.refresh-ui-state") || "null");
@@ -1407,7 +1408,17 @@ function Workspace() {
     (msg: string, kind?: NotificationKind) => {
       // Activity history and alerts are independent controls: disabling history
       // must not silently disable campaign sounds or phone notifications.
-      if (settings.activityRecording) setNotes((n) => [msg, ...n].slice(0, 10));
+      if (kind) {
+        // Notification events remain in the in-app centre even when optional
+        // Activity History recording is disabled.
+        setNotes((n) => [msg, ...n].slice(0, 30));
+        if (settings.notifications[kind]) {
+          setUnreadNotificationCount((count) => count + 1);
+          toast.info(msg, { duration: 6500 });
+        }
+      } else if (settings.activityRecording) {
+        setNotes((n) => [msg, ...n].slice(0, 10));
+      }
 
       // Persist a privacy-minimised event signal for Rex's live operations feed.
       // Do not store message bodies, recipient addresses, tokens, or raw provider errors.
@@ -4440,14 +4451,22 @@ function removeCategory(kind: "duplicate" | "risky") {
             <button
               aria-label="Notifications" data-ec-notifications-bell=""
               data-tour="bell"
-              onClick={() => setPanel((p) => (p === "bell" ? "none" : "bell"))}
+              onClick={() => {
+                setPanel((p) => {
+                  const next = p === "bell" ? "none" : "bell";
+                  if (next === "bell") setUnreadNotificationCount(0);
+                  return next;
+                });
+              }}
               className={`relative flex size-8 items-center justify-center rounded-full border border-line ${
                 panel === "bell" ? "bg-soft text-brand" : "text-ink"
               }`}
             >
               <Bell className="size-4" />
-              {notes.length > 1 && (
-                <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-brand" />
+              {unreadNotificationCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold text-white">
+                  {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                </span>
               )}
             </button>
             <button
@@ -4473,11 +4492,11 @@ function removeCategory(kind: "duplicate" | "risky") {
                 </button>
               </div>
               <ul className="mt-1.5 max-h-48 space-y-1.5 overflow-y-auto">
-                {notes.map((n, i) => (
-                  <li key={`${n}-${i}`} className="text-[12px] leading-snug text-ink-soft">
+                {notes.length ? notes.map((n, i) => (
+                  <li key={`${n}-${i}`} className="rounded-lg border border-line bg-soft px-2.5 py-2 text-[12px] leading-snug text-ink">
                     {n}
                   </li>
-                ))}
+                )) : <li className="py-3 text-center text-[12px] text-ink-soft">No notifications yet.</li>}
               </ul>
             </div>
           </div>
@@ -5099,6 +5118,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                           onClick={() => {
                             if (!window.confirm("Clear all activity notifications shown under the bell?")) return;
                             setNotes([]);
+                            setUnreadNotificationCount(0);
                             toast.success("Notifications cleared");
                           }}
                           className="w-full rounded-xl border border-line bg-soft py-2.5 text-[12.5px] font-semibold text-ink"
@@ -5831,6 +5851,7 @@ function removeCategory(kind: "duplicate" | "risky") {
                           onClick={() => {
                             if (!window.confirm("Clear all activity notifications shown under the bell?")) return;
                             setNotes([]);
+                            setUnreadNotificationCount(0);
                             toast.success("Notifications cleared");
                           }}
                           className="w-full rounded-xl border border-line bg-soft py-2.5 text-[12.5px] font-semibold text-ink"
