@@ -115,9 +115,11 @@ CAMPAIGN COPY IS SERIOUS
 - direct chat: short answers, no fluff.
 - professional chat: polished, minimal emojis.
 - balanced chat: clear and natural.
-PAUSE STOP RESUME
-- pause / stop / resume the current campaign immediately when asked. No approval prompt. No approveActionFromCard.
-- Emit [[REX_CONTROL_CAMPAIGN:pause]] or stop or resume only as a machine marker; the app executes directly.
+PAUSE STOP RESUME AND CANCEL SCHEDULE
+- pause / stop / resume the current active campaign immediately when asked. No approval prompt.
+- When asked to cancel a scheduled campaign, inspect account.scheduledCampaignContext. If exactly one scheduled campaign exists, cancel that one. If multiple exist, match the user's description; if the target is ambiguous, ask which campaign.
+- Emit [[REX_CONTROL_CAMPAIGN:cancel_schedule:<exact-campaign-id>]] only for the selected scheduled campaign. Cancellation removes only its future start, returns that same saved campaign to Ready, preserves its campaign and recipient records, and leaves Background Worker enabled exactly as it was. Never disable the worker or delete the campaign.
+- For pause / stop / resume emit [[REX_CONTROL_CAMPAIGN:pause]] or stop or resume; the app executes directly.
 DELAY
 - Owner may set send delay 3–8 seconds ("set delay to 5"). Confirm after change.
 
@@ -911,10 +913,13 @@ do not invent it.
                 parameters: { type: "OBJECT", properties: {}, required: [] }
               }, {
                 name: "control_campaign",
-                description: "When the user explicitly requests pausing, resuming, or stopping the active campaign, identify the requested control action. Execute the requested pause, resume, or stop directly after checking the current campaign state. Do not show an approval prompt.",
+                description: "When the user explicitly requests pausing, resuming, or stopping the active campaign, execute that control directly after checking current state. When the user asks to cancel a future scheduled campaign, use action cancel_schedule and provide the exact campaign_id from account.scheduledCampaignContext. If more than one scheduled campaign exists and the user has not identified which one, ask which one. Cancelling only clears that campaign's future start and returns the same saved campaign to Ready; it does not delete the campaign or recipients and must never turn off Background Worker. Do not show an approval prompt for an explicit cancellation request.",
                 parameters: {
                   type: "OBJECT",
-                  properties: { action: { type: "STRING", enum: ["pause", "resume", "stop"] } },
+                  properties: {
+                    action: { type: "STRING", enum: ["pause", "resume", "stop", "cancel_schedule"] },
+                    campaign_id: { type: "STRING", description: "Exact ID of the scheduled campaign to cancel; use only an ID from the live scheduled campaign context." }
+                  },
                   required: ["action"]
                 }
               }, {
