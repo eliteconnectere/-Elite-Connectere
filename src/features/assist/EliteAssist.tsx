@@ -119,6 +119,7 @@ export function EliteAssist({
   onScheduleCurrentCampaign,
   onPauseCurrentCampaign,
   onStopCurrentCampaign,
+  onCancelScheduledCampaign,
   onImportRecipients,
   onValidateRecipients,
   onReadActiveWorkspace,
@@ -141,6 +142,7 @@ export function EliteAssist({
   onScheduleCurrentCampaign?: (scheduledAt: string) => Promise<boolean>;
   onPauseCurrentCampaign?: () => boolean;
   onStopCurrentCampaign?: () => boolean;
+  onCancelScheduledCampaign?: (campaignId: string) => Promise<boolean>;
   onImportRecipients?: (raw: string, sourceName?: string) => boolean;
   onValidateRecipients?: () => Promise<{ ok: boolean; valid: number; risky: number; duplicate: number }>;
   onReadActiveWorkspace?: (areas: string[]) => Promise<Record<string, unknown>> | Record<string, unknown>;
@@ -270,6 +272,8 @@ export function EliteAssist({
   executeCampaignRef.current = onExecuteCurrentCampaign;
   const scheduleCampaignRef = useRef(onScheduleCurrentCampaign);
   scheduleCampaignRef.current = onScheduleCurrentCampaign;
+  const cancelScheduledCampaignRef = useRef(onCancelScheduledCampaign);
+  cancelScheduledCampaignRef.current = onCancelScheduledCampaign;
   const importRecipientsRef = useRef(onImportRecipients);
   importRecipientsRef.current = onImportRecipients;
   const applyCampaignTemplateRef = useRef(onApplyCampaignTemplate);
@@ -1442,17 +1446,23 @@ export function EliteAssist({
                 break;
               }
               case "REX_CONTROL_CAMPAIGN": {
-                const control = String(automaticAction[2] ?? "").toLowerCase();
+                const [control, campaignId] = String(automaticAction[2] ?? "").toLowerCase().split(":");
                 const ok = control === "pause"
                   ? Boolean(onPauseCurrentCampaign && onPauseCurrentCampaign())
                   : control === "stop"
                     ? Boolean(onStopCurrentCampaign && onStopCurrentCampaign())
                     : control === "resume"
                       ? Boolean(onExecuteCurrentCampaign && await onExecuteCurrentCampaign())
-                      : false;
+                      : control === "cancel_schedule"
+                        ? Boolean(campaignId && cancelScheduledCampaignRef.current && await cancelScheduledCampaignRef.current(campaignId))
+                        : false;
                 const controlReply = ok
-                  ? "Campaign " + control + " request completed."
-                  : "The campaign could not be " + (control || "controlled") + " in its current state.";
+                  ? control === "cancel_schedule"
+                    ? "The scheduled start has been cancelled. The campaign and recipient records are still saved, and Background Worker has been left unchanged."
+                    : "Campaign " + control + " request completed."
+                  : control === "cancel_schedule"
+                    ? "I could not cancel that scheduled campaign. It may have already started, been cancelled, or no longer be in your scheduled campaign list."
+                    : "The campaign could not be " + (control || "controlled") + " in its current state.";
                 setMsgs(current => [...current, { role: "assistant", content: controlReply }]);
                 await persistMessage("assistant", controlReply);
                 break;
@@ -1546,14 +1556,18 @@ export function EliteAssist({
               }
             }
           }
-          const controls = [...rawReply.matchAll(/\[\[REX_CONTROL_CAMPAIGN:(pause|resume|stop)\]\]/gi)];
+          const controls = [...rawReply.matchAll(/\[\[REX_CONTROL_CAMPAIGN:(pause|resume|stop|cancel_schedule(?::[0-9a-f-]{36})?)\]\]/gi)];
           for (const control of controls) {
             const action = control[1]?.toLowerCase();
             let ok = false;
             if (action === "pause") ok = Boolean(onPauseCurrentCampaign && onPauseCurrentCampaign());
             else if (action === "stop") ok = Boolean(onStopCurrentCampaign && onStopCurrentCampaign());
             else if (action === "resume" && onExecuteCurrentCampaign) ok = await onExecuteCurrentCampaign();
-            if (!ok) throw new Error(action === "pause" ? "Nothing is sending right now." : action === "stop" ? "Nothing is running right now." : "Could not resume. Check Elite Engine readiness.");
+            else if (action?.startsWith("cancel_schedule:")) {
+              const campaignId = action.slice("cancel_schedule:".length);
+              ok = Boolean(campaignId && cancelScheduledCampaignRef.current && await cancelScheduledCampaignRef.current(campaignId));
+            }
+            if (!ok) throw new Error(action === "pause" ? "Nothing is sending right now." : action === "stop" ? "Nothing is running right now." : action?.startsWith("cancel_schedule:") ? "Could not cancel that scheduled campaign. It may have already started or is no longer scheduled." : "Could not resume. Check Elite Engine readiness.");
           }
           if (automaticActions.length === 0 && rawReply.includes("[[REX_VALIDATE_RECIPIENTS]]")) {
             if (!onValidateRecipients) throw new Error("Recipient validation is not connected to this workspace.");
@@ -1740,7 +1754,7 @@ export function EliteAssist({
         return;
       }
 
-            const controlMatch = rawReply.match(/\[\[REX_CONTROL_CAMPAIGN:(pause|resume|stop)\]\]/i);
+            const controlMatch = rawReply.match(/\[\[REX_CONTROL_CAMPAIGN:(pause|resume|stop|cancel_schedule:[0-9a-f-]{36})\]\]/i);
       if (controlMatch && automaticActions.length === 0) {
         const action = controlMatch[1]!.toLowerCase() as "pause" | "resume" | "stop";
         let ok = false;
@@ -1751,6 +1765,10 @@ export function EliteAssist({
         } else if (action === "stop") {
           ok = Boolean(onStopCurrentCampaign && onStopCurrentCampaign());
           note = ok ? "Campaign stopped." : "Nothing is running right now.";
+        } else if (action.startsWith("cancel_schedule:")) {
+          const campaignId = action.slice("cancel_schedule:".length);
+          ok = Boolean(campaignId && cancelScheduledCampaignRef.current && await cancelScheduledCampaignRef.current(campaignId));
+          note = ok ? "Scheduled start cancelled. The campaign and recipients remain saved, and Background Worker was left unchanged." : "Could not cancel that scheduled campaign. It may have already started or is no longer scheduled.";
         } else {
           // resume = start again
           if (onExecuteCurrentCampaign) {
