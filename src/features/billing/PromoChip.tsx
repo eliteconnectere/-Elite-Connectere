@@ -26,6 +26,18 @@ function writeOpen(v: boolean) {
   }
 }
 
+function trialGreetingKey(endsAt?: string) {
+  return "ec.free-trial-greeting-seen:" + (endsAt || "active");
+}
+
+function hasSeenTrialGreeting(endsAt?: string) {
+  try { return localStorage.getItem(trialGreetingKey(endsAt)) === "1"; } catch { return false; }
+}
+
+function markTrialGreetingSeen(endsAt?: string) {
+  try { localStorage.setItem(trialGreetingKey(endsAt), "1"); } catch { /* ignore */ }
+}
+
 /** Free-trial details chip for accounts in their registration-based 15-day trial. */
 export function PromoChip({
   isFreeUser,
@@ -58,6 +70,7 @@ export function PromoChip({
   useEffect(() => {
     setMounted(true);
     if (readOpen()) setOpen(true);
+    else if (isFreeUser && !hasSeenTrialGreeting(promoEndsAt)) setOpen(true);
     void refreshHotspotMode();
     const refresh = () => { void refreshHotspotMode(); };
     window.addEventListener("ec:workspace-refresh", refresh);
@@ -68,7 +81,7 @@ export function PromoChip({
       window.removeEventListener("focus", refresh);
       window.removeEventListener("pageshow", refresh);
     };
-  }, [refreshHotspotMode]);
+  }, [refreshHotspotMode, isFreeUser, promoEndsAt]);
 
   const showPromoChip = isFreeUser;
   const showChip = isHotspotMember || showPromoChip;
@@ -79,6 +92,7 @@ export function PromoChip({
   const close = () => {
     setOpen(false);
     writeOpen(false);
+    if (isFreeUser && !isHotspotMember) markTrialGreetingSeen(promoEndsAt);
   };
   const openDialog = () => {
     setOpen(true);
