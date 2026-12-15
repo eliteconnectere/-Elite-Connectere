@@ -247,6 +247,7 @@ export async function entitlementsFor(
   const company = (masterEmail ?? "").trim().toLowerCase() === COMPANY_MASTER_EMAIL;
   const companyAdmin = companyRole !== null;
   const trialEndsAt = plus(row.registered_at, TRIAL_DAYS);
+  const legacyTeamTrialEndsAt = plus(row.registered_at, EARLY_TRIAL_ACCESS_DAYS);
   const promoEndsAt = plus(row.registered_at, TRIAL_DAYS);
   const earlyAccessEndsAt = plus(row.registered_at, EARLY_TRIAL_ACCESS_DAYS);
   const earlyAccessActive = new Date(earlyAccessEndsAt).getTime() > now;
@@ -360,8 +361,8 @@ export async function entitlementsFor(
   const trialEarlyAccess = earlyAccessActive && !isAssistant && !company && !companyAdmin && !paid;
   return {
     premium: companyTier || paid || launchAccess || GOOGLE_REVIEW_MODE,
-    trialActive,
-    trialEndsAt,
+    trialActive: isAssistant ? new Date(legacyTeamTrialEndsAt).getTime() > now : trialActive,
+    trialEndsAt: isAssistant ? legacyTeamTrialEndsAt : trialEndsAt,
     promoActive: launchAccess,
     promoEndsAt,
     profilesPerDay: launchAccess ? Number.MAX_SAFE_INTEGER :
