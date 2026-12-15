@@ -6,10 +6,10 @@ import { REVIEW_HEAD, ReviewLearnMore } from "@/features/review/ReviewPages";
 const URL = "https://eliteconnectere.site/learn-more";
 const TITLE = GOOGLE_REVIEW_MODE
   ? REVIEW_HEAD.learn.title
-  : "Elite Connectere Learn More — App guide, safety & rules";
+  : "Email Campaign Automation Guide | Elite Connectere";
 const DESC = GOOGLE_REVIEW_MODE
   ? REVIEW_HEAD.learn.desc
-  : "Explore Elite Connectere and Rex, the AI Workspace Agent designed to reason, create, and operate connected workspace features with user approval for consequential actions.";
+  : "Learn how Elite Connectere helps businesses prepare personalised bulk email campaigns, connect Gmail accounts, automate campaign delivery, and use Rex AI and cloud background workers.";
 
 export const Route = createFileRoute("/learn-more")({
   head: () => ({
@@ -21,7 +21,8 @@ export const Route = createFileRoute("/learn-more")({
       { property: "og:url", content: URL },
       { property: "og:type", content: "article" },
       { property: "og:image", content: "https://eliteconnectere.site/icon-512.png" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image:alt", content: "Elite Connectere email campaign automation guide" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "https://eliteconnectere.site/icon-512.png" },
     ],
     links: [{ rel: "canonical", href: URL }],
