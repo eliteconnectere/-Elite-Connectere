@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 const URL = "https://eliteconnectere.site/support";
 const TITLE = "Support · Elite Connectere";
-const DESC = "Contact Elite Connectere support for help with Rex AI, cloud Background Worker campaigns, billing, privacy, or shared access.";
+const DESC = "Get help with Elite Connectere email campaigns, Gmail connections, Rex AI, cloud background workers, billing, privacy, and workspace access.";
 
 export const Route = createFileRoute("/support")({
   head: () => ({
@@ -16,6 +16,10 @@ export const Route = createFileRoute("/support")({
       { property: "og:description", content: DESC },
       { property: "og:url", content: URL },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://eliteconnectere.site/icon-512.png" },
+      { property: "og:image:alt", content: "Elite Connectere support" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://eliteconnectere.site/icon-512.png" },
     ],
     links: [{ rel: "canonical", href: URL }],
   }),
