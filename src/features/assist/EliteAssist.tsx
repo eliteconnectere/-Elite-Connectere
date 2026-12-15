@@ -565,7 +565,7 @@ export function EliteAssist({
         ];
         const receipt = await createRexOperationApproval({ data: {
           title: "Schedule active " + selectedModeLabel + " campaign",
-          summary: "Save the exact existing workspace campaign and recipient records with a future start time. No email may be sent before that time. Railway Background Worker will start the same campaign only when it is due and the worker is enabled.",
+          summary: "Save the exact existing workspace campaign and recipient records with a future start time. As part of this approval, enable the eligible Background Worker automatically if it is currently off. No email may be sent before the scheduled time.",
           plan,
         } });
         operationApprovalId = receipt.approval.id;
@@ -588,7 +588,7 @@ export function EliteAssist({
           ? { ...message, content: message.content.replace(/\[\[APPROVE_CAMPAIGN:[^\]]+\]\]/g, "[[CAMPAIGN_APPROVED:" + campaignId + ":schedule]]") }
           : message));
         try { window.localStorage.setItem("rex-approved-campaign:" + campaignId, "schedule"); } catch {}
-        const reply = "Approved. Your existing campaign is now scheduled for " + due.toLocaleString() + " under Background Worker. The campaign ID and recipient records were preserved. No emails have been sent yet.";
+        const reply = "Approved. Your existing campaign is now scheduled for " + due.toLocaleString() + ". Background Worker has been enabled automatically for this approved schedule. The campaign ID and recipient records were preserved. No emails have been sent yet.";
         setMsgs(current => [...current, { role: "assistant", content: reply }]);
         await persistMessage("assistant", reply);
         toast.success("Campaign scheduled in Background Worker.");
