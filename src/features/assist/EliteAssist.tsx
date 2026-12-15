@@ -1756,7 +1756,7 @@ export function EliteAssist({
 
             const controlMatch = rawReply.match(/\[\[REX_CONTROL_CAMPAIGN:(pause|resume|stop|cancel_schedule:[0-9a-f-]{36})\]\]/i);
       if (controlMatch && automaticActions.length === 0) {
-        const action = controlMatch[1]!.toLowerCase() as "pause" | "resume" | "stop";
+        const action = controlMatch[1]!.toLowerCase() as "pause" | "resume" | "stop" | `cancel_schedule:${string}`;
         let ok = false;
         let note = "";
         if (action === "pause") {
