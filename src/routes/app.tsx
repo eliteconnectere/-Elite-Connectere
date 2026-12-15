@@ -5178,6 +5178,11 @@ function removeCategory(kind: "duplicate" | "risky") {
                         <p data-tour="settings-worker-explanation" className="mt-2 text-[12px] leading-relaxed text-ink-soft">
                           Send your campaigns and get on with your day. Once your campaign has been started with the Background Worker, you are free to leave Elite Connectere, close your browser, go offline, or even switch off your phone. Your campaign keeps sending while you focus on other things — no need to stay online or keep your device running. Come back whenever you like to see how many emails have been sent and what is still pending, or pause, continue, or stop the campaign. Your work keeps moving even when you step away.
                         </p>
+                        {entitlements?.communityPromo && (
+                          <p className="mt-3 rounded-xl border border-brand/25 bg-brand/5 px-3 py-2.5 text-[11px] font-semibold leading-relaxed text-ink">
+                            Your 15-day Bloodline Welcome Promo includes Background Worker access with up to 3,000 recipient emails per rolling 24 hours. No separate worker add-on is required.
+                          </p>
+                        )}
                         {entitlements?.backgroundWorker ? (
                           <button
                             data-tour="settings-worker-control"
