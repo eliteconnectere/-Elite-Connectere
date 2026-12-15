@@ -197,9 +197,11 @@ export async function reserveSendAllowance(
   const effectiveAllowance = promoDailyAllowance ?? entitlement.allowance;
   if (effectiveAllowance == null) return { reserved: true, reservationId: null as string | null };
   const { teamUserIdsFor } = await import("@/server/team.server");
-  const team = await teamUserIdsFor(userId, masterEmail);
-  const ownerUserId = team?.ownerUserId ?? userId;
-  const userIds = team?.userIds?.length ? team.userIds : [userId];
+  const team = promoDailyAllowance == null ? await teamUserIdsFor(userId, masterEmail) : null;
+  // Promo usage is isolated to the promo account; it must never consume or
+  // alter a Company/Team owner's shared allowance.
+  const ownerUserId = promoDailyAllowance != null ? userId : team?.ownerUserId ?? userId;
+  const userIds = promoDailyAllowance != null ? [userId] : team?.userIds?.length ? team.userIds : [userId];
   // The Welcome Promo has a rolling 24-hour allowance. Paid plans retain their
   // existing subscription-period allowance and Company remains unlimited.
   const periodStart = promoDailyAllowance != null
@@ -353,7 +355,7 @@ export async function entitlementsFor(
     premium: companyTier || paid || launchAccess || GOOGLE_REVIEW_MODE,
     trialActive: trialActive && !launchAccess,
     trialEndsAt,
-    promoActive,
+    promoActive: launchAccess,
     promoEndsAt,
     profilesPerDay: launchAccess ? Number.MAX_SAFE_INTEGER :
       (premium || launchAccess ? profileLimit : TRIAL_PROFILES_PER_DAY),
