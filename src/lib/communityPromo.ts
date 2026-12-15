@@ -9,7 +9,7 @@ export const COMMUNITY_PROMO = {
   endsLabel: "15 days from your account registration date",
   headline: "15 DAYS BLOODLINE WELCOME PROMO 💯",
   subheading:
-    "December 2026 · 15-Day Registration Privilege · A festive welcome from The Bloodline 💯.",
+    "15-Day Registration Privilege · A welcome from The Bloodline 💯.",
   privilegeTitle: "YOUR 15-DAY WELCOME PRIVILEGE",
   privilegeLead: "COMPLIMENTARY WORKSPACE ACCESS + 25 GMAIL CONNECTIONS + BACKGROUND WORKER",
   welcomeTitle: "WELCOME TO ELITE CONNECTERE",
@@ -32,6 +32,11 @@ export const COMMUNITY_PROMO = {
       icon: "📧",
       title: "Up to 25 Gmail Connections",
       body: "Connect and manage up to 25 Gmail accounts under your Elite Connectere login, then prepare and execute approved campaigns through Elite Engine.",
+    },
+    {
+      icon: "⚙️",
+      title: "Background Worker Included",
+      body: "Run campaigns in the cloud even when you close the app, with up to 3,000 recipient emails per rolling 24 hours during your 15-day Welcome Promo. No separate worker add-on is required.",
     },
   ],
   promiseTitle: "OUR PROMISE TO YOU",
@@ -58,14 +63,14 @@ export const COMMUNITY_PROMO = {
   // Short bullets kept for any compact surfaces
   notes: [
     "Use every available sending-delay option and freely choose the Gmail sending batch size from the available settings, alongside the full non-admin workspace and up to 25 Gmail connections, for 15 days from registration.",
-    "Night Mode and interface ambience/customisation remain subscription features. All other non-admin workspace features, including every listed sending delay and adjustable Gmail batch size, are included only during the 15-day December Bloodline privilege.",
+    "Night Mode and interface ambience/customisation remain subscription features. All other non-admin workspace features, including Background Worker access with a 3,000-recipient rolling 24-hour limit, every listed sending delay and adjustable Gmail batch size, are included only during the 15-day Bloodline Welcome Promo.",
     "Your workspace data remains intact after the 15-day privilege expires.",
   ],
 } as const;
 
-/** Calendar-month fallback boundary (registration-based entitlements supply the actual expiry). */
+/** Safe fallback when a caller has not supplied the server-calculated expiry. */
 export function communityPromoEndsAt(): string {
-  return new Date(Date.UTC(COMMUNITY_PROMO.year, COMMUNITY_PROMO.month, 1)).toISOString();
+  return new Date().toISOString();
 }
 
 /** Whole days left until promo ends (0 on last day). */
