@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Users, UserPlus, Trash2, Check, X, Loader2, Copy } from "lucide-react";
+import { Users, UserPlus, Trash2, Pencil, Check, X, Loader2, Copy } from "lucide-react";
 import {
   listMyTeamSeats,
   inviteTeamMember,
