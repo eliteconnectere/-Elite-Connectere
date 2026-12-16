@@ -136,7 +136,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
         return;
       }
       fireConfetti();
-      toast.success(`Hotspot shared to ${normalizedEmail} · max ${maxGmails} Gmail(s)`);
+      toast.success(`Hotspot sending access shared with ${normalizedEmail}`);
       setEmail("");
       await refresh();
     } catch (e) {
@@ -155,7 +155,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
         return;
       }
       fireConfetti();
-      toast.success("Hotspot access active — connect your Gmails and start sending.");
+      toast.success("Hotspot access active — you can send using your existing connected Gmail accounts.");
       await refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Accept failed");
@@ -242,8 +242,8 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-bold text-ink">Hotspot Access</h2>
           <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
-            Share your subscription with other people. Each person keeps their own login, Gmail connections,
-            campaigns and private data. Each Gmail limit you assign is reserved immediately from your subscription's shared total.
+            Share your subscription's sending allowance with other people. Everyone keeps their own login,
+            existing Gmail connections, campaigns and private data. All member sending is counted together against your subscription's total allowance.
           </p>
         </div>
         {onClose && (
@@ -262,13 +262,13 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
 
       {canManage && gmailPool && (
         <div className="rounded-xl border border-line bg-soft px-3 py-2.5 text-[11.5px] text-ink-soft">
-          <p className="font-bold text-ink">Shared Gmail allocation</p>
+          <p className="font-bold text-ink">Shared Gmail connection limit</p>
           <p className="mt-1">
-            {gmailPool.planLimit} plan slots · {gmailPool.ownerConnected} connected by you ·
-            {" "}{gmailPool.memberAllocated} reserved for members · {gmailPool.remaining} available
+            {gmailPool.planLimit} maximum Gmail profiles · {gmailPool.reserved} currently connected across the Hotspot · {gmailPool.remaining} connection(s) available
           </p>
+          <p className="mt-1">This connection limit is separate from your shared sending allowance. Members can send from Gmail accounts they already connected.</p>
           {gmailPool.remaining < 1 && (
-            <p className="mt-1 font-semibold text-amber-700">No unallocated Gmail slots remain. Free a slot or reduce a member's allocation before inviting another person.</p>
+            <p className="mt-1 font-semibold text-amber-700">The Gmail connection limit is full. Existing connected accounts can still use the shared sending allowance.</p>
           )}
         </div>
       )}
@@ -360,7 +360,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
                 )}
               </div>
             )}
-            <label className="mt-2 flex items-center justify-between gap-2 text-[12px] text-ink">
+            <label className="hidden mt-2 flex items-center justify-between gap-2 text-[12px] text-ink">
               <span>Max Gmails they can connect</span>
               <input
                 data-tour="settings-hotspot-allocation"
@@ -386,7 +386,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
           <ul data-tour="settings-hotspot-members" className="space-y-2">
             {seats.length === 0 && (
               <li className="rounded-xl border border-dashed border-line px-3 py-4 text-center text-[12px] text-ink-soft">
-                No one connected yet. You can invite members and manage each person's Gmail limit.
+                No one connected yet. Invite members to share your subscription's sending allowance.
               </li>
             )}
             {seats.map((s) => (
@@ -397,9 +397,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-semibold text-ink">{s.member_email}</p>
                   <p className="text-[11px] text-ink-soft">
-                    {s.status === "active"
-                      ? `Active · max ${s.max_gmail_profiles ?? 1} Gmail(s)`
-                      : `Waiting · max ${s.max_gmail_profiles ?? 1} Gmail(s)`}
+                    {s.status === "active" ? "Active · shared sending access" : "Invitation pending"}
                   </p>
                 </div>
                 {s.status === "pending" && (
