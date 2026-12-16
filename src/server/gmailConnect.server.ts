@@ -65,7 +65,9 @@ export async function storeConnection(
       const inherited = await teamOwnerBillingForMember(userId, masterEmail);
       if (inherited) {
         planProfileLimit = inherited.ownerEnt.profileLimit;
-        personalProfileLimit = inherited.inherited.profileLimit;
+        // A member may use existing Gmail identities. New identities still
+        // count toward the owner's total group profile cap in the reservation RPC.
+        personalProfileLimit = planProfileLimit;
       } else {
         // A revoked or expired hotspot no longer consumes the former owner's pool.
         reservationOwnerId = userId;
