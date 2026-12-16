@@ -138,7 +138,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Elite Connectere" },
       { property: "og:site_name", content: "Elite Connectere" },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://eliteconnectere.site/icon-512.png" },
+      { property: "og:image:alt", content: "Elite Connectere brand mark" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://eliteconnectere.site/icon-512.png" },
       { name: "theme-color", content: "#1f2a6b" },
     ],
     links: [
