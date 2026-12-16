@@ -292,6 +292,7 @@ function Landing() {
               <Link to="/rex">Meet Rex AI</Link>
               <Link to="/learn-more">Learn more</Link>
               <Link to="/features">Product overview</Link>
+              <Link to="/screenshots">App Screenshots</Link>
               <Link to="/support">Support</Link>
             </p>
           </div>
