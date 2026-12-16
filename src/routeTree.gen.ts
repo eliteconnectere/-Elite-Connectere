@@ -146,6 +146,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppRoute
   '/auth': typeof AuthRoute
   '/learn-more': typeof LearnMoreRoute
+  '/features': typeof FeaturesRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
@@ -207,6 +208,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/auth'
     | '/learn-more'
+    | '/features'
     | '/privacy'
     | '/reset-password'
     | '/review'
