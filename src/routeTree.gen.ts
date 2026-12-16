@@ -134,8 +134,6 @@ export interface FileRoutesByFullPath {
   '/learn-more': typeof LearnMoreRoute
   '/features': typeof FeaturesRoute
   '/screenshots': typeof ScreenshotsRoute
-  '/screenshots': typeof ScreenshotsRoute
-  '/screenshots': typeof ScreenshotsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
