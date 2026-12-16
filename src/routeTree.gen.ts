@@ -15,6 +15,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LearnMoreRouteImport } from './routes/learn-more'
 import { Route as FeaturesRouteImport } from './routes/features'
+import { Route as ScreenshotsRouteImport } from './routes/screenshots'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReviewRouteImport } from './routes/review'
@@ -56,6 +57,11 @@ const LearnMoreRoute = LearnMoreRouteImport.update({
 const FeaturesRoute = FeaturesRouteImport.update({
   id: '/features',
   path: '/features',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScreenshotsRoute = ScreenshotsRouteImport.update({
+  id: '/screenshots',
+  path: '/screenshots',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -127,6 +133,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/learn-more': typeof LearnMoreRoute
   '/features': typeof FeaturesRoute
+  '/screenshots': typeof ScreenshotsRoute
+  '/screenshots': typeof ScreenshotsRoute
+  '/screenshots': typeof ScreenshotsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/learn-more'
     | '/features'
+    | '/screenshots'
     | '/privacy'
     | '/reset-password'
     | '/review'
@@ -251,6 +261,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   LearnMoreRoute: typeof LearnMoreRoute
   FeaturesRoute: typeof FeaturesRoute
+  ScreenshotsRoute: typeof ScreenshotsRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ReviewRoute: typeof ReviewRoute
@@ -307,6 +318,13 @@ declare module '@tanstack/react-router' {
       path: '/features'
       fullPath: '/features'
       preLoaderRoute: typeof FeaturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/screenshots': {
+      id: '/screenshots'
+      path: '/screenshots'
+      fullPath: '/screenshots'
+      preLoaderRoute: typeof ScreenshotsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -403,6 +421,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   LearnMoreRoute: LearnMoreRoute,
   FeaturesRoute: FeaturesRoute,
+  ScreenshotsRoute: ScreenshotsRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ReviewRoute: ReviewRoute,
