@@ -157,20 +157,17 @@ export async function ownerGmailAllocation(
         .gt("expires_at", new Date().toISOString()),
     ]);
   if (reservationError) throw reservationError;
-  const memberAllocated = (seatsResult.data ?? []).reduce(
-    (sum, seat) => sum + Math.max(1, Number(seat.max_gmail_profiles ?? 1)),
-    0,
-  );
+  const { ownerUserId, userIds } = await teamUserIdsFor(ownerUserId) ?? { ownerUserId, userIds: [ownerUserId] };
+  const connectedAcrossHotspot = await countTeamGmailProfiles(userIds, connectorId);
   const ownerCount = ownerConnected ?? 0;
   const ownerPending = ownerReservations ?? 0;
-  const reserved = ownerCount + ownerPending + memberAllocated;
   return {
     planLimit,
     ownerConnected: ownerCount,
     ownerReservations: ownerPending,
-    memberAllocated,
-    reserved,
-    remaining: Math.max(0, planLimit - reserved),
+    memberAllocated: Math.max(0, connectedAcrossHotspot - ownerCount),
+    reserved: connectedAcrossHotspot + ownerPending,
+    remaining: Math.max(0, planLimit - connectedAcrossHotspot - ownerPending),
   };
 }
 
@@ -494,14 +491,14 @@ export async function teamOwnerBillingForMember(memberUserId: string, memberEmai
   if (ownerEnt.sharingBlocked) return null;
   const planKey = (ownerEnt.plan === "company" ? "promaxx" : ownerEnt.plan) as keyof typeof PLANS;
   const p = PLANS[planKey];
-  // Personal Gmail cap for this assistant (owner-set), not full plan profiles
-  const personalCap = seat.max_gmail_profiles ?? 1;
+  // Hotspot shares the subscription's sending allowance. Existing member Gmail
+  // connections remain usable; new connections are limited by the group plan cap.
   return {
     seat,
     ownerEnt,
     inherited: {
       plan: planKey as "starter" | "standard" | "premium" | "promaxx",
-      profileLimit: Math.min(p.profiles, personalCap),
+      profileLimit: p.profiles,
       allowance: p.allowance,
       customization: p.customization,
       planEndsAt: ownerEnt.planEndsAt,
