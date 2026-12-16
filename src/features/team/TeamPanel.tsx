@@ -285,9 +285,9 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
 
       {!loading && !canManage && !membership && !pendingInvite && (
         <div className="rounded-xl border border-line bg-soft px-3 py-3 text-[12px] leading-relaxed text-ink-soft">
-          Hotspot sharing is available on <strong className="text-ink">Premium</strong>,{" "}
-          <strong className="text-ink">Elite Connectere ProMaxx</strong>, and{" "}
-          <strong className="text-ink">Company</strong> plans.
+          Hotspot sharing is available with any active paid subscription: <strong className="text-ink">Starter</strong>,{" "}
+          <strong className="text-ink">Standard</strong>, <strong className="text-ink">Premium</strong>,{" "}
+          <strong className="text-ink">Elite Connectere ProMaxx</strong>, or <strong className="text-ink">Company</strong>.
         </div>
       )}
 
