@@ -146,14 +146,12 @@ export async function ownerGmailAllocation(
   connectorId = "google_mail",
 ): Promise<OwnerGmailAllocation> {
   const db = await admin();
-  const [{ count: ownerConnected }, seatsResult, { count: ownerReservations, error: reservationError }] =
+  const [{ count: ownerConnected }, { count: ownerReservations, error: reservationError }] =
     await Promise.all([
       db.from("gmail_profiles").select("id", { count: "exact", head: true })
         .eq("user_id", ownerUserId).eq("connector_id", connectorId),
-      db.from("team_seats").select("id,max_gmail_profiles")
-        .eq("owner_user_id", ownerUserId).in("status", ["pending", "active"]),
       db.from("team_gmail_profile_reservations" as never).select("reservation_id", { count: "exact", head: true })
-        .eq("owner_user_id", ownerUserId).eq("user_id", ownerUserId)
+        .eq("owner_user_id", ownerUserId)
         .gt("expires_at", new Date().toISOString()),
     ]);
   if (reservationError) throw reservationError;
