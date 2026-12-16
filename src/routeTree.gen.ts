@@ -148,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/api/public/gmail/callback': typeof ApiPublicGmailCallbackRoute
 }
 export interface FileRoutesByTo {
+  '/screenshots': typeof ScreenshotsRoute
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/app': typeof AppRoute
@@ -168,6 +169,7 @@ export interface FileRoutesByTo {
   '/api/public/gmail/callback': typeof ApiPublicGmailCallbackRoute
 }
 export interface FileRoutesById {
+  '/screenshots': typeof ScreenshotsRoute
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
@@ -212,6 +214,7 @@ export interface FileRouteTypes {
     | '/api/public/gmail/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/screenshots'
     | '/'
     | '/account'
     | '/app'
@@ -231,6 +234,7 @@ export interface FileRouteTypes {
     | '/api/public/paystack-webhook'
     | '/api/public/gmail/callback'
   id:
+    | '/screenshots'
     | '__root__'
     | '/'
     | '/account'
