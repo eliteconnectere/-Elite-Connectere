@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Users, UserPlus, Trash2, Pencil, Check, X, Loader2, Copy } from "lucide-react";
+import { Users, UserPlus, Trash2, Check, X, Loader2, Copy } from "lucide-react";
 import {
   listMyTeamSeats,
   inviteTeamMember,
@@ -459,8 +459,8 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
                       setEditingCap(s.max_gmail_profiles ?? 1);
                       setEditingShareSnippets(Boolean(s.share_snippets));
                     }}
-                    className="rounded-lg border border-line p-1.5 text-ink-soft hover:text-brand"
-                    title="Edit Gmail limit"
+                    className="hidden rounded-lg border border-line p-1.5 text-ink-soft hover:text-brand"
+                    title="Edit member settings"
                   >
                     <Pencil className="size-3.5" />
                   </button>
