@@ -342,12 +342,13 @@ export async function entitlementsFor(
       : Number.POSITIVE_INFINITY;
   const usageWarning = allowance != null && used >= allowance * 0.7;
   const expiryWarning = planDaysLeft <= 5 * 86_400_000;
-  const sharingBlocked = !companyTier && plan !== "free" && (usageWarning || expiryWarning);
-  const sharingBlockReason = usageWarning
-    ? "Hotspot sharing is paused because the shared sending allowance has reached 70%."
-    : expiryWarning
-      ? "Hotspot sharing is paused because the subscription expires within 5 days or has expired."
-      : null;
+  // Reaching the 70% usage warning does not stop Hotspot members from
+  // using the remaining shared allowance. The atomic send ledger blocks only
+  // when the subscription's actual allowance is exhausted.
+  const sharingBlocked = !companyTier && plan !== "free" && expiryWarning;
+  const sharingBlockReason = expiryWarning
+    ? "Hotspot sharing is paused because the subscription expires within 5 days or has expired."
+    : null;
 
   // 3s/4s locked only for plain free accounts. The free trial unlocks them.
   const lockedDelays: number[] = premium ? [] : [3, 4];
