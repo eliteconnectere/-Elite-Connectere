@@ -275,7 +275,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
 
       {membership && !canManage && (
         <div data-tour="settings-hotspot-members" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-[12px] text-emerald-900">
-          <p>Connected to shared Hotspot · Gmail limit: <strong>{membership.max_gmail_profiles ?? 1}</strong></p>
+          <p>Connected to shared Hotspot. You can use your existing Gmail connections with the shared subscription sending allowance.</p>
           <button type="button" disabled={busy} onClick={() => void disconnectHotspot()}
             className="mt-2 rounded-full border border-emerald-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-emerald-800 disabled:opacity-50">
             Disconnect Hotspot
@@ -375,7 +375,7 @@ export function TeamPanel({ onClose }: { onClose?: () => void }) {
             <button
               data-tour="settings-hotspot-share"
               type="button"
-              disabled={busy || sharingBlocked || !email.trim() || (gmailPool != null && gmailPool.remaining < 1)}
+              disabled={busy || sharingBlocked || !email.trim()}
               onClick={() => void addPerson()}
               className="mt-2 inline-flex w-full items-center justify-center gap-1 rounded-full bg-brand px-3 py-2 text-[12px] font-semibold text-white disabled:opacity-50"
             >
