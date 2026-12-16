@@ -155,7 +155,8 @@ export async function ownerGmailAllocation(
         .gt("expires_at", new Date().toISOString()),
     ]);
   if (reservationError) throw reservationError;
-  const { ownerUserId, userIds } = await teamUserIdsFor(ownerUserId) ?? { ownerUserId, userIds: [ownerUserId] };
+  const team = await teamUserIdsFor(ownerUserId);
+  const userIds = team?.userIds ?? [ownerUserId];
   const connectedAcrossHotspot = await countTeamGmailProfiles(userIds, connectorId);
   const ownerCount = ownerConnected ?? 0;
   const ownerPending = ownerReservations ?? 0;
