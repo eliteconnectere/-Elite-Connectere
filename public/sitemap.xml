@@ -11,7 +11,45 @@
   </url>
   <url><loc>https://eliteconnectere.site/learn-more</loc><priority>0.8</priority></url>
   <url><loc>https://eliteconnectere.site/features</loc><priority>0.85</priority></url>
-  <url><loc>https://eliteconnectere.site/screenshots</loc><priority>0.7</priority></url>
+  <url>
+    <loc>https://eliteconnectere.site/screenshots</loc>
+    <image:image>
+      <image:loc>https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547340419-img-5463.png</image:loc>
+      <image:title>Elite Connectere Workspace Overview</image:title>
+      <image:caption>A look inside the Elite Connectere campaign workspace, where users organise outreach and manage connected campaign tools.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547362762-img-5464.png</image:loc>
+      <image:title>Workspace Shortcuts and Productivity Tools</image:title>
+      <image:caption>Quick access to workspace shortcuts and tools designed to make campaign preparation and everyday navigation easier.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547409504-img-5465.png</image:loc>
+      <image:title>Meet Rex, the Elite Connectere AI Workspace Agent</image:title>
+      <image:caption>Meet Rex, the built-in AI workspace agent that helps users reason through supported tasks and work with connected features.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547435215-img-5467.png</image:loc>
+      <image:title>Private Chat in the Elite Connectere Workspace</image:title>
+      <image:caption>A private workspace conversation area for focused communication within Elite Connectere.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547450765-img-5468.png</image:loc>
+      <image:title>Workspace Appearance Studio</image:title>
+      <image:caption>Personalise the look and feel of the Elite Connectere workspace with the Appearance Studio.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547399296-img-5469.png</image:loc>
+      <image:title>Ambient Effects Studio</image:title>
+      <image:caption>Explore ambient visual effects that let users customise the atmosphere of their Elite Connectere workspace.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547421335-img-5470.png</image:loc>
+      <image:title>Cloud Background Worker Settings</image:title>
+      <image:caption>Manage the Cloud Background Worker, which can process eligible campaigns after they have been successfully handed off.</image:caption>
+    </image:image>
+    <priority>0.7</priority>
+  </url>
   <url><loc>https://eliteconnectere.site/rex</loc><priority>0.8</priority></url>
   <url><loc>https://eliteconnectere.site/support</loc><priority>0.6</priority></url>
   <url><loc>https://eliteconnectere.site/privacy</loc><priority>0.4</priority></url>
