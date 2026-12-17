@@ -14,6 +14,7 @@ export const Route = createFileRoute("/auth_/callback")({
       { property: "og:description", content: "Finishing your secure Google sign-in for Elite Connectere." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AuthCallback,
