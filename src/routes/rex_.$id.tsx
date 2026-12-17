@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RexDynamicFeaturePage } from "@/features/assist/RexDynamicFeaturePage";
 
 export const Route = createFileRoute("/rex_/$id")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: DynamicRexFeatureRoute,
 });
 
