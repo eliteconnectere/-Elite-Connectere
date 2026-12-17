@@ -14,7 +14,44 @@ import { supabase } from "@/integrations/supabase/client";
 
 const PAGE_TITLE = "App Screenshots | Elite Connectere";
 const PAGE_DESCRIPTION =
-  "Explore the Elite Connectere app interface, including its email campaign workspace, Rex AI tools, and connected campaign features.";
+  "Explore Elite Connectere product screenshots: the AI email outreach workspace, Rex AI workspace agent, private chat, personalisation studios, and Cloud Background Worker.";
+const SCREENSHOT_SEO_IMAGES = [
+  {
+    url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547340419-img-5463.png",
+    title: "Elite Connectere Workspace Overview",
+    description: "A look inside the Elite Connectere campaign workspace, where users organise outreach and manage connected campaign tools.",
+  },
+  {
+    url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547362762-img-5464.png",
+    title: "Workspace Shortcuts and Productivity Tools",
+    description: "Quick access to workspace shortcuts and tools designed to make campaign preparation and everyday navigation easier.",
+  },
+  {
+    url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547409504-img-5465.png",
+    title: "Meet Rex, the Elite Connectere AI Workspace Agent",
+    description: "Meet Rex, the built-in AI workspace agent that helps users reason through supported tasks and work with connected features.",
+  },
+  {
+    url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547435215-img-5467.png",
+    title: "Private Chat in the Elite Connectere Workspace",
+    description: "A private workspace conversation area for focused communication within Elite Connectere.",
+  },
+  {
+    url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547450765-img-5468.png",
+    title: "Workspace Appearance Studio",
+    description: "Personalise the look and feel of the Elite Connectere workspace with the Appearance Studio.",
+  },
+  {
+    url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547399296-img-5469.png",
+    title: "Ambient Effects Studio",
+    description: "Explore ambient visual effects that let users customise the atmosphere of their Elite Connectere workspace.",
+  },
+  {
+    url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547421335-img-5470.png",
+    title: "Cloud Background Worker Settings",
+    description: "Manage the Cloud Background Worker, which can process eligible campaigns after they have been successfully handed off.",
+  },
+];
 const OWNER_EMAIL = "eliteconnectere@gmail.com";
 type Screenshot = {
   id: string;
@@ -42,9 +79,36 @@ export const Route = createFileRoute("/screenshots")({
       { property: "og:image", content: "https://eliteconnectere.site/icon-512.png" },
       { property: "og:image:alt", content: "Official Elite Connectere brand mark" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: PAGE_TITLE },
+      { name: "twitter:description", content: PAGE_DESCRIPTION },
       { name: "twitter:image", content: "https://eliteconnectere.site/icon-512.png" },
     ],
     links: [{ rel: "canonical", href: "https://eliteconnectere.site/screenshots" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: PAGE_TITLE,
+        description: PAGE_DESCRIPTION,
+        url: "https://eliteconnectere.site/screenshots",
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: SCREENSHOT_SEO_IMAGES.map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "ImageObject",
+              name: item.title,
+              description: item.description,
+              caption: item.description,
+              contentUrl: item.url,
+              thumbnailUrl: item.url,
+            },
+          })),
+        },
+      }),
+    }],
   }),
   component: ScreenshotsPage,
 });
@@ -276,9 +340,24 @@ function ScreenshotsPage() {
             <div className="flex items-center justify-center gap-2 py-16 text-sm text-ink-soft"><Loader2 className="size-4 animate-spin" /> Loading screenshots…</div>
           ) : visibleScreenshots.length ? (
             <div className="grid gap-6 sm:grid-cols-2">
-              {visibleScreenshots.map((item) => (
+              {visibleScreenshots.map((item, index) => (
                 <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-card">
-                  <img src={item.public_url} alt={item.alt_text} loading="lazy" className="aspect-[16/10] w-full bg-background object-contain" />
+                  <a
+                    href={item.public_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open full-size image: ${item.title}`}
+                    className="block cursor-zoom-in"
+                  >
+                    <img
+                      src={item.public_url}
+                      alt={item.alt_text}
+                      title={item.title}
+                      loading={index === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                      className="aspect-[16/10] w-full bg-background object-contain"
+                    />
+                  </a>
                   <div className="p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
