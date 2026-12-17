@@ -51,6 +51,16 @@ const SCREENSHOT_SEO_IMAGES = [
     title: "Cloud Background Worker Settings",
     description: "Manage the Cloud Background Worker, which can process eligible campaigns after they have been successfully handed off.",
   },
+  {
+    url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547651867-img-5383.png",
+    title: "Elite Connectere Product Interface — Screenshot 8",
+    description: "A published view of the Elite Connectere product interface, showing workspace tools for preparing and managing email outreach campaigns.",
+  },
+  {
+    url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547619894-img-5378.png",
+    title: "Elite Connectere Product Interface — Screenshot 9",
+    description: "An additional view of the Elite Connectere workspace, highlighting the platform's tools for organising and managing campaign work.",
+  },
 ];
 const OWNER_EMAIL = "eliteconnectere@gmail.com";
 type Screenshot = {
@@ -65,6 +75,18 @@ type Screenshot = {
   sort_order: number;
   created_at: string;
 };
+
+const PUBLIC_SCREENSHOTS: Screenshot[] = [
+  { id: "48253838-e5c9-4c56-acfb-84b31f715035", title: "Elite Connectere Workspace Overview", description: "A look inside the Elite Connectere campaign workspace, where users organise outreach and manage connected campaign tools.", alt_text: "Elite Connectere workspace interface showing the main campaign workspace and navigation.", filename: "img-5463.png", storage_path: "1797547340419-img-5463.png", public_url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547340419-img-5463.png", published: true, sort_order: 0, created_at: "2026-12-17T22:42:22.323Z" },
+  { id: "31378fb4-44d7-43b4-8cd1-329ad32c0aa2", title: "Workspace Shortcuts and Productivity Tools", description: "Quick access to workspace shortcuts and tools designed to make campaign preparation and everyday navigation easier.", alt_text: "Elite Connectere workspace shortcuts and productivity tools for managing email outreach.", filename: "img-5464.png", storage_path: "1797547362762-img-5464.png", public_url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547362762-img-5464.png", published: true, sort_order: 1, created_at: "2026-12-17T22:42:46.948Z" },
+  { id: "6bc785f5-378c-4238-9451-ea90f70a31da", title: "Meet Rex, the Elite Connectere AI Workspace Agent", description: "Meet Rex, the built-in AI workspace agent that helps users reason through supported tasks and work with connected features.", alt_text: "Rex AI workspace agent interface inside Elite Connectere.", filename: "img-5465.png", storage_path: "1797547409504-img-5465.png", public_url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547409504-img-5465.png", published: true, sort_order: 2, created_at: "2026-12-17T22:43:30.477Z" },
+  { id: "0aede659-2119-4453-ba53-352f56ffb214", title: "Private Chat in the Elite Connectere Workspace", description: "A private workspace conversation area for focused communication within Elite Connectere.", alt_text: "Private Chat interface in the Elite Connectere workspace.", filename: "img-5467.png", storage_path: "1797547435215-img-5467.png", public_url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547435215-img-5467.png", published: true, sort_order: 3, created_at: "2026-12-17T22:43:56.195Z" },
+  { id: "ea6674ae-cb9b-42c2-b6a2-69183c511236", title: "Workspace Appearance Studio", description: "Personalise the look and feel of the Elite Connectere workspace with the Appearance Studio.", alt_text: "Elite Connectere Workspace Appearance Studio for personalising the workspace.", filename: "img-5468.png", storage_path: "1797547450765-img-5468.png", public_url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547450765-img-5468.png", published: true, sort_order: 4, created_at: "2026-12-17T22:44:11.772Z" },
+  { id: "6e396e28-52cb-4972-bebf-2a4a8280476a", title: "Ambient Effects Studio", description: "Explore ambient visual effects that let users customise the atmosphere of their Elite Connectere workspace.", alt_text: "Elite Connectere Ambient Effects Studio interface.", filename: "img-5469.png", storage_path: "1797547399296-img-5469.png", public_url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547399296-img-5469.png", published: true, sort_order: 5, created_at: "2026-12-17T22:43:20.732Z" },
+  { id: "8bacae96-8a2f-4ed5-aa4e-f3b136ee17b4", title: "Cloud Background Worker Settings", description: "Manage the Cloud Background Worker, which can process eligible campaigns after they have been successfully handed off.", alt_text: "Elite Connectere Cloud Background Worker settings for cloud-based campaign processing.", filename: "img-5470.png", storage_path: "1797547421335-img-5470.png", public_url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547421335-img-5470.png", published: true, sort_order: 6, created_at: "2026-12-17T22:43:42.262Z" },
+  { id: "9cbac6c0-497c-453d-96fd-e1af58247a10", title: "Elite Connectere Product Interface — Screenshot 9", description: "An additional view of the Elite Connectere workspace, highlighting the platform's tools for organising and managing campaign work.", alt_text: "An additional screenshot of the Elite Connectere workspace and campaign management interface.", filename: "img-5378.png", storage_path: "1797547619894-img-5378.png", public_url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547619894-img-5378.png", published: true, sort_order: 7, created_at: "2026-12-17T22:47:01.681Z" },
+  { id: "2036e5f4-10a7-471b-9e97-7f14e7a28ad4", title: "Elite Connectere Product Interface — Screenshot 8", description: "A published view of the Elite Connectere product interface, showing workspace tools for preparing and managing email outreach campaigns.", alt_text: "A screenshot of the Elite Connectere product interface and email outreach workspace.", filename: "img-5383.png", storage_path: "1797547651867-img-5383.png", public_url: "https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547651867-img-5383.png", published: true, sort_order: 8, created_at: "2026-12-17T22:47:32.989Z" },
+];
 
 export const Route = createFileRoute("/screenshots")({
   head: () => ({
@@ -114,7 +136,7 @@ export const Route = createFileRoute("/screenshots")({
 });
 
 function ScreenshotsPage() {
-  const [screenshots, setScreenshots] = useState<Screenshot[]>([]);
+  const [screenshots, setScreenshots] = useState<Screenshot[]>(PUBLIC_SCREENSHOTS);
   const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -336,7 +358,7 @@ function ScreenshotsPage() {
         )}
 
         <div className="mt-10">
-          {loading ? (
+          {loading && !visibleScreenshots.length ? (
             <div className="flex items-center justify-center gap-2 py-16 text-sm text-ink-soft"><Loader2 className="size-4 animate-spin" /> Loading screenshots…</div>
           ) : visibleScreenshots.length ? (
             <div className="grid gap-6 sm:grid-cols-2">
