@@ -48,6 +48,16 @@
       <image:title>Cloud Background Worker Settings</image:title>
       <image:caption>Manage the Cloud Background Worker, which can process eligible campaigns after they have been successfully handed off.</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547651867-img-5383.png</image:loc>
+      <image:title>Elite Connectere Product Interface — Screenshot 8</image:title>
+      <image:caption>A published view of the Elite Connectere product interface, showing workspace tools for preparing and managing email outreach campaigns.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://rxpvttdhayzrpzcgpxyw.supabase.co/storage/v1/object/public/app-screenshots/1797547619894-img-5378.png</image:loc>
+      <image:title>Elite Connectere Product Interface — Screenshot 9</image:title>
+      <image:caption>An additional view of the Elite Connectere workspace, highlighting the platform's tools for organising and managing campaign work.</image:caption>
+    </image:image>
     <priority>0.7</priority>
   </url>
   <url><loc>https://eliteconnectere.site/rex</loc><priority>0.8</priority></url>
