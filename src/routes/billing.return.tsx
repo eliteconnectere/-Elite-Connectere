@@ -14,6 +14,7 @@ export const Route = createFileRoute("/billing/return")({
       { property: "og:description", content: "Confirming your Elite Connectere subscription payment." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: BillingReturn,
